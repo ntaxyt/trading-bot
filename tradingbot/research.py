@@ -102,5 +102,5 @@ def run_all(symbols=None, profiles=None, log=print, end=None):
     table.to_csv(REPORT_DIR / "results.csv", index=False)
     eq = pd.concat({f"{s}/{k}": v for s, c in all_curves.items() for k, v in c.items()}, axis=1)
     eq.to_csv(REPORT_DIR / "equity_curves.csv.gz", compression="gzip")
-    (REPORT_DIR / "auto_choices.json").write_text(json.dumps(all_choices, indent=1))
+    (REPORT_DIR / "auto_choices.json").write_text(json.dumps(all_choices, indent=1), encoding="utf-8")
     return table, all_curves, all_choices

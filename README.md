@@ -19,14 +19,22 @@ money, live prices) to see how it does in real time.
 
 1. **Download this project.** On the GitHub page click the green **Code**
    button, then **Download ZIP**, and unzip it (for example on your Desktop).
-2. **Mac:** double-click **`Start Trading Bot.command`**. The first time, Mac
-   may block it: right-click it, choose **Open**, then click **Open** again.
-   **Windows:** double-click **`Start Trading Bot.bat`**.
-3. The first start installs everything by itself (2-5 minutes, only once). If
-   Python is missing it opens python.org for you: install it and double-click
-   again.
+2. Double-click the launcher for your computer (both are in the same folder):
+
+   | | Mac | Windows |
+   |---|---|---|
+   | Double-click | **`Start Trading Bot.command`** | **`Start Trading Bot.bat`** |
+   | First time blocked? | Right-click it > **Open** > **Open** | "Windows protected your PC": **More info** > **Run anyway** |
+   | No Python yet? | It opens python.org: install, then double-click again | It opens python.org: install, **tick "Add python.exe to PATH"**, then double-click again |
+
+3. The first start installs everything by itself (2-5 minutes, only once).
 4. Your browser opens the **dashboard** at `http://127.0.0.1:8765`. It only
    works on your own computer; nobody else can open it.
+
+**Using both a Mac and a Windows PC?** Each computer keeps its own settings,
+paper account and keys (they're local files, never uploaded). Run the bot on
+**one** computer at a time when real money is on, so two copies don't trade
+the same account.
 
 Keep the little terminal window open while the bot runs. Closing it stops
 the bot (paper trades continue where they left off next time).

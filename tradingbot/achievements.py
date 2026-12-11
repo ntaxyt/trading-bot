@@ -172,11 +172,11 @@ def goal_progress(goal: dict, f: Facts) -> float:
 
 
 def load_store(path: Path = ACH_FILE) -> dict:
-    return json.loads(path.read_text()) if path.exists() else {"unlocked": {}, "goals": []}
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"unlocked": {}, "goals": []}
 
 
 def save_store(d: dict, path: Path = ACH_FILE):
-    path.write_text(json.dumps(d, indent=1))
+    path.write_text(json.dumps(d, indent=1), encoding="utf-8")
 
 
 def evaluate(facts: dict, path: Path = ACH_FILE, notify=None) -> dict:

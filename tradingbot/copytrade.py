@@ -24,11 +24,11 @@ COPY_FILE = Path(__file__).resolve().parent.parent / "copy_traders.json"
 
 
 def load(path: Path = COPY_FILE) -> dict:
-    return json.loads(path.read_text()) if path.exists() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def save(d: dict, path: Path = COPY_FILE):
-    path.write_text(json.dumps(d, indent=1))
+    path.write_text(json.dumps(d, indent=1), encoding="utf-8")
 
 
 def preview(profile: dict, allocation_pct: float, settings: dict, prof) -> dict:

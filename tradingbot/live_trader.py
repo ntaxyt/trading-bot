@@ -47,7 +47,7 @@ class LiveTrader:
         self.dir.mkdir(exist_ok=True)
         self.state_path = self.dir / "state.json"
         self.settings_path = settings_path
-        self.st = json.loads(self.state_path.read_text()) if self.state_path.exists() else {
+        self.st = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {
             "day": "", "day_start": 0.0, "peak": 0.0, "halt_day": "", "killed": False,
             "was_enabled": False, "coins": {}, "equity_log": []}
         self.broker = None
@@ -56,7 +56,7 @@ class LiveTrader:
 
     # ------------------------------------------------------------ plumbing
     def save(self):
-        self.state_path.write_text(json.dumps(self.st, indent=1))
+        self.state_path.write_text(json.dumps(self.st, indent=1), encoding="utf-8")
 
     def settings(self):
         return S.load(self.settings_path)
@@ -64,7 +64,7 @@ class LiveTrader:
     def log_order(self, coin, qty, price, reason):
         f = self.dir / "orders.csv"
         new = not f.exists()
-        with open(f, "a", newline="") as fh:
+        with open(f, "a", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             if new:
                 w.writerow(["time_utc", "coin", "qty", "price", "reason"])

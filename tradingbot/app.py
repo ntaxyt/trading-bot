@@ -33,7 +33,7 @@ CONFIRM_WORD = "YES"
 
 def _read_json(p, default):
     try:
-        return json.loads(p.read_text())
+        return json.loads(p.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         return default
 
@@ -329,7 +329,7 @@ def make_handler(app: App, token: str):
             if p == "/api/ui":
                 cur = {**UI_DEFAULTS, **_read_json(UI_FILE, {})}
                 cur.update({k: v for k, v in b.items() if k in UI_DEFAULTS})
-                UI_FILE.write_text(json.dumps(cur, indent=1))
+                UI_FILE.write_text(json.dumps(cur, indent=1), encoding="utf-8")
                 return "Saved."
             if p == "/api/presets":
                 pr = _read_json(PRESETS_FILE, {})
@@ -348,7 +348,7 @@ def make_handler(app: App, token: str):
                     app.tick(force=True)
                 elif b.get("action") == "delete":
                     pr.pop(name, None)
-                PRESETS_FILE.write_text(json.dumps(pr, indent=1))
+                PRESETS_FILE.write_text(json.dumps(pr, indent=1), encoding="utf-8")
                 return f"Preset '{name}' {b.get('action')}d."
             if p == "/api/copy":
                 cfg = copytrade.load()

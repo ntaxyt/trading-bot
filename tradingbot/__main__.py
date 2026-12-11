@@ -24,6 +24,12 @@ from .engine import PROFILES
 
 
 def main(argv=None):
+    # Windows consoles often can't print symbols like € or ✓; never crash on them.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(prog="python -m tradingbot", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
