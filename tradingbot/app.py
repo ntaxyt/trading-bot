@@ -61,7 +61,7 @@ class App:
         now = pd.Timestamp.now(tz="UTC")
         t = now.strftime("%H:%M")
         if self.notes and self.notes[0]["text"] == msg:  # same message again: don't spam
-            self.notes[0].update(time=t, ts=now.isoformat(), count=self.notes[0].get("count", 1) + 1)
+            self.notes[0].update(time=t, count=self.notes[0].get("count", 1) + 1)
             return
         self.notes.appendleft({"time": t, "ts": now.isoformat(), "text": msg})
         print(f"[{t} UTC] {msg}")
@@ -321,6 +321,11 @@ def make_handler(app: App, token: str):
                 if b.get("on"):
                     return app.live_switch(True, str(b.get("confirm", "")).strip().upper() == CONFIRM_WORD)
                 return app.live_switch(False, False, close=bool(b.get("close")))
+            if p == "/api/retry":
+                app.retry_at, app.last_bar = 0.0, None
+                app.data = {"state": "loading", "text": "Trying again..."}
+                threading.Thread(target=app.tick, daemon=True).start()
+                return "Trying again."
             if p == "/api/pause":
                 S.set_value("paused", "true"); app.tick(force=True); return "Paused. All trades closed."
             if p == "/api/resume":

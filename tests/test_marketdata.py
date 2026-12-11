@@ -54,7 +54,7 @@ def test_keeps_working_offline_with_saved_data(tmp_path, monkeypatch):
 def test_clear_error_when_nothing_works(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "DATA_DIR", tmp_path)
     monkeypatch.setattr(live, "recent_candles", lambda *a, **k: (_ for _ in ()).throw(ConnectionError("x")))
-    with pytest.raises(RuntimeError, match="any exchange"):
+    with pytest.raises(RuntimeError, match="internet"):
         live.current_market("BTCUSDT")
 
 

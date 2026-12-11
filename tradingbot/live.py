@@ -68,8 +68,8 @@ def _from_sources(symbol, since, prefer=None):
             errors.append(f"{name}: no candles")
         except Exception as exc:  # noqa: BLE001 - try the next exchange
             errors.append(f"{name}: {type(exc).__name__} {str(exc)[:80]}")
-    raise RuntimeError("Could not get prices from any exchange. Check your internet. ("
-                       + "; ".join(errors) + ")")
+    print("Price sources failed: " + " | ".join(errors))
+    raise RuntimeError("Couldn't reach Binance, Bybit or OKX. Check your internet connection.")
 
 
 def _archive_cache(symbol):

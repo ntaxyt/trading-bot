@@ -227,7 +227,10 @@ tests/            automated checks (run: python -m pytest)
 reports/          results and report.html
 ```
 
-**Data note:** history comes from Binance's free public archive
+**Data note:** the dashboard gets about 3 years of 4-hour candles from a
+public exchange API (Binance, then Bybit, then OKX: whichever answers) in a few
+seconds, saves them in `data/`, and keeps working with saved data if the internet
+drops. The research report uses Binance's free 9-year archive
 (data.binance.vision). If that site is blocked where you are, set the
 environment variable `BINANCE_DATA_URL` to
 `https://s3-ap-northeast-1.amazonaws.com/data.binance.vision/data`.
