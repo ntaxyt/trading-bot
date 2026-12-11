@@ -14,9 +14,11 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
+from ..backtest import bar_seconds
+
 
 def bars_per_day(df: pd.DataFrame) -> float:
-    step = np.median(np.diff(df.index.asi8)) / 1e9
+    step = bar_seconds(df.index)
     return 86400 / step
 
 

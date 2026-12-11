@@ -51,6 +51,11 @@ def run_backtest(df: pd.DataFrame, target: pd.Series, costs: Costs = Costs()) ->
                           costs_paid=float(cost_series.sum()), trades=trades)
 
 
+def bar_seconds(index: pd.DatetimeIndex) -> float:
+    """Typical candle length in seconds (works for any datetime resolution)."""
+    return pd.Series(index).diff().median().total_seconds()
+
+
 def periods_per_year(index: pd.DatetimeIndex) -> float:
-    step = np.median(np.diff(index.asi8)) / 1e9  # seconds
+    step = bar_seconds(index)
     return 365.25 * 24 * 3600 / step

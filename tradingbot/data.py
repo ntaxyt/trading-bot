@@ -17,12 +17,19 @@ from urllib.request import urlopen
 import pandas as pd
 
 BASE_URLS = [
-    "https://data.binance.vision/data/spot/monthly/klines",
+    "https://data.binance.vision/data",
     # Same files, served straight from Binance's storage bucket.
-    "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision/data/spot/monthly/klines",
+    "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision/data",
 ]
 if os.environ.get("BINANCE_DATA_URL"):
-    BASE_URLS.insert(0, os.environ["BINANCE_DATA_URL"])
+    BASE_URLS.insert(0, os.environ["BINANCE_DATA_URL"].rstrip("/"))
+
+# Path inside the archive for each kind of file.
+KINDS = {
+    "spot": "spot/monthly/klines/{symbol}/{interval}/{symbol}-{interval}-{month}.zip",
+    "futures": "futures/um/monthly/klines/{symbol}/{interval}/{symbol}-{interval}-{month}.zip",
+    "funding": "futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{month}.zip",
+}
 COLUMNS = [
     "open_time", "open", "high", "low", "close", "volume", "close_time",
     "quote_volume", "trades", "taker_buy_base", "taker_buy_quote", "ignore",
@@ -40,11 +47,13 @@ def _months(start: str, end: str):
             y, m = y + 1, 1
 
 
-def _download_month(symbol: str, interval: str, month: str) -> pd.DataFrame | None:
-    name = f"{symbol}-{interval}-{month}.zip"
+def _download_month(symbol: str, interval: str, month: str,
+                    kind: str = "spot") -> pd.DataFrame | None:
+    path = KINDS[kind].format(symbol=symbol, interval=interval, month=month)
+    name = path.rsplit("/", 1)[-1]
     for attempt in range(4):
         for base in BASE_URLS:
-            url = f"{base}/{symbol}/{interval}/{name}"
+            url = f"{base}/{path}"
             try:
                 with urlopen(url, timeout=60) as resp:
                     raw = resp.read()
@@ -59,10 +68,15 @@ def _download_month(symbol: str, interval: str, month: str) -> pd.DataFrame | No
             continue
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
             with zf.open(zf.namelist()[0]) as fh:
-                df = pd.read_csv(fh, header=None)
+                df = pd.read_csv(fh, header=None, dtype=str)
         if not str(df.iloc[0, 0]).isdigit():  # some files carry a header row
             df = df.iloc[1:]
-        df.columns = COLUMNS
+        if kind == "funding":
+            df = df.iloc[:, [0, 2]]
+            df.columns = ["time", "funding_rate"]
+        else:
+            df = df.iloc[:, :12]
+            df.columns = COLUMNS
         return df
     raise RuntimeError(f"Could not download {name} from any mirror")
 
@@ -80,22 +94,57 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def load_ohlcv(symbol: str = "BTCUSDT", interval: str = "4h",
-               start: str = "2017-08", end: str | None = None,
-               refresh: bool = False) -> pd.DataFrame:
-    """Return candles indexed by bar OPEN time (UTC). Cached under data/."""
-    if end is None:
-        today = date.today()
-        y, m = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
-        end = f"{y:04d}-{m:02d}"  # last complete month
+def _last_full_month() -> str:
+    today = date.today()
+    y, m = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+    return f"{y:04d}-{m:02d}"
+
+
+def _fetch(symbol, interval, start, end, kind, refresh):
+    end = end or _last_full_month()
     DATA_DIR.mkdir(exist_ok=True)
-    cache = DATA_DIR / f"{symbol}_{interval}_{start}_{end}.csv"
+    cache = DATA_DIR / f"{kind}_{symbol}_{interval}_{start}_{end}.csv"
     if cache.exists() and not refresh:
         return pd.read_csv(cache, index_col=0, parse_dates=True)
     frames = [f for mo in _months(start, end)
-              if (f := _download_month(symbol, interval, mo)) is not None]
+              if (f := _download_month(symbol, interval, mo, kind)) is not None]
     if not frames:
-        raise RuntimeError(f"No data for {symbol} {interval}")
-    df = _clean(pd.concat(frames, ignore_index=True))
+        raise RuntimeError(f"No {kind} data for {symbol}")
+    raw = pd.concat(frames, ignore_index=True)
+    if kind == "funding":
+        ts = raw["time"].astype("int64")
+        ts = ts.where(ts < 10**14, ts // 1000)
+        df = pd.DataFrame({"funding_rate": raw["funding_rate"].astype(float).values},
+                          index=pd.to_datetime(ts.values, unit="ms", utc=True))
+        df.index.name = "time"
+        df = df[~df.index.duplicated()].sort_index()
+    else:
+        df = _clean(raw)
     df.to_csv(cache)
     return df
+
+
+def load_ohlcv(symbol: str = "BTCUSDT", interval: str = "4h",
+               start: str = "2017-08", end: str | None = None,
+               market: str = "spot", refresh: bool = False) -> pd.DataFrame:
+    """Candles indexed by bar OPEN time (UTC). market = "spot" or "futures"
+    (USDT perpetual futures). Cached under data/."""
+    return _fetch(symbol, interval, start, end, market, refresh)
+
+
+def load_funding(symbol: str = "BTCUSDT", start: str = "2019-09",
+                 end: str | None = None, refresh: bool = False) -> pd.DataFrame:
+    """Perpetual futures funding rates (paid every 8h, sometimes 4h)."""
+    return _fetch(symbol, "8h", start, end, "funding", refresh)
+
+
+def attach_funding(df: pd.DataFrame, funding: pd.DataFrame) -> pd.DataFrame:
+    """Add a `funding` column: total funding rate charged during each bar.
+    A positive rate means longs pay shorts."""
+    out = df.copy()
+    edges = out.index.append(pd.DatetimeIndex([out.index[-1] + (out.index[-1] - out.index[-2])]))
+    # Funding stamped exactly at a bar's open time belongs to the PREVIOUS bar
+    # (the position held into that moment pays it).
+    bins = pd.cut(funding.index, bins=edges, right=True, labels=out.index)
+    out["funding"] = funding["funding_rate"].groupby(bins, observed=False).sum().reindex(out.index).fillna(0.0).values
+    return out
