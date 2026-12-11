@@ -7,3 +7,8 @@ settings.toml
 paper/
 .env
 live/
+ui.json
+presets.json
+achievements.json
+copy_traders.json
+.venv/

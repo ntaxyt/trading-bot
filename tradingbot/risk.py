@@ -125,6 +125,25 @@ def mode_history(profile_name: str) -> dict:
     return out
 
 
+def account_numbers(equities: dict, trades: list, prof: RiskProfile, start_money: float) -> dict:
+    total = pd.concat(equities, axis=1).ffill().sum(axis=1)
+    now = float(total.iloc[-1])
+    today = total.index[-1].floor("1D")
+    before = total[total.index < today]
+    day_start = float(before.iloc[-1]) if len(before) else float(total.iloc[0])
+    pnl = now / day_start - 1
+    lim = prof.daily_loss_limit
+    return {"balance": now, "day_start": day_start, "today_pct": pnl,
+            "daily_limit": lim, "limit_used": max(0.0, -pnl) / lim if lim > 0 else 0.0,
+            "room_left": max(0.0, lim + min(pnl, 0)) * day_start,
+            "target": prof.daily_profit_target,
+            "in_trades": sum(t.value for t in trades),
+            "at_risk": sum(t.at_risk for t in trades),
+            "kill_switch": prof.kill_switch_dd, "history": mode_history(prof.name),
+            "curve": [[t.isoformat(timespec="minutes"), round(float(v), 2)]
+                      for t, v in total.iloc[-500:].items()]}
+
+
 def account_summary(equities: dict, trades: list, prof: RiskProfile, start_money: float,
                     cur="USDT") -> str:
     """equities: coin -> money curve (pd.Series). trades: list[TradeRisk]."""

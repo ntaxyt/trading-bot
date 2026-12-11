@@ -47,6 +47,8 @@ class PaperAccount:
                   f"coins {', '.join(s['coins'])}.")
         self.tg = Telegram(s["telegram_token"], s["telegram_chat_id"])
         self.last_report = ""
+        self.status = {}
+        self._last_signals, self._frames = {}, {}
 
     def save(self):
         self.path.write_text(json.dumps(self.st, indent=1))
@@ -87,6 +89,7 @@ class PaperAccount:
         basket_money = money * fixed["basket_share"] / 100 if fixed["basket"] else 0.0
         per_coin = (money - basket_money) / len(coins)
         out, equities, trades, alerts = [], {}, [], []
+        self._last_signals, self._frames = {}, {}
         for coin in coins:
             sym = coin.upper() + "USDT"
             df = current_market(sym, self.exchange, self.offline)
@@ -94,6 +97,8 @@ class PaperAccount:
             if self.offline and start > df.index[-1]:
                 st_ = df.index[-1] - pd.Timedelta(days=30)  # demo: replay last month
             sig, parts = ensemble_signal(df, cur_prof, st_)
+            self._last_signals[coin] = float(sig.iloc[-1])
+            self._frames[coin] = df
             sig = sig.where(df.index >= st_, 0.0)
             sig = _apply_pauses(sig, paused)
             res = simulate(df, sig, base_prof, schedule=sched)
@@ -120,6 +125,15 @@ class PaperAccount:
         if paused[-1][1]:
             out.append("\n  >>> BOT IS PAUSED. All trades closed. Resume with: python -m tradingbot resume")
         report = "\n".join(out)
+        limit_days = sorted({t.strftime("%Y-%m-%d") for _, _, r, _ in trades
+                             for t in r.events[(r.events.index >= start) & ((r.events.values & EV_DAILY) > 0)].index})
+        from .risk import account_numbers
+        self.status = {"balance": total, "start_money": money, "mode": cur_prof.name,
+                       "paused": bool(paused[-1][1]), "limit_days": limit_days,
+                       "positions": [r.__dict__ for r in risks if r.side != "none"],
+                       "account": account_numbers(equities, risks, cur_prof, money),
+                       "updated": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
+                       "signals": {c: float(v) for c, v in self._last_signals.items()}}
         log = PAPER_DIR / f"{self.name}_log.csv"
         pd.DataFrame([{"time": pd.Timestamp.now(tz="UTC").isoformat(), "balance": round(total, 2)}]).to_csv(
             log, mode="a", header=not log.exists(), index=False)

@@ -1,4 +1,8 @@
-"""Command line:  python -m tradingbot <command>
+"""Easiest: double-click "Start Trading Bot" (or run  python -m tradingbot ) to open the dashboard.
+
+Command line (optional):  python -m tradingbot <command>
+
+  start               Open the dashboard and run the bot (the default)
 
   research            Download data, test every strategy at every risk level, make the report
   research --basket   Also test the memecoin / small-coin basket
@@ -22,7 +26,10 @@ from .engine import PROFILES
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m tradingbot", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="cmd")
+    g = sub.add_parser("start", help="open the dashboard and run the bot")
+    g.add_argument("--offline", action="store_true", help="demo using downloaded history only")
+    g.add_argument("--no-browser", action="store_true")
 
     r = sub.add_parser("research", help="run all tests and build reports/report.html")
     r.add_argument("--coins", nargs="+", default=["BTC", "ETH", "BNB", "SOL"])
@@ -57,12 +64,17 @@ def main(argv=None):
     sub.add_parser("resume", help="start trading again")
 
     args = ap.parse_args(argv)
+    if args.cmd is None:
+        args = ap.parse_args(["start"])
     from . import settings as S
     if not S.SETTINGS_FILE.exists():
         S.save(S.defaults())
         print(f"Created your settings file: {S.SETTINGS_FILE}\n")
 
-    if args.cmd == "research":
+    if args.cmd == "start":
+        from .app import serve
+        serve(offline=args.offline, open_browser=not args.no_browser)
+    elif args.cmd == "research":
         from pathlib import Path
 
         import pandas as pd

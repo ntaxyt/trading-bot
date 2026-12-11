@@ -23,14 +23,20 @@ class Facts:
     limit_days: tuple = ()      # dates (YYYY-MM-DD) when the daily loss limit stopped trading
     kill_trips: int = 0         # times the kill switch tripped
     real_trades: int = 0        # real-money orders placed (testnet doesn't count)
+    partial_last: bool = False  # last value is today's (unfinished) day
+
+    @property
+    def full(self) -> pd.Series:
+        """Only finished days (today doesn't count until it's over)."""
+        return self.daily.iloc[:-1] if self.partial_last else self.daily
 
     @property
     def changes(self) -> pd.Series:
-        return self.daily.pct_change().dropna()
+        return self.full.pct_change().dropna()
 
     @property
     def days(self) -> int:
-        return max(0, len(self.daily) - 1)
+        return max(0, len(self.full) - 1)
 
     @property
     def profit(self) -> float:
@@ -208,4 +214,5 @@ def facts_from_balances(times, balances, start=None, **kw) -> Facts | None:
     daily = s.resample("1D").last().ffill()
     start = start if start is not None else float(s.iloc[0])
     first = pd.Series([start], index=[daily.index[0] - pd.Timedelta(days=1)])
-    return Facts(pd.concat([first, daily]), start, **kw)
+    today = pd.Timestamp.now(tz="UTC").floor("1D")
+    return Facts(pd.concat([first, daily]), start, partial_last=bool(daily.index[-1] >= today), **kw)

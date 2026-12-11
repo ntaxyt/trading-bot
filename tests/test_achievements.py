@@ -75,3 +75,10 @@ def test_goals():
     assert goal_progress({"type": "profit_pct", "target": 6}, f) == pytest.approx(0.5)
     assert goal_progress({"type": "green_days", "target": 6}, f) == pytest.approx(0.5)
     assert goal_progress({"type": "balance", "target": 106}, f) == pytest.approx(0.5)
+
+
+def test_unfinished_today_does_not_count_as_a_day():
+    from tradingbot.achievements import facts_from_balances
+    now = pd.Timestamp.now(tz="UTC")
+    f = facts_from_balances([now], [1000.0], start=1000.0)
+    assert f.days == 0 and prog("p_first_day", f) == 0

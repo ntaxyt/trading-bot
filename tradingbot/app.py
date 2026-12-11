@@ -1,0 +1,418 @@
+"""The whole bot in one process: paper trading, real-money trading (when
+switched on), copy trading, Telegram, achievements, and the dashboard at
+http://127.0.0.1:8765 (only reachable from your own computer)."""
+from __future__ import annotations
+
+import json
+import secrets as pysecrets
+import threading
+import time
+import traceback
+import webbrowser
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import pandas as pd
+
+from . import achievements as A
+from . import copytrade
+from . import settings as S
+from .indicators import bot_activity, market_regime
+
+ROOT = Path(__file__).resolve().parent.parent
+UI_FILE = ROOT / "ui.json"
+PRESETS_FILE = ROOT / "presets.json"
+DASHBOARD_HTML = Path(__file__).resolve().parent / "dashboard.html"
+PORT = 8765
+UI_DEFAULTS = {"theme": "dark", "accent": "#257de0", "good": "#0aac23", "bad": "#dc3c3d",
+               "amber": "#f2a600", "order": [], "hidden": [], "favorites": ["BTC", "ETH", "SOL"]}
+CONFIRM_WORD = "YES"
+
+
+def _read_json(p, default):
+    try:
+        return json.loads(p.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+class App:
+    def __init__(self, offline=False):
+        from .live_trader import LiveTrader
+        from .paper import PaperAccount
+        if not S.SETTINGS_FILE.exists():
+            S.save(S.defaults())
+        self.offline = offline
+        self.notes = deque(maxlen=60)
+        self.paper = PaperAccount("default", offline=offline)
+        self.live = LiveTrader(notify=self.notify)
+        self.copier = copytrade.Copier(self.live)
+        self.market, self.achievements = {}, {}
+        self.research_state = "idle"
+        self.lock = threading.Lock()
+        self.last_bar = None
+
+    # ------------------------------------------------------------ messages
+    def notify(self, msg):
+        t = pd.Timestamp.now(tz="UTC").strftime("%H:%M")
+        self.notes.appendleft({"time": t, "text": msg})
+        print(f"[{t} UTC] {msg}")
+        try:
+            self.paper.tg.send(msg)
+        except Exception:
+            pass
+
+    # ------------------------------------------------------------ main loop
+    def tick(self, force=False):
+        with self.lock:
+            changed = self.paper.sync_settings()
+            changed |= self.handle_telegram()
+            try:
+                self.live.monitor()
+                self.copier.step()
+            except Exception as exc:
+                self.notify(f"Live check failed: {exc}")
+            bar = pd.Timestamp.now(tz="UTC").floor("4h")
+            if bar != self.last_bar or changed or force:
+                try:
+                    self.paper.update()
+                    self.live.on_candle()
+                    self.refresh_market()
+                    self.last_bar = bar
+                except Exception as exc:
+                    self.notify(f"Update failed ({exc}); retrying soon.")
+                    traceback.print_exc()
+            self.refresh_achievements()
+
+    def loop(self):
+        while True:
+            self.tick()
+            time.sleep(20)
+
+    def refresh_market(self):
+        out = {}
+        for coin, df in getattr(self.paper, "_frames", {}).items():
+            r = market_regime(df).iloc[-1]
+            out[coin] = {"trend": r.trend, "character": r.character, "volatility": r.volatility,
+                         "volume": r.volume, "price": float(df["close"].iloc[-1]),
+                         "signal": self.paper._last_signals.get(coin, 0.0), "caution": bot_activity(df)}
+        self.market = out
+
+    def market_light(self):
+        if not self.market:
+            return {"color": "amber", "text": "Waiting for market data"}
+        good = sum(m["character"] == "trending" and m["volatility"] != "high" and not m["caution"]
+                   for m in self.market.values())
+        bad = sum((m["character"] == "choppy" and m["volatility"] == "high") or bool(m["caution"])
+                  for m in self.market.values())
+        n = len(self.market)
+        if good * 2 > n:
+            return {"color": "good", "text": "Trending markets: good conditions for the bot's strategy"}
+        if bad * 2 >= n:
+            return {"color": "bad", "text": "Choppy, wild or bot-driven markets: be careful today"}
+        return {"color": "amber", "text": "Mixed conditions"}
+
+    def refresh_achievements(self):
+        facts = {"paper": None, "real": None}
+        log = ROOT / "paper" / "default_log.csv"
+        if log.exists():
+            d = pd.read_csv(log)
+            facts["paper"] = A.facts_from_balances(d["time"], d["balance"],
+                                                   start=self.paper.st["fixed"]["max_money"],
+                                                   limit_days=tuple(self.paper.status.get("limit_days", [])))
+        el = self.live.st.get("equity_log", [])
+        if el and not S.load()["live_testnet"]:
+            t, v = zip(*el)
+            facts["real"] = A.facts_from_balances(t, v, limit_days=tuple(self.live.st.get("limit_days", [])),
+                                                  kill_trips=self.live.st.get("kill_count", 0),
+                                                  real_trades=self.live.st.get("real_trades", 0))
+        self.achievements = A.evaluate(facts, notify=self.notify)
+
+    # ------------------------------------------------------------ telegram
+    def handle_telegram(self) -> bool:
+        tg = self.paper.tg
+        if not tg.enabled:
+            return False
+        from .telegram import parse_command
+        self.paper.st["tg_offset"], msgs = tg.poll(self.paper.st.get("tg_offset", 0))
+        changed = False
+        for chat, text in msgs:
+            cmd, args = parse_command(text)
+            if not tg.chat_id:
+                tg.send(f"Your chat id is {chat}. Paste it in the dashboard: Settings > Telegram.", chat)
+                continue
+            if chat != tg.chat_id:
+                continue
+            if cmd == "live":
+                reply = self.live_switch(args[:1] == ["on"], " ".join(args[1:]).upper() == "CONFIRM",
+                                         close=("close" in args))
+                if args[:1] == ["on"] and not args[1:]:
+                    reply = ("Turning on REAL-money trading. Send  /live on CONFIRM  to proceed. "
+                             f"Exchange: {S.load()['live_exchange']}, "
+                             f"{'TESTNET' if S.load()['live_testnet'] else 'REAL MONEY'}.")
+            else:
+                reply = self.paper.command(cmd, args)
+            changed |= cmd in ("pause", "resume", "set", "live")
+            tg.send(reply)
+        self.paper.save()
+        return changed
+
+    def live_switch(self, on: bool, confirmed: bool, close=None) -> str:
+        if on:
+            if not confirmed:
+                return "Not switched on: confirmation missing."
+            from .secrets import api_keys
+            if not all(api_keys()):
+                return "Add your Bybit API key first (Settings > Exchange)."
+            S.set_value("live_enabled", "true", confirmed=True)
+            where = "TESTNET (practice)" if S.load()["live_testnet"] else "REAL MONEY"
+            self.notify(f"Real-money trading switched ON ({where}).")
+            return f"Live trading ON ({where})."
+        if close is not None:
+            S.set_value("live_close_on_off", "true" if close else "false")
+        S.set_value("live_enabled", "false")
+        return "Live trading OFF."
+
+    # ------------------------------------------------------------ dashboard data
+    def status(self) -> dict:
+        s = S.load()
+        from .secrets import api_keys, mask
+        key, sec = api_keys()
+        acct = self.paper.status.get("account", {})
+        live = self.live.status()
+        lim = s["daily_max_loss"] / 100
+        def light(pct, halted=False):
+            if pct is None:
+                return "amber"
+            if halted or pct <= -0.5 * lim:
+                return "bad"
+            return "good" if pct > 0.0005 else ("amber" if pct > -0.0005 or pct > -0.5 * lim else "bad")
+        live_today = None
+        el = live.get("equity_log") or []
+        if el:
+            ds = self.live.st.get("day_start") or el[-1][1]
+            live_today = el[-1][1] / ds - 1 if ds else None
+        safe = {k: v for k, v in s.items() if not k.startswith("telegram")}
+        safe["telegram_set"] = bool(s["telegram_token"])
+        safe["telegram_chat_id"] = s["telegram_chat_id"]
+        return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
+                "ui": {**UI_DEFAULTS, **_read_json(UI_FILE, {})},
+                "presets": sorted(_read_json(PRESETS_FILE, {})),
+                "paper": self.paper.status, "live": live,
+                "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
+                          "live": {"pct": live_today, "light": light(live_today, live.get("halted_today"))}},
+                "market": self.market, "market_light": self.market_light(),
+                "calendar": self.calendar(), "achievements": self.achievements,
+                "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else ""},
+                "copy": {a: {k: v for k, v in c.items() if k != "seen"} for a, c in copytrade.load().items()},
+                "research": self.research_state, "confirm_word": CONFIRM_WORD,
+                "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
+
+    def calendar(self):
+        out = {}
+        log = ROOT / "paper" / "default_log.csv"
+        if log.exists():
+            d = pd.read_csv(log)
+            s = pd.Series(d["balance"].values, index=pd.to_datetime(d["time"], utc=True)).resample("1D").last().dropna()
+            prev = pd.concat([pd.Series([self.paper.st["fixed"]["max_money"]]), s]).values[:-1]
+            out["paper"] = {k.strftime("%Y-%m-%d"): float(v / p - 1) for k, v, p in zip(s.index, s.values, prev)}
+        el = self.live.st.get("equity_log", [])
+        if el:
+            t, v = zip(*el)
+            s = pd.Series(v, index=pd.to_datetime(list(t), utc=True)).resample("1D").last().dropna()
+            ch = s.pct_change().dropna()
+            out["live"] = {k.strftime("%Y-%m-%d"): float(x) for k, x in ch.items()}
+        return out
+
+
+# ------------------------------------------------------------------ web server
+
+def make_handler(app: App, token: str):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, body, ctype="application/json"):
+            data = body if isinstance(body, bytes) else (
+                json.dumps(body, default=str).encode() if ctype == "application/json" else body.encode())
+            self.send_response(code)
+            self.send_header("Content-Type", ctype + "; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _host_ok(self):
+            host = (self.headers.get("Host") or "").split(":")[0]
+            return host in ("127.0.0.1", "localhost")
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "local only"})
+            u = urlparse(self.path)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if u.path == "/":
+                html = DASHBOARD_HTML.read_text(encoding="utf-8").replace("__TOKEN__", token)
+                return self._send(200, html, "text/html")
+            if u.path == "/report":
+                f = ROOT / "reports" / "report.html"
+                return self._send(200, f.read_bytes() if f.exists() else b"Run the tests first (Results panel).",
+                                  "text/html")
+            if self.headers.get("X-Token") != token:
+                return self._send(403, {"error": "bad token"})
+            try:
+                if u.path == "/api/status":
+                    return self._send(200, app.status())
+                if u.path == "/api/traders":
+                    from .traders import top_traders
+                    return self._send(200, {"traders": top_traders(window=q.get("window", "month"))})
+                if u.path == "/api/trader":
+                    from .traders import trader_profile
+                    prof = trader_profile(q["address"])
+                    s = S.load()
+                    prev = copytrade.preview(prof, float(q.get("alloc", 10)), s, S.profile_from(s))
+                    return self._send(200, {"profile": prof, "preview": prev})
+                if u.path == "/api/crowd":
+                    from .traders import crowd_view, top_traders
+                    return self._send(200, {"crowd": crowd_view(top_traders(), S.load()["coins"])})
+            except Exception as exc:
+                print(f"(trader data error: {exc})")
+                return self._send(200, {"error": "Could not load live trader data right now. "
+                                                 "Check your internet connection and try Refresh."})
+            return self._send(404, {"error": "not found"})
+
+        def do_POST(self):
+            if not self._host_ok() or self.headers.get("X-Token") != token:
+                return self._send(403, {"error": "forbidden"})
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n) or b"{}")
+            p = urlparse(self.path).path
+            try:
+                msg = self.post(p, body)
+                return self._send(200, {"ok": True, "message": msg})
+            except ValueError as exc:
+                return self._send(200, {"ok": False, "message": str(exc)})
+
+        def post(self, p, b):
+            if p == "/api/settings":
+                msgs = [S.set_value(k, v if isinstance(v, list) else str(v)) for k, v in b.items()
+                        if k != "live_enabled"]
+                app.tick(force=True)
+                return " ".join(m.split(".")[0] for m in msgs)
+            if p == "/api/live":
+                if b.get("on"):
+                    return app.live_switch(True, str(b.get("confirm", "")).strip().upper() == CONFIRM_WORD)
+                return app.live_switch(False, False, close=bool(b.get("close")))
+            if p == "/api/pause":
+                S.set_value("paused", "true"); app.tick(force=True); return "Paused. All trades closed."
+            if p == "/api/resume":
+                S.set_value("paused", "false"); app.tick(force=True); return "Resumed."
+            if p == "/api/keys":
+                key, sec = str(b.get("key", "")).strip(), str(b.get("secret", "")).strip()
+                if not key or not sec:
+                    raise ValueError("Paste both the API key and the secret.")
+                from .secrets import ENV_FILE
+                ENV_FILE.write_text(f"BYBIT_API_KEY={key}\nBYBIT_API_SECRET={sec}\n", encoding="utf-8")
+                try:
+                    ENV_FILE.chmod(0o600)
+                except OSError:
+                    pass
+                app.live.broker = None  # reconnect with the new key
+                return "Keys saved on this computer only."
+            if p == "/api/telegram":
+                if b.get("token"):
+                    S.set_value("telegram_token", b["token"])
+                if b.get("chat_id") is not None:
+                    S.set_value("telegram_chat_id", str(b["chat_id"]))
+                return "Telegram settings saved."
+            if p == "/api/ui":
+                cur = {**UI_DEFAULTS, **_read_json(UI_FILE, {})}
+                cur.update({k: v for k, v in b.items() if k in UI_DEFAULTS})
+                UI_FILE.write_text(json.dumps(cur, indent=1))
+                return "Saved."
+            if p == "/api/presets":
+                pr = _read_json(PRESETS_FILE, {})
+                name = str(b.get("name", "")).strip()[:40]
+                if not name:
+                    raise ValueError("Give the preset a name.")
+                keys = ["mode", "coins", "max_money", "daily_max_loss", "profit_target", "risk_per_trade",
+                        "kill_switch", "basket", "basket_share"]
+                if b.get("action") == "save":
+                    s = S.load(); pr[name] = {k: s[k] for k in keys}
+                elif b.get("action") == "load":
+                    if name not in pr:
+                        raise ValueError("No such preset.")
+                    for k, v in pr[name].items():
+                        S.set_value(k, v if isinstance(v, list) else str(v))
+                    app.tick(force=True)
+                elif b.get("action") == "delete":
+                    pr.pop(name, None)
+                PRESETS_FILE.write_text(json.dumps(pr, indent=1))
+                return f"Preset '{name}' {b.get('action')}d."
+            if p == "/api/copy":
+                cfg = copytrade.load()
+                addr = str(b["address"])
+                if b.get("enabled"):
+                    if str(b.get("confirm", "")).upper() != CONFIRM_WORD:
+                        raise ValueError(f"Type {CONFIRM_WORD} to confirm copying.")
+                    alloc = float(b.get("allocation_pct", 10))
+                    if not 1 <= alloc <= 50:
+                        raise ValueError("Allocation must be 1-50% of your max money.")
+                    cfg[addr] = {"enabled": True, "allocation_pct": alloc, "name": b.get("name", "")}
+                    msg = "Copying on. Their NEXT trades will be mirrored (when live trading is on)."
+                else:
+                    cfg.pop(addr, None)
+                    msg = "Stopped copying. Open copied trades keep their stop losses."
+                copytrade.save(cfg)
+                return msg
+            if p == "/api/goals":
+                st = A.load_store()
+                if b.get("action") == "add":
+                    g = b["goal"]
+                    if g.get("type") not in A.GOAL_TYPES:
+                        raise ValueError("Unknown goal type.")
+                    st.setdefault("goals", []).append({"name": str(g.get("name") or "My goal")[:40],
+                                                       "type": g["type"], "target": float(g["target"]),
+                                                       "category": "real" if g.get("category") == "real" else "paper"})
+                elif b.get("action") == "delete":
+                    st["goals"] = [x for i, x in enumerate(st.get("goals", [])) if i != int(b["index"])]
+                A.save_store(st)
+                app.refresh_achievements()
+                return "Goals updated."
+            if p == "/api/paper_reset":
+                from .paper import PaperAccount
+                app.paper = PaperAccount("default", offline=app.offline, reset=True)
+                app.tick(force=True)
+                return "New paper account started with your current settings."
+            if p == "/api/research":
+                if app.research_state == "running":
+                    return "Already running."
+                def run():
+                    app.research_state = "running"
+                    try:
+                        from .__main__ import main
+                        main(["research", "--basket", "--no-open"])
+                        app.research_state = "done"
+                        app.notify("Tests finished. Open the Results panel to see the report.")
+                    except Exception as exc:
+                        app.research_state = f"failed: {exc}"
+                threading.Thread(target=run, daemon=True).start()
+                return "Running all tests in the background (10-30 minutes the first time)."
+            raise ValueError("Unknown action.")
+    return H
+
+
+def serve(offline=False, open_browser=True, port=PORT):
+    app = App(offline=offline)
+    token = pysecrets.token_urlsafe(16)
+    threading.Thread(target=app.loop, daemon=True).start()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app, token))
+    url = f"http://127.0.0.1:{port}/"
+    print(f"\nDashboard: {url}\nLeave this window open while the bot runs. Close it to stop the bot.\n")
+    if open_browser:
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("Stopped.")

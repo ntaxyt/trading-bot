@@ -79,3 +79,24 @@ def market_regime(df) -> pd.DataFrame:
     out["character"] = np.where(er > 0.3, "trending", "choppy")
     out["volume"] = np.where(volume_z(df) > 1, "heavy", np.where(volume_z(df) < -1, "light", "normal"))
     return out
+
+
+def bot_activity(df) -> list[str]:
+    """Caution flags for signs of bot-driven trading in a coin (ESTIMATES):
+    heavy volume with almost no price movement (a wash-trading pattern) and
+    sudden long wicks that snap back (a stop-hunting pattern)."""
+    flags = []
+    n = n_bars(df, 1)
+    last = df.iloc[-n:]
+    vz = volume_z(df, 30).iloc[-n:]
+    vol = daily_volatility(df, 30).iloc[-1]
+    move = abs(last["close"].iloc[-1] / last["open"].iloc[0] - 1)
+    if vz.max() > 3 and vol == vol and move < 0.3 * vol:
+        flags.append("Unusual volume with almost no price move (possible bot / wash trading)")
+    rng = (df["high"] - df["low"]) / df["close"]
+    typical = rng.rolling(n_bars(df, 30)).median().iloc[-1]
+    body = (last["close"] - last["open"]).abs() / last["close"]
+    wick = (rng.iloc[-n:] - body)
+    if typical == typical and (wick > 4 * typical).any():
+        flags.append("Sudden long wick that snapped back (possible stop-hunting bots)")
+    return flags

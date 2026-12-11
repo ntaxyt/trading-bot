@@ -7,53 +7,69 @@ plus a machine-learning model at 4 risk levels, and keeps only what made money
 on data it had **never seen**. You can then let it **paper trade** (pretend
 money, live prices) to see how it does in real time.
 
-> **Status:** research + paper trading. Real-money trading is deliberately
-> not built yet. Paper trade first, then we add it with strict limits.
+> **Status:** dashboard, paper trading and real-money trading on Bybit
+> (off by default, testnet first). Paper trade first.
 
 **Results so far:** see **[RESULTS.md](RESULTS.md)** (plain English) or open
 `reports/report.html` in your browser for charts.
 
 ---
 
-## 1. Install (one time, about 10 minutes)
+## 1. Start it (no commands needed)
 
-1. **Install Python 3.11 or newer** from <https://www.python.org/downloads/>.
-   On Windows, tick **"Add Python to PATH"** in the installer.
-2. **Download this project.** On the GitHub page click the green **Code**
-   button, then **Download ZIP**, and unzip it somewhere (for example your
-   Desktop). Or, if you use git: `git clone https://github.com/ntaxyt/trading-bot`
-3. **Open a terminal in the project folder.**
-   - Windows: open the folder, click the address bar, type `cmd`, press Enter.
-   - Mac: right-click the folder, choose **New Terminal at Folder**.
-4. **Install the bot's tools:**
-   ```
-   pip install -r requirements.txt
-   ```
-   (If `pip` isn't found, try `python -m pip install -r requirements.txt`,
-   or on Mac `pip3`.)
+1. **Download this project.** On the GitHub page click the green **Code**
+   button, then **Download ZIP**, and unzip it (for example on your Desktop).
+2. **Mac:** double-click **`Start Trading Bot.command`**. The first time, Mac
+   may block it: right-click it, choose **Open**, then click **Open** again.
+   **Windows:** double-click **`Start Trading Bot.bat`**.
+3. The first start installs everything by itself (2-5 minutes, only once). If
+   Python is missing it opens python.org for you: install it and double-click
+   again.
+4. Your browser opens the **dashboard** at `http://127.0.0.1:8765`. It only
+   works on your own computer; nobody else can open it.
 
-## 2. Use it
+Keep the little terminal window open while the bot runs. Closing it stops
+the bot (paper trades continue where they left off next time).
+
+## 2. The dashboard
+
+Everything is done by clicking:
+
+- **Today light** green / amber / red: how today is going vs your daily limit,
+  plus a **market light** (calm / trending / wild).
+- **Balance and P&L**, a chart, and **trades** with a risk rating on each one.
+- **Today's risk vs your limit**, in money and percent.
+- **Controls:** mode (safe → extreme), coins, max money, daily max loss,
+  profit target, pause / resume, and the **real-money switch**.
+- **Calendar** of green and red days.
+- **Top traders** (live from Hyperliquid's public leaderboard): profiles,
+  win rate, worst drop, open positions, a **bot-or-human estimate**, an
+  optional **Copy** button, and caution flags for coins where bots seem to
+  drive the action. All "bot" labels are estimates, not facts.
+- **Achievements** for paper and real money (with secret ones), progress
+  bars, and your own goals. They reward steady, careful trading, never risk.
+- **Customize** (top right): your name, dark/light theme, accent and
+  green/red day colours, drag panels around or hide them, favourite coins,
+  and saved presets.
+- **Settings:** API keys, Telegram, and the research report.
+
+**Real money:** see **[LIVE_TRADING.md](LIVE_TRADING.md)** for a step-by-step
+guide to a safe Bybit key (trade-only, IP-locked) and testnet practice.
+
+### For advanced users: commands
+
+The dashboard covers all of this, but commands still work from a terminal in
+the project folder (after `pip install -r requirements.txt`):
 
 | What you want | Type this |
 |---|---|
-| Test all strategies and see the report | `python -m tradingbot research` |
-| ...including memecoins / small coins | `python -m tradingbot research --basket` |
-| What does the market look like now, and what would a trade risk? | `python -m tradingbot analyze` |
-| Start paper trading (pretend money) | `python -m tradingbot paper` |
-| How much risk am I taking right now? | `python -m tradingbot risk` |
-| See your settings explained | `python -m tradingbot settings` |
-| Change a setting | `python -m tradingbot set daily_max_loss 3` |
+| Open the dashboard | `python -m tradingbot` |
+| Test all strategies and see the report | `python -m tradingbot research` (`--basket` for small coins) |
+| What does the market look like now? | `python -m tradingbot analyze` |
+| Paper trading without the dashboard | `python -m tradingbot paper` |
+| Risk right now | `python -m tradingbot risk` |
+| Settings | `python -m tradingbot settings` / `set daily_max_loss 3` |
 | Stop everything / start again | `python -m tradingbot pause` / `resume` |
-| Memecoin basket signals now (experimental) | `python -m tradingbot basket` |
-
-- **research** downloads about 9 years of 4-hour candles for BTC, ETH, BNB and
-  SOL (first run: ~10 minutes, after that it's cached), runs every test, and
-  opens `reports/report.html`.
-- **analyze** reads the market (trend, volatility, volume, choppy vs trending)
-  and shows what each strategy and the bot's "team vote" says right now.
-- **paper** keeps running and updates every 4 hours when a new candle
-  closes. Leave the terminal open. Stop it with `Ctrl+C`; run the same command
-  again later and it continues where it left off.
 
 ## 3. Tell the bot what to do (your settings)
 
@@ -167,14 +183,12 @@ crashed or were delisted** (LUNA, FTT, WAVES, ...), with a liquidity filter
 RESULTS.md. `basket` shows what it would hold now; `set basket true` reserves
 `basket_share`% of your money for it.
 
-## 9. Going live later (the plan)
+## 9. Going live (the plan)
 
 1. Paper trade for **2-4 weeks**. Compare it with the test results.
-2. Choose an exchange available to you (EU options: Kraken, Bybit EU, OKX EU).
-3. We add a live mode with: small fixed budget, read-only API key first, then a
-   trade-only key (**never** allow withdrawals), the same safety controls, and
-   alerts to your phone.
-4. Start with money you could lose completely, e.g. $100-500.
+2. Practise on the **Bybit testnet** (fake money, real exchange).
+3. Real money with a small amount you could lose completely, e.g. €100-300,
+   mode safe. Guide: [LIVE_TRADING.md](LIVE_TRADING.md).
 
 ## Project layout
 
@@ -194,6 +208,13 @@ tradingbot/
   risk.py         risk numbers and ratings
   settings.py     your settings file and the set command
   telegram.py     optional phone alerts and commands
+  app.py          the dashboard server (localhost only) + background loop
+  dashboard.html  the dashboard page
+  broker.py       Bybit connection (refuses keys that can withdraw)
+  live_trader.py  real-money trading with all limits and exchange stop losses
+  traders.py      top traders, profiles, bot-or-human estimate
+  copytrade.py    optional copy trading
+  achievements.py achievements and goals
 tests/            automated checks (run: python -m pytest)
 reports/          results and report.html
 ```

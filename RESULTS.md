@@ -152,3 +152,12 @@ In plain words:
   so real stops should be placed on the exchange.
 
 Full numbers: `reports/results.csv`. Charts: `reports/report.html`.
+
+## Copying top traders: why there's no backtest
+
+The leaderboard copy feature can't be tested on history like the strategies
+above. The exchange only publishes **today's** leaderboard, so we can't know who
+was on it a year ago. Testing "copy today's winners" on their past trades would
+look amazing for the wrong reason: we'd only be looking at people who survived
+(survivorship bias). Many traders who topped a leaderboard later blew up and
+disappeared from it. Treat copying as an experiment with small amounts.

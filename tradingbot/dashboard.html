@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Bot</title>
+<style>
+:root{--accent:#257de0;--good:#0aac23;--bad:#dc3c3d;--amber:#f2a600;
+  --bg:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#2c2c2c;--soft:#222}
+body.theme-light{--bg:#f5f6f8;--card:#ffffff;--ink:#191919;--ink2:#666;--line:#e6e6e6;--soft:#f1f3f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:18px 24px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;font-weight:650}
+header .sub{color:var(--ink2)}
+.spacer{flex:1}
+.badge{padding:4px 10px;border-radius:999px;font-weight:600;font-size:12px;background:var(--soft);color:var(--ink2)}
+.badge.on{background:var(--bad);color:#fff}.badge.test{background:var(--amber);color:#0b0b0b}
+button,.btn{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+input,select{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
+input[type=color]{padding:0;width:38px;height:30px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;padding:0 24px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+section.wide{grid-column:1/-1}
+section h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+section h2 .hint{font-weight:400;color:var(--ink2);font-size:12px}
+.muted{color:var(--ink2)} .small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.lights{display:flex;gap:14px;flex-wrap:wrap}
+.light{flex:1;min-width:150px;border-radius:12px;padding:14px;background:var(--soft);display:flex;gap:12px;align-items:center}
+.dot{width:42px;height:42px;border-radius:50%;flex:none;box-shadow:0 0 18px currentColor}
+.dot.good{background:var(--good);color:var(--good)}.dot.bad{background:var(--bad);color:var(--bad)}.dot.amber{background:var(--amber);color:var(--amber)}
+.bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin:4px 0}
+.bar > div{height:100%;background:var(--accent);border-radius:6px;transition:width .4s}
+.bar.risk > div{background:var(--amber)} .bar.full > div{background:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ink2);font-weight:600}
+tr.click{cursor:pointer} tr.click:hover{background:var(--soft)}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.LOW{background:#0aac2333;color:var(--good)}.MEDIUM{background:#f2a60033;color:var(--amber)}
+.HIGH,.VERY{background:#dc3c3d33;color:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button.sel{background:var(--accent);color:#fff}
+.coins{display:flex;gap:6px;flex-wrap:wrap}
+.coin{padding:4px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;user-select:none}
+.coin.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.cal{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;margin-top:6px}
+.cal div{border-radius:3px;background:var(--soft)}
+.ach{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.ach > .muted{grid-column:1/-1}
+.achv{background:var(--soft);border-radius:10px;padding:10px 12px}
+.achv.locked{opacity:.85}.achv.done{outline:1px solid var(--good)}
+.achv b{display:block}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.field{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;align-items:center;margin:8px 0}
+.field .help{grid-column:2;color:var(--ink2);font-size:12px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+.modal.show{display:flex}
+.modal > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:640px;width:92%;max-height:88vh;overflow:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:95%;background:var(--card);border-left:1px solid var(--line);padding:18px;transform:translateX(100%);transition:.25s;z-index:15;overflow:auto}
+.drawer.show{transform:none}.drawer .field{grid-template-columns:110px 1fr}.drawer .field input:not([type=color]),.drawer select{width:100%}
+.plist div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.plist span{flex:1}
+#toasts{position:fixed;bottom:18px;left:18px;display:grid;gap:8px;z-index:30}
+.toast{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;max-width:380px;box-shadow:0 6px 24px #0006}
+.notes div{padding:5px 0;border-bottom:1px solid var(--line)}
+svg text{fill:var(--ink2);font-size:10px}
+.drag{cursor:grab}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="greet">Hi!</h1><div class="sub" id="subline">Loading your bot...</div></div>
+  <div class="spacer"></div>
+  <span class="badge" id="liveBadge">LIVE OFF</span>
+  <button id="pauseBtn">Pause</button>
+  <button onclick="openDrawer()">Customize</button>
+</header>
+<main id="grid">
+
+<section data-panel="today" class="wide">
+  <h2>Today</h2>
+  <div class="lights">
+    <div class="light"><div class="dot amber" id="dotPaper"></div><div><b>Paper money today</b><div class="big" id="todayPaper">-</div></div></div>
+    <div class="light"><div class="dot amber" id="dotLive"></div><div><b>Real money today</b><div class="big" id="todayLive">off</div></div></div>
+    <div class="light"><div class="dot amber" id="dotMarket"></div><div><b>Market conditions</b><div id="marketText" class="muted">-</div></div></div>
+  </div>
+</section>
+
+<section data-panel="balance">
+  <h2>Balance <span class="hint">paper account</span></h2>
+  <div class="big" id="bal">-</div>
+  <div class="row"><span id="balChange" class="muted"></span></div>
+  <svg id="chart" viewBox="0 0 400 140" width="100%" height="140"></svg>
+  <div id="liveBal" class="muted small"></div>
+</section>
+
+<section data-panel="risk">
+  <h2>Today's risk <span class="hint">vs your limits</span></h2>
+  <div>Daily loss limit used <b id="limUsed">-</b> <span class="muted" id="limRoom"></span></div>
+  <div class="bar risk"><div id="limBar" style="width:0"></div></div>
+  <div id="targetBox" style="display:none">Profit target reached <b id="tgtPct">-</b><div class="bar full"><div id="tgtBar" style="width:0"></div></div></div>
+  <div class="row small"><span>Money in trades: <b id="inTrades">-</b></span><span>If every stop hits: <b id="atRisk">-</b></span></div>
+  <div class="small muted" id="histRisk"></div>
+</section>
+
+<section data-panel="trades" class="wide">
+  <h2>Open trades <span class="hint">with risk ratings</span></h2>
+  <table><thead><tr><th>Where</th><th>Coin</th><th>Side</th><th>Size</th><th>Leverage</th><th>Entry</th><th>Now</th><th>Stop loss</th><th>If stop hits</th><th>Risk</th></tr></thead>
+  <tbody id="tradesBody"><tr><td colspan="10" class="muted">No open trades.</td></tr></tbody></table>
+</section>
+
+<section data-panel="controls">
+  <h2>Controls</h2>
+  <div class="row"><b>Real-money trading</b><div class="spacer"></div><button id="liveBtn" class="primary">Turn ON</button></div>
+  <div class="small muted" id="liveMsg"></div>
+  <div class="row" style="margin-top:12px"><b>Risk mode</b></div>
+  <div class="seg" id="modeSeg"></div>
+  <div class="small muted" id="modeHelp"></div>
+  <div class="row" style="margin-top:12px"><b>Coins</b> <span class="muted small">click to add/remove</span></div>
+  <div class="coins" id="coinChips"></div>
+  <div class="field"><label>Max money</label><input id="f_max_money" type="number" min="10">
+    <label>Daily max loss %</label><input id="f_daily_max_loss" type="number" step="0.5" min="0.5" max="50">
+    <label>Profit target %</label><input id="f_profit_target" type="number" step="0.5" min="0" max="100">
+    <span class="help">0 = off. Only ever stops trading for the day; never adds risk.</span>
+  </div>
+  <div class="row"><button class="primary" onclick="saveQuick()">Save</button><span id="quickMsg" class="small muted"></span></div>
+  <div class="row" style="margin-top:10px"><b>Presets</b>
+    <select id="presetSel"></select><button onclick="preset('load')">Load</button>
+    <button onclick="preset('save')">Save as...</button><button onclick="preset('delete')">Delete</button></div>
+</section>
+
+<section data-panel="calendar">
+  <h2>Green and red days</h2>
+  <div class="tabs"><button class="sel" data-cal="paper">Paper</button><button data-cal="live">Real</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="small muted" id="calInfo" style="margin-top:6px"></div>
+</section>
+
+<section data-panel="achievements" class="wide">
+  <h2>Achievements and goals</h2>
+  <div class="tabs"><button class="sel" data-ach="paper">Paper money</button><button data-ach="real">Real money</button><button data-ach="goals">My goals</button></div>
+  <div class="ach" id="achList"></div>
+  <div id="goalForm" style="display:none" class="row">
+    <input id="g_name" placeholder="Goal name" style="width:150px">
+    <select id="g_type"><option value="profit_pct">Grow balance by %</option><option value="green_days">Number of green days</option><option value="balance">Reach a balance of</option><option value="green_streak">Green days in a row</option></select>
+    <input id="g_target" type="number" placeholder="Target" style="width:90px">
+    <select id="g_cat"><option value="paper">Paper</option><option value="real">Real</option></select>
+    <button class="primary" onclick="addGoal()">Add goal</button>
+  </div>
+</section>
+
+<section data-panel="market" class="wide">
+  <h2>Market right now <span class="hint">what the bot sees</span></h2>
+  <table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Volatility</th><th>Volume</th><th>Bot's team vote</th><th>Top traders</th><th>Caution</th></tr></thead>
+  <tbody id="marketBody"></tbody></table>
+</section>
+
+<section data-panel="traders" class="wide">
+  <h2>Top traders <span class="hint">live from Hyperliquid's public data. Click a trader for their profile</span></h2>
+  <div class="row"><span class="muted">Best over:</span>
+    <div class="seg" id="winSeg"><button data-w="day">Day</button><button data-w="week">Week</button><button class="sel" data-w="month">Month</button><button data-w="allTime">All time</button></div>
+    <button onclick="loadTraders()">Refresh</button></div>
+  <table><thead><tr><th>#</th><th>Trader</th><th>Account</th><th>Return</th><th>Profit</th><th>All-time profit</th><th>Copying</th></tr></thead>
+  <tbody id="tradersBody"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody></table>
+  <div class="small muted">Leaderboards show who did well recently. Many leaders took big risks and later lost a lot, so check drawdown and risk before copying.</div>
+</section>
+
+<section data-panel="notes">
+  <h2>Activity</h2>
+  <div class="notes small" id="notes"></div>
+</section>
+
+<section data-panel="settings" class="wide">
+  <h2>Settings</h2>
+  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="tools">Tests &amp; tools</button></div>
+  <div id="set_all"></div>
+  <div id="set_exchange" style="display:none">
+    <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
+      <label>Practice mode</label><select id="x_testnet"><option value="true">Testnet (fake money)</option><option value="false">REAL money</option></select>
+      <label>When switched off</label><select id="x_close"><option value="false">Keep open trades (with stops)</option><option value="true">Close all trades</option></select></div>
+    <button onclick="saveExchange()">Save exchange settings</button>
+    <h3 style="font-size:14px;margin-top:18px">API key <span class="muted small" id="keyState"></span></h3>
+    <div class="small muted">Create it on Bybit with ONLY "Trade" permissions, NO withdrawals, locked to your IP address. Guide: LIVE_TRADING.md in the bot folder. Keys stay in a file on this computer only.</div>
+    <div class="field"><label>API key</label><input id="k_key" autocomplete="off"><label>API secret</label><input id="k_secret" type="password" autocomplete="off"></div>
+    <button class="primary" onclick="saveKeys()">Save keys</button>
+  </div>
+  <div id="set_telegram" style="display:none">
+    <ol class="small"><li>In Telegram, message <b>@BotFather</b>, send <code>/newbot</code>, copy the token.</li>
+      <li>Paste it below and save. Then send <code>/start</code> to your new bot: it replies with your chat id.</li>
+      <li>Paste the chat id below and save. Done: alerts and commands on your phone.</li></ol>
+    <div class="field"><label>Bot token</label><input id="t_token" type="password" placeholder="(hidden once saved)"><label>Chat id</label><input id="t_chat"></div>
+    <button class="primary" onclick="saveTelegram()">Save Telegram</button> <span class="small muted" id="tgState"></span>
+  </div>
+  <div id="set_tools" style="display:none">
+    <div class="row"><button onclick="post('/api/research',{}).then(r=>toast(r.message))">Run all tests (backtests)</button>
+      <a class="btn" href="/report" target="_blank">Open results report</a></div>
+    <div class="row"><button onclick="if(confirm('Start a fresh paper account with your current settings?'))post('/api/paper_reset',{}).then(r=>toast(r.message))">Start fresh paper account</button></div>
+    <div class="small muted" id="researchState"></div>
+  </div>
+</section>
+</main>
+
+<div class="drawer" id="drawer">
+  <div class="row"><h2 style="margin:0;font-size:16px">Make it yours</h2><div class="spacer"></div><button onclick="closeDrawer()">Close</button></div>
+  <div class="field"><label>Your name</label><input id="u_name">
+    <label>Theme</label><select id="u_theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+    <label>Accent color</label><input type="color" id="u_accent">
+    <label>Good day color</label><input type="color" id="u_good">
+    <label>Okay day color</label><input type="color" id="u_amber">
+    <label>Bad day color</label><input type="color" id="u_bad">
+    <label>Favorite coins</label><input id="u_fav" placeholder="BTC ETH SOL DOGE"></div>
+  <button class="primary" onclick="saveUI()">Save look</button>
+  <h3 style="font-size:14px;margin-top:18px">Panels <span class="muted small">show/hide and reorder (or drag panels by their title)</span></h3>
+  <div class="plist" id="plist"></div>
+</div>
+
+<div class="modal" id="modal"><div id="modalBody"></div></div>
+<div id="toasts"></div>
+
+<script>
+const TOKEN="__TOKEN__";
+let S=null, calTab="paper", achTab="paper", win="month", traders=[], crowd={}, seenNotes=new Set(), firstLoad=true;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x==null||isNaN(x)?"-":Number(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PANELS={today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
+
+async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(b)});return r.json()}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("toasts").appendChild(d);setTimeout(()=>d.remove(),7000)}
+
+function applyUI(ui){
+  document.body.classList.toggle("theme-light",ui.theme==="light");
+  const r=document.documentElement.style;r.setProperty("--accent",ui.accent);r.setProperty("--good",ui.good);r.setProperty("--bad",ui.bad);r.setProperty("--amber",ui.amber);
+  const grid=$("grid"),secs=[...grid.children];
+  const order=(ui.order&&ui.order.length?ui.order:[]).concat(secs.map(s=>s.dataset.panel).filter(p=>!(ui.order||[]).includes(p)));
+  order.forEach(p=>{const s=grid.querySelector(`[data-panel="${p}"]`);if(s)grid.appendChild(s)});
+  secs.forEach(s=>s.style.display=(ui.hidden||[]).includes(s.dataset.panel)?"none":"");
+}
+function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
+
+function lightSet(el,c){el.className="dot "+c}
+function render(){
+  const s=S.settings, p=S.paper||{}, a=p.account||{};
+  if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
+  $("greet").textContent=greet(s.your_name);
+  $("subline").textContent=`Mode: ${s.mode} · Coins: ${s.coins.join(", ")} · ${s.paused?"PAUSED":"running"}${p.updated?" · updated "+p.updated.slice(11,16)+" UTC":""}`;
+  const live=S.live||{};
+  const lb=$("liveBadge");lb.textContent=live.enabled?(live.testnet?"LIVE: TESTNET":"LIVE: REAL MONEY"):"LIVE OFF";lb.className="badge"+(live.enabled?(live.testnet?" test":" on"):"");
+  $("pauseBtn").textContent=s.paused?"Resume":"Pause";
+  // today lights
+  lightSet($("dotPaper"),S.today.paper.light);$("todayPaper").textContent=pct(S.today.paper.pct);
+  $("todayPaper").className="big "+((S.today.paper.pct||0)>=0?"pos":"neg");
+  if(live.enabled){lightSet($("dotLive"),S.today.live.light);$("todayLive").textContent=pct(S.today.live.pct)}else{lightSet($("dotLive"),"amber");$("todayLive").textContent="off"}
+  lightSet($("dotMarket"),S.market_light.color);$("marketText").textContent=S.market_light.text;
+  // balance
+  $("bal").textContent=p.balance!=null?fmt(p.balance)+" USDT":"-";
+  if(p.balance!=null){const ch=p.balance/p.start_money-1;$("balChange").innerHTML=`<span class="${ch>=0?"pos":"neg"}">${pct(ch)}</span> since start (${fmt(p.start_money,0)})`}
+  drawChart(a.curve||[]);
+  $("liveBal").textContent=live.enabled&&live.equity_log&&live.equity_log.length?`Exchange balance: ${fmt(live.equity_log.at(-1)[1])} USDT`:"";
+  // risk
+  $("limUsed").textContent=a.limit_used!=null?Math.round(a.limit_used*100)+"%":"-";
+  $("limRoom").textContent=a.room_left!=null?`of your ${s.daily_max_loss}% · ${fmt(a.room_left)} USDT room left today`:"";
+  $("limBar").style.width=Math.min(100,(a.limit_used||0)*100)+"%";
+  $("targetBox").style.display=s.profit_target>0?"":"none";
+  if(s.profit_target>0){const r=Math.max(0,(a.today_pct||0))/(s.profit_target/100);$("tgtPct").textContent=Math.round(r*100)+"%";$("tgtBar").style.width=Math.min(100,r*100)+"%"}
+  $("inTrades").textContent=fmt(a.in_trades)+" USDT";$("atRisk").textContent=fmt(a.at_risk)+" USDT";
+  const h=a.history||{};$("histRisk").textContent=h.worst_drop!=null?`In the tests, this mode's worst drop was ${pct(h.worst_drop,0)}${h.bad_day!=null?`; 1 day in 100 was ${pct(h.bad_day,1)} or worse`:""}. Expect something like that at some point.`:"";
+  // trades
+  const rows=[];
+  (p.positions||[]).forEach(t=>rows.push(`<tr><td>Paper</td><td>${esc(t.coin)}</td><td>${t.side.toUpperCase()}</td><td>${fmt(t.value)}</td><td>${fmt(t.leverage)}x</td><td>${fmt(t.entry,4)}</td><td>${fmt(t.price,4)}</td><td>${t.stop?fmt(t.stop,4):"-"}</td><td>${fmt(t.at_risk)} (${fmt(t.at_risk_pct)}%)</td><td><span class="chip ${t.label.split(" ")[0]}">${t.label}</span></td></tr>`));
+  (live.positions||[]).forEach(t=>rows.push(`<tr><td>${live.testnet?"Testnet":"REAL"}</td><td>${esc(t.coin)}</td><td>${t.qty>0?"LONG":"SHORT"}</td><td>${fmt(Math.abs(t.qty)*t.price)}</td><td>-</td><td>${fmt(t.entry,4)}</td><td>${fmt(t.price,4)}</td><td>${t.stop?fmt(t.stop,4):"-"}</td><td>${t.stop?fmt(Math.abs(t.qty)*Math.abs(t.price-t.stop)):"-"}</td><td></td></tr>`));
+  $("tradesBody").innerHTML=rows.join("")||`<tr><td colspan="10" class="muted">No open trades right now.</td></tr>`;
+  // controls
+  $("liveBtn").textContent=live.enabled?"Turn OFF":"Turn ON";$("liveBtn").className=live.enabled?"danger":"primary";
+  $("liveMsg").textContent=(live.message||"")+` (${s.live_exchange}, ${s.live_testnet?"testnet":"REAL money"})`;
+  $("modeSeg").innerHTML=Object.keys(MODES).map(m=>`<button class="${m===s.mode?"sel":""}" onclick="setMode('${m}')">${m}</button>`).join("");
+  $("modeHelp").textContent=MODES[s.mode];
+  const favs=S.ui.favorites||[];const all=[...new Set([...favs,...s.coins])];
+  $("coinChips").innerHTML=all.map(c=>`<span class="coin ${s.coins.includes(c)?"sel":""}" onclick="toggleCoin('${esc(c)}')">${favs.includes(c)?"★ ":""}${esc(c)}</span>`).join("");
+  if(document.activeElement.tagName!=="INPUT"){["max_money","daily_max_loss","profit_target"].forEach(k=>$("f_"+k).value=s[k])}
+  $("presetSel").innerHTML=S.presets.map(n=>`<option>${esc(n)}</option>`).join("")||"<option value=''>(none yet)</option>";
+  renderCalendar();renderAch();renderMarket();renderSettings();
+  // notes + toasts
+  $("notes").innerHTML=S.notes.map(n=>`<div><span class="muted">${n.time}</span> ${esc(n.text)}</div>`).join("")||"<div class='muted'>Nothing yet.</div>";
+  S.notes.forEach(n=>{const k=n.time+n.text;if(!seenNotes.has(k)){if(seenNotes.size>0||n.text.startsWith("Achievement"))toast(n.text);seenNotes.add(k)}});
+  $("researchState").textContent="Tests: "+S.research;
+  $("keyState").textContent=S.keys.set?`(saved: ${S.keys.key})`:"(not set)";
+  $("tgState").textContent=s.telegram_set?(s.telegram_chat_id?"Connected.":"Token saved. Now send /start to your bot."):"";
+}
+
+function drawChart(curve){
+  const svg=$("chart");if(curve.length<2){svg.innerHTML=`<text x="10" y="70">Chart appears after the first updates.</text>`;return}
+  const v=curve.map(c=>c[1]),mn=Math.min(...v),mx=Math.max(...v),W=400,H=130,pad=4;
+  const x=i=>pad+i*(W-2*pad)/(v.length-1),y=val=>H-pad-(mx===mn?0.5:(val-mn)/(mx-mn))*(H-2*pad);
+  const d=v.map((val,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(val).toFixed(1)).join("");
+  const up=v.at(-1)>=v[0];
+  svg.innerHTML=`<path d="${d} L${x(v.length-1)},${H} L${x(0)},${H}Z" fill="var(--accent)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <text x="${W-4}" y="12" text-anchor="end">${fmt(mx)}</text><text x="${W-4}" y="${H}" text-anchor="end">${fmt(mn)}</text>`;
+}
+
+function renderCalendar(){
+  const data=(S.calendar||{})[calTab]||{};const days=[];const today=new Date();
+  for(let i=7*16-1;i>=0;i--){const d=new Date(today);d.setUTCDate(d.getUTCDate()-i);days.push(d.toISOString().slice(0,10))}
+  let g=0,r=0;
+  $("cal").innerHTML=days.map(d=>{const x=data[d];if(x==null)return `<div title="${d}"></div>`;x>0?g++:r++;
+    const a=Math.min(1,0.35+Math.abs(x)*40);const c=x>0?"var(--good)":"var(--bad)";return `<div title="${d}: ${pct(x)}" style="background:${c};opacity:${a}"></div>`}).join("");
+  $("calInfo").textContent=`${g} green days, ${r} red days in the last 16 weeks.`;
+}
+
+function renderAch(){
+  const A=S.achievements||{};const list=achTab==="goals"?(A.goals||[]):(A[achTab]||[]);
+  $("goalForm").style.display=achTab==="goals"?"flex":"none";
+  if(achTab==="goals"){$("achList").innerHTML=list.map((g,i)=>`<div class="achv ${g.progress>=1?"done":""}"><b>${esc(g.name)} <span class="muted small">(${g.category})</span></b><div class="small muted">${esc(g.text)}</div><div class="bar full"><div style="width:${Math.round(g.progress*100)}%"></div></div><div class="row small"><span>${Math.round(g.progress*100)}%</span><div class="spacer"></div><button onclick="delGoal(${i})">Remove</button></div></div>`).join("")||"<div class='muted'>No goals yet. Add one below.</div>";return}
+  const done=list.filter(x=>x.unlocked).length;
+  $("achList").innerHTML=`<div class="muted small">${done} of ${list.length} unlocked</div>`+list.map(x=>`<div class="achv ${x.unlocked?"done":"locked"}"><b>${x.unlocked?"🏆 ":(x.secret?"🔒 ":"")}${esc(x.name)}</b><div class="small muted">${esc(x.description)}</div><div class="bar ${x.unlocked?"full":""}"><div style="width:${Math.round(x.progress*100)}%"></div></div><div class="small">${x.unlocked?"Unlocked "+(x.when||"").slice(0,10):Math.round(x.progress*100)+"%"}</div></div>`).join("");
+}
+
+function renderMarket(){
+  const m=S.market||{};
+  $("marketBody").innerHTML=Object.entries(m).map(([c,v])=>{const cr=crowd[c];const vote=v.signal>0?`<span class="pos">LONG ${fmt(v.signal)}</span>`:v.signal<0?`<span class="neg">SHORT ${fmt(v.signal)}</span>`:"stay out";
+    return `<tr><td><b>${esc(c)}</b></td><td>${fmt(v.price,4)}</td><td>${v.trend}</td><td>${v.character}</td><td>${v.volatility}</td><td>${v.volume}</td><td>${vote}</td><td>${cr?`${cr.long} long / ${cr.short} short`:"-"}</td><td class="small">${v.caution.length?"⚠ "+v.caution.map(esc).join("<br>⚠ "):"-"}</td></tr>`}).join("")||`<tr><td colspan="9" class="muted">Waiting for the first update...</td></tr>`;
+}
+
+function renderSettings(){
+  if(document.activeElement && $("set_all").contains(document.activeElement))return;
+  const s=S.settings,ex=S.explain;const skip=["live_enabled","telegram_token","telegram_chat_id","live_exchange","live_testnet","live_close_on_off"];
+  $("set_all").innerHTML=Object.keys(ex).filter(k=>!skip.includes(k)).map(k=>{let v=s[k];let input;
+    if(typeof v==="boolean")input=`<select data-k="${k}"><option value="true" ${v?"selected":""}>yes</option><option value="false" ${!v?"selected":""}>no</option></select>`;
+    else if(k==="mode")input=`<select data-k="mode">${Object.keys(MODES).map(m=>`<option ${m===v?"selected":""}>${m}</option>`).join("")}</select>`;
+    else input=`<input data-k="${k}" value="${esc(Array.isArray(v)?v.join(" "):v)}">`;
+    return `<div class="field"><label>${k.replace(/_/g," ")}</label>${input}<span class="help">${esc(ex[k])}</span></div>`}).join("")+`<button class="primary" onclick="saveAll()">Save settings</button>`;
+  $("x_exchange").value=s.live_exchange;$("x_testnet").value=String(s.live_testnet);$("x_close").value=String(s.live_close_on_off);
+}
+
+async function refresh(){try{S=await get("/api/status");render()}catch(e){$("subline").textContent="Can't reach the bot. Is its window still open?"}}
+
+// actions
+async function setMode(m){if(m==="extreme"&&!confirm("Extreme mode fell 75-90% in tests. Are you sure?"))return;const r=await post("/api/settings",{mode:m});toast(r.message);refresh()}
+async function toggleCoin(c){let cs=S.settings.coins.slice();cs=cs.includes(c)?cs.filter(x=>x!==c):cs.concat(c);if(!cs.length)return toast("Keep at least one coin.");const r=await post("/api/settings",{coins:cs});toast(r.message+" (a fresh paper account is needed for coin changes: Settings > Tests & tools)");refresh()}
+async function saveQuick(){const b={};["max_money","daily_max_loss","profit_target"].forEach(k=>b[k]=$("f_"+k).value);const r=await post("/api/settings",b);$("quickMsg").textContent=r.ok?"Saved.":r.message;refresh()}
+async function saveAll(){const b={};document.querySelectorAll("#set_all [data-k]").forEach(e=>{const k=e.dataset.k;b[k]=k==="coins"?e.value.trim().split(/[ ,]+/):e.value});const r=await post("/api/settings",b);toast(r.ok?"Settings saved.":r.message);refresh()}
+async function saveExchange(){const r=await post("/api/settings",{live_exchange:$("x_exchange").value,live_testnet:$("x_testnet").value,live_close_on_off:$("x_close").value});toast(r.ok?"Saved.":r.message);refresh()}
+async function saveKeys(){const r=await post("/api/keys",{key:$("k_key").value,secret:$("k_secret").value});$("k_key").value="";$("k_secret").value="";toast(r.message);refresh()}
+async function saveTelegram(){const r=await post("/api/telegram",{token:$("t_token").value,chat_id:$("t_chat").value});$("t_token").value="";toast(r.message);refresh()}
+async function preset(action){let name=$("presetSel").value;if(action==="save"){name=prompt("Name for this preset (e.g. 'Chill weekend')");if(!name)return}if(!name)return;const r=await post("/api/presets",{action,name});toast(r.message);refresh()}
+async function addGoal(){const r=await post("/api/goals",{action:"add",goal:{name:$("g_name").value,type:$("g_type").value,target:$("g_target").value,category:$("g_cat").value}});toast(r.message);refresh()}
+async function delGoal(i){await post("/api/goals",{action:"delete",index:i});refresh()}
+$("pauseBtn").onclick=async()=>{const r=await post(S.settings.paused?"/api/resume":"/api/pause",{});toast(r.message);refresh()};
+$("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Turn off real-money trading?</h2><p>The bot stops opening new trades.</p>
+  <label><input type="checkbox" id="m_close"> Also close all open trades now</label><div class="row" style="margin-top:14px"><button class="danger" onclick="liveOff()">Turn OFF</button><button onclick="closeModal()">Cancel</button></div>`)}
+  else{const s=S.settings;modal(`<h2>Turn on ${s.live_testnet?"TESTNET (practice money)":"<span class='neg'>REAL-MONEY</span>"} trading?</h2>
+  <p>Exchange: <b>${s.live_exchange}</b> · Mode: <b>${s.mode}</b> · Max money: <b>${fmt(s.max_money,0)} USDT</b> · Daily max loss: <b>${s.daily_max_loss}%</b></p>
+  <p class="small muted">${s.live_testnet?"Practice on Bybit's testnet first. Switch to real money in Settings > Exchange when you're ready.":"Real money can be lost. Only use money you can afford to lose. Stop losses are placed on the exchange, and your daily limit and kill switch are always on."}</p>
+  ${S.keys.set?"":"<p class='neg'>Add your API key first: Settings > Exchange & keys.</p>"}
+  <p>Type <b>${S.confirm_word}</b> to confirm:</p><input id="m_confirm" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOn()">Turn ON</button><button onclick="closeModal()">Cancel</button></div>`)}};
+async function liveOn(){const r=await post("/api/live",{on:true,confirm:$("m_confirm").value});toast(r.message);closeModal();refresh()}
+async function liveOff(){const r=await post("/api/live",{on:false,close:$("m_close").checked});toast(r.message);closeModal();refresh()}
+function modal(html){$("modalBody").innerHTML=html;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+
+// traders
+async function loadTraders(){$("tradersBody").innerHTML=`<tr><td colspan="7" class="muted">Loading live data...</td></tr>`;
+  const r=await get("/api/traders?window="+win);if(r.error){$("tradersBody").innerHTML=`<tr><td colspan="7" class="muted">${esc(r.error)}</td></tr>`;return}
+  traders=r.traders;const cp=S?S.copy:{};
+  $("tradersBody").innerHTML=traders.map((t,i)=>{const w=t.perf[win]||{};return `<tr class="click" onclick="openTrader(${i})"><td>${i+1}</td><td>${esc(t.name||t.address.slice(0,6)+"..."+t.address.slice(-4))}</td><td>$${fmt(t.account_value,0)}</td><td class="${w.roi>=0?"pos":"neg"}">${pct(w.roi,1)}</td><td>$${fmt(w.pnl,0)}</td><td>$${fmt((t.perf.allTime||{}).pnl,0)}</td><td>${cp&&cp[t.address]?"✅":""}</td></tr>`}).join("");
+  get("/api/crowd").then(c=>{if(!c.error){crowd=c.crowd;renderMarket()}});
+}
+document.querySelectorAll("#winSeg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#winSeg button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");win=b.dataset.w;loadTraders()});
+async function openTrader(i,alloc=10){const t=traders[i];modal(`<h2>${esc(t.name||t.address)}</h2><p class="muted">Loading profile...</p>`);
+  const r=await get(`/api/trader?address=${t.address}&alloc=${alloc}`);if(r.error){modal(`<h2>Trader</h2><p>${esc(r.error)}</p><button onclick="closeModal()">Close</button>`);return}
+  const p=r.profile,st=p.stats,pv=r.preview,copying=S.copy&&S.copy[t.address];
+  modal(`<h2>${esc(t.name||t.address.slice(0,10)+"...")}</h2><div class="small muted">${esc(t.address)} · <a href="${p.link}" target="_blank">open on Hyperliquid</a></div>
+  <div class="row"><span>Account <b>$${fmt(p.account_value,0)}</b></span><span>Month <b>${pct((t.perf.month||{}).roi,1)}</b></span><span>All-time profit <b>$${fmt((t.perf.allTime||{}).pnl,0)}</b></span></div>
+  <div class="row"><span>Win rate <b>${st.win_rate==null?"-":Math.round(st.win_rate*100)+"%"}</b></span><span>Trades/day <b>${fmt(st.trades_per_day,1)}</b></span><span>Worst drop <b>${pct(p.drawdown,0)}</b></span><span>Leverage now <b>${fmt(p.total_leverage)}x</b></span></div>
+  <div class="row"><span class="chip ${p.bot.label==="Likely bot"?"HIGH":p.bot.label==="Likely human"?"LOW":"MEDIUM"}">${esc(p.bot.label)}${p.bot.score!=null?" · "+p.bot.score+"/100":""}</span><span class="small muted">${p.bot.reasons.map(esc).join("; ")} (estimate)</span></div>
+  <h3 style="font-size:14px">Open positions</h3><table><tr><th>Coin</th><th>Side</th><th>Value</th><th>Entry</th><th>Profit</th><th>Liq.</th></tr>${p.positions.map(x=>`<tr><td>${esc(x.coin)}</td><td>${x.side}</td><td>$${fmt(Math.abs(x.value),0)}</td><td>${fmt(x.entry,4)}</td><td class="${x.pnl>=0?"pos":"neg"}">$${fmt(x.pnl,0)}</td><td>${x.liquidation?fmt(x.liquidation,4):"-"}</td></tr>`).join("")||"<tr><td colspan=6 class='muted'>None</td></tr>"}</table>
+  <h3 style="font-size:14px">Copy this trader</h3>
+  ${copying?`<p>You are copying this trader with ${copying.allocation_pct}% of your max money.</p><button class="danger" onclick="stopCopy('${t.address}')">Stop copying</button>`:`
+  <div class="row">Use <input id="c_alloc" type="number" value="${alloc}" min="1" max="50" style="width:70px">% of your max money <button onclick="openTrader(${i},$('c_alloc').value)">Update risk</button></div>
+  <p>Risk rating: <span class="chip ${pv.label.split(" ")[0]}">${pv.label}</span> · Uses up to ${fmt(pv.allocation)} USDT · Your leverage cap ${pv.your_leverage_cap}x · Could lose about ${fmt(pv.could_lose)} USDT in a bad stretch</p>
+  <p class="small muted">${esc(pv.note)} Only their NEXT trades are copied, only while real-money trading is on, and all your limits apply. Coins your bot already trades are skipped.</p>
+  <div class="row">Type <b>${S.confirm_word}</b>: <input id="c_confirm" style="width:80px"><button class="primary" onclick="startCopy('${t.address}','${esc(t.name||"")}')">Start copying</button></div>`}
+  <div class="row" style="margin-top:12px"><button onclick="closeModal()">Close</button></div>`)}
+async function startCopy(a,n){const r=await post("/api/copy",{address:a,name:n,enabled:true,allocation_pct:$("c_alloc").value,confirm:$("c_confirm").value});toast(r.message);if(r.ok){closeModal();refresh().then(loadTraders)}}
+async function stopCopy(a){const r=await post("/api/copy",{address:a,enabled:false});toast(r.message);closeModal();refresh().then(loadTraders)}
+
+// tabs
+document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-cal]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");calTab=b.dataset.cal;renderCalendar()});
+document.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-ach]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");achTab=b.dataset.ach;renderAch()});
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none")});
+
+// customize
+function openDrawer(){fillDrawer();$("drawer").classList.add("show")}
+function closeDrawer(){$("drawer").classList.remove("show")}
+function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");renderPlist()}
+function currentOrder(){return [...$("grid").children].map(s=>s.dataset.panel)}
+function renderPlist(){const hid=S.ui.hidden||[];$("plist").innerHTML=currentOrder().map((p,i)=>`<div><input type="checkbox" ${hid.includes(p)?"":"checked"} onchange="togglePanel('${p}',this.checked)"><span>${PANELS[p]}</span><button onclick="movePanel(${i},-1)">↑</button><button onclick="movePanel(${i},1)">↓</button></div>`).join("")}
+async function saveLayout(){S.ui.order=currentOrder();await post("/api/ui",{order:S.ui.order,hidden:S.ui.hidden})}
+function movePanel(i,d){const o=currentOrder();const j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.ui.order=o;applyUI(S.ui);renderPlist();saveLayout()}
+function togglePanel(p,show){S.ui.hidden=(S.ui.hidden||[]).filter(x=>x!==p);if(!show)S.ui.hidden.push(p);applyUI(S.ui);saveLayout()}
+async function saveUI(){const u={theme:$("u_theme").value,accent:$("u_accent").value,good:$("u_good").value,bad:$("u_bad").value,amber:$("u_amber").value,favorites:$("u_fav").value.toUpperCase().split(/[ ,]+/).filter(Boolean)};
+  Object.assign(S.ui,u);applyUI(S.ui);await post("/api/ui",u);if($("u_name").value!==S.settings.your_name)await post("/api/settings",{your_name:$("u_name").value});toast("Looking good.");refresh()}
+// drag panels by their title
+document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.classList.add("drag");h.draggable=true;
+  h.ondragstart=e=>{e.dataTransfer.setData("p",sec.dataset.panel)};
+  sec.ondragover=e=>e.preventDefault();
+  sec.ondrop=e=>{e.preventDefault();const p=e.dataTransfer.getData("p");const src=$("grid").querySelector(`[data-panel="${p}"]`);if(src&&src!==sec){$("grid").insertBefore(src,sec);saveLayout()}}});
+
+refresh().then(loadTraders);setInterval(refresh,10000);setInterval(loadTraders,120000);
+</script>
+</body>
+</html>
