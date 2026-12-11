@@ -134,7 +134,7 @@ class LiveTrader:
 
     # ------------------------------------------------------------ actions
     def close_all(self, s, reason):
-        for coin in s["coins"]:
+        for coin in sorted(set(s["coins"]) | set(self.st["coins"])):
             try:
                 self.broker.cancel_all(coin)
                 q = self.broker.position(coin)
@@ -186,6 +186,7 @@ class LiveTrader:
         if eq < self.st["peak"] * (1 - prof.kill_switch_dd):
             self.close_all(s, "kill switch")
             self.st["killed"] = True
+            self.st["kill_count"] = self.st.get("kill_count", 0) + 1
             self._disable(f"KILL SWITCH: balance {eq:,.2f} is {prof.kill_switch_dd:.0%} below its best. "
                           "All trades closed and real-money trading switched OFF. Review before turning it on again.")
             return
@@ -193,6 +194,7 @@ class LiveTrader:
             if eq < ds * (1 - prof.daily_loss_limit):
                 self.close_all(s, "daily loss limit")
                 self.st["halt_day"] = today
+                self.st.setdefault("limit_days", []).append(today)
                 self.notify(f"Daily loss limit hit ({eq / ds - 1:+.2%}). All trades closed until tomorrow (UTC).")
             elif prof.daily_profit_target > 0 and eq >= ds * (1 + prof.daily_profit_target):
                 self.close_all(s, "profit target")
@@ -259,6 +261,8 @@ class LiveTrader:
         if dq and abs(dq) >= b.min_qty(coin):
             b.order(coin, dq, reduce_only=(abs(target) < abs(pos)), price=price)
             self.log_order(coin, dq, price, "enter" if pos == 0 else "resize")
+            if not s["live_testnet"]:
+                self.st["real_trades"] = self.st.get("real_trades", 0) + 1
         new = b.position(coin)
         if new:
             if int(np.sign(new)) != c.get("dir"):
@@ -281,7 +285,7 @@ class LiveTrader:
                "halted_today": self.st["halt_day"] == _now().strftime("%Y-%m-%d"),
                "equity_log": self.st["equity_log"][-500:], "positions": []}
         if self.broker and s["live_enabled"]:
-            for coin in s["coins"]:
+            for coin in sorted(set(s["coins"]) | set(self.st["coins"])):
                 try:
                     q = self.broker.position(coin)
                     if q:
