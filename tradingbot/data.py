@@ -138,13 +138,23 @@ def load_funding(symbol: str = "BTCUSDT", start: str = "2019-09",
     return _fetch(symbol, "8h", start, end, "funding", refresh)
 
 
-def attach_funding(df: pd.DataFrame, funding: pd.DataFrame) -> pd.DataFrame:
+BASELINE_FUNDING = 0.0001  # 0.01% per 8h: Binance's default rate
+
+
+def attach_funding(df: pd.DataFrame, funding: pd.DataFrame | None) -> pd.DataFrame:
     """Add a `funding` column: total funding rate charged during each bar.
-    A positive rate means longs pay shorts."""
+    A positive rate means longs pay shorts. Before real funding history
+    exists we assume the exchange's default 0.01% every 8 hours."""
     out = df.copy()
+    step_h = pd.Series(out.index).diff().median().total_seconds() / 3600
+    baseline = BASELINE_FUNDING * step_h / 8
+    if funding is None or funding.empty:
+        out["funding"] = baseline
+        return out
     edges = out.index.append(pd.DatetimeIndex([out.index[-1] + (out.index[-1] - out.index[-2])]))
     # Funding stamped exactly at a bar's open time belongs to the PREVIOUS bar
     # (the position held into that moment pays it).
     bins = pd.cut(funding.index, bins=edges, right=True, labels=out.index)
     out["funding"] = funding["funding_rate"].groupby(bins, observed=False).sum().reindex(out.index).fillna(0.0).values
+    out.loc[out.index < funding.index[0], "funding"] = baseline
     return out

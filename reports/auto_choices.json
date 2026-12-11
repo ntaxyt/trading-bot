@@ -1,0 +1,1626 @@
+{
+ "BTCUSDT": {
+  "safe": [
+   [
+    "2020-04-01",
+    "breakout_volume(entry=40, vol_z=1.5)"
+   ],
+   [
+    "2020-06-30",
+    "breakout_volume(entry=40, vol_z=1.0)"
+   ],
+   [
+    "2020-09-28",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-12-27",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2021-03-27",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2021-06-25",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2021-09-23",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2021-12-22",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2022-03-22",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2022-06-20",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2022-09-18",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2022-12-17",
+    "donchian(entry=100, exit=20)"
+   ],
+   [
+    "2023-03-17",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-06-15",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-09-13",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-12-12",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2024-03-11",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2024-06-09",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2024-09-07",
+    "ml_gbm"
+   ],
+   [
+    "2024-12-06",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2025-03-06",
+    "ml_gbm"
+   ],
+   [
+    "2025-06-04",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2025-09-02",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2025-12-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-03-01",
+    "regime_switch(window=20, threshold=0.4)"
+   ],
+   [
+    "2026-05-30",
+    "regime_switch(window=20, threshold=0.4)"
+   ],
+   [
+    "2026-08-28",
+    "regime_switch(window=20, threshold=0.2)"
+   ],
+   [
+    "2026-11-26",
+    "ml_gbm"
+   ]
+  ],
+  "balanced": [
+   [
+    "2020-04-01",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-06-30",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-09-28",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-12-27",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2021-03-27",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2021-06-25",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2021-09-23",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2021-12-22",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-03-22",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2022-06-20",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-09-18",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-12-17",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2023-03-17",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2023-06-15",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2023-09-13",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-12-12",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2024-03-11",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2024-06-09",
+    "ml_gbm"
+   ],
+   [
+    "2024-09-07",
+    "ml_gbm"
+   ],
+   [
+    "2024-12-06",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2025-03-06",
+    "ml_gbm"
+   ],
+   [
+    "2025-06-04",
+    "ml_gbm"
+   ],
+   [
+    "2025-09-02",
+    "ml_gbm"
+   ],
+   [
+    "2025-12-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-03-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-05-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-08-28",
+    "ml_gbm"
+   ],
+   [
+    "2026-11-26",
+    "ml_gbm"
+   ]
+  ],
+  "aggressive": [
+   [
+    "2020-04-01",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-06-30",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-09-28",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-12-27",
+    "donchian(entry=20, exit=10)"
+   ],
+   [
+    "2021-03-27",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2021-06-25",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2021-09-23",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2021-12-22",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-03-22",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-06-20",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2022-09-18",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2022-12-17",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-03-17",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-06-15",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-09-13",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-12-12",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2024-03-11",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2024-06-09",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2024-09-07",
+    "ml_gbm"
+   ],
+   [
+    "2024-12-06",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2025-03-06",
+    "ml_gbm"
+   ],
+   [
+    "2025-06-04",
+    "ml_gbm"
+   ],
+   [
+    "2025-09-02",
+    "ml_gbm"
+   ],
+   [
+    "2025-12-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-03-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-05-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-08-28",
+    "ml_gbm"
+   ],
+   [
+    "2026-11-26",
+    "ml_gbm"
+   ]
+  ],
+  "extreme": [
+   [
+    "2020-04-01",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-06-30",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-09-28",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2020-12-27",
+    "donchian(entry=20, exit=10)"
+   ],
+   [
+    "2021-03-27",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2021-06-25",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2021-09-23",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2021-12-22",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-03-22",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2022-06-20",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2022-09-18",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2022-12-17",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-03-17",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-06-15",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-09-13",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-12-12",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2024-03-11",
+    "mtf_trend(base=40, agree_all=False)"
+   ],
+   [
+    "2024-06-09",
+    "ml_gbm"
+   ],
+   [
+    "2024-09-07",
+    "ml_gbm"
+   ],
+   [
+    "2024-12-06",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2025-03-06",
+    "ml_gbm"
+   ],
+   [
+    "2025-06-04",
+    "ml_gbm"
+   ],
+   [
+    "2025-09-02",
+    "ml_gbm"
+   ],
+   [
+    "2025-12-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-03-01",
+    "ml_gbm"
+   ],
+   [
+    "2026-05-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-08-28",
+    "ml_gbm"
+   ],
+   [
+    "2026-11-26",
+    "ml_gbm"
+   ]
+  ]
+ },
+ "ETHUSDT": {
+  "safe": [
+   [
+    "2020-04-01",
+    "breakout_volume(entry=10, vol_z=1.0)"
+   ],
+   [
+    "2020-06-30",
+    "mtf_trend(base=20, agree_all=False)"
+   ],
+   [
+    "2020-09-28",
+    "mtf_trend(base=20, agree_all=False)"
+   ],
+   [
+    "2020-12-27",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2021-03-27",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2021-06-25",
+    "sma_cross(fast=20, slow=50)"
+   ],
+   [
+    "2021-09-23",
+    "donchian(entry=20, exit=10)"
+   ],
+   [
+    "2021-12-22",
+    "donchian(entry=20, exit=10)"
+   ],
+   [
+    "2022-03-22",
+    "sma_cross(fast=5, slow=100)"
+   ],
+   [
+    "2022-06-20",
+    "sma_cross(fast=50, slow=200)"
+   ],
+   [
+    "2022-09-18",
+    "donchian(entry=20, exit=10)"
+   ],
+   [
+    "2022-12-17",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2023-03-17",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2023-06-15",
+    "regime_switch(window=30, threshold=0.4)"
+   ],
+   [
+    "2023-09-13",
+    "regime_switch(window=30, threshold=0.4)"
+   ],
+   [
+    "2023-12-12",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2024-03-11",
+    "sma_cross(fast=10, slow=200)"
+   ],
+   [
+    "2024-06-09",
+    "sma_cross(fast=10, slow=200)"
+   ],
+   [
+    "2024-09-07",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2024-12-06",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2025-03-06",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-06-04",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-09-02",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2025-12-01",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2026-03-01",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2026-05-30",
+    "sma_cross(fast=20, slow=30)"
+   ],
+   [
+    "2026-08-28",
+    "breakout_volume(entry=40, vol_z=1.5)"
+   ],
+   [
+    "2026-11-26",
+    "breakout_volume(entry=40, vol_z=1.5)"
+   ]
+  ],
+  "balanced": [
+   [
+    "2020-04-01",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2020-06-30",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2020-09-28",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2020-12-27",
+    "mtf_trend(base=20, agree_all=False)"
+   ],
+   [
+    "2021-03-27",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-06-25",
+    "sma_cross(fast=50, slow=200)"
+   ],
+   [
+    "2021-09-23",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-12-22",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2022-03-22",
+    "sma_cross(fast=10, slow=200)"
+   ],
+   [
+    "2022-06-20",
+    "donchian(entry=60, exit=10)"
+   ],
+   [
+    "2022-09-18",
+    "donchian(entry=60, exit=10)"
+   ],
+   [
+    "2022-12-17",
+    "donchian(entry=60, exit=10)"
+   ],
+   [
+    "2023-03-17",
+    "regime_switch(window=30, threshold=0.4)"
+   ],
+   [
+    "2023-06-15",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2023-09-13",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2023-12-12",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2024-03-11",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2024-06-09",
+    "sma_cross(fast=10, slow=200)"
+   ],
+   [
+    "2024-09-07",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2024-12-06",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2025-03-06",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2025-06-04",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-09-02",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2025-12-01",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2026-03-01",
+    "tsmom(lookback=14)"
+   ],
+   [
+    "2026-05-30",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2026-08-28",
+    "tsmom(lookback=60)"
+   ],
+   [
+    "2026-11-26",
+    "sma_cross(fast=5, slow=50)"
+   ]
+  ],
+  "aggressive": [
+   [
+    "2020-04-01",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2020-06-30",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2020-09-28",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2020-12-27",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-03-27",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-06-25",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-09-23",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-12-22",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2022-03-22",
+    "sma_cross(fast=50, slow=200)"
+   ],
+   [
+    "2022-06-20",
+    "donchian(entry=60, exit=10)"
+   ],
+   [
+    "2022-09-18",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2022-12-17",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2023-03-17",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2023-06-15",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2023-09-13",
+    "bollinger_reversion(window=5, k=2.0)"
+   ],
+   [
+    "2023-12-12",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2024-03-11",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2024-06-09",
+    "sma_cross(fast=5, slow=200)"
+   ],
+   [
+    "2024-09-07",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2024-12-06",
+    "sma_cross(fast=5, slow=100)"
+   ],
+   [
+    "2025-03-06",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-06-04",
+    "tsmom(lookback=30)"
+   ],
+   [
+    "2025-09-02",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2025-12-01",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2026-03-01",
+    "tsmom(lookback=14)"
+   ],
+   [
+    "2026-05-30",
+    "tsmom(lookback=14)"
+   ],
+   [
+    "2026-08-28",
+    "breakout_volume(entry=40, vol_z=1.5)"
+   ],
+   [
+    "2026-11-26",
+    "tsmom(lookback=60)"
+   ]
+  ],
+  "extreme": [
+   [
+    "2020-04-01",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2020-06-30",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2020-09-28",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2020-12-27",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-03-27",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-06-25",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-09-23",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2021-12-22",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2022-03-22",
+    "sma_cross(fast=50, slow=200)"
+   ],
+   [
+    "2022-06-20",
+    "donchian(entry=60, exit=10)"
+   ],
+   [
+    "2022-09-18",
+    "donchian(entry=60, exit=10)"
+   ],
+   [
+    "2022-12-17",
+    "breakout_volume(entry=20, vol_z=0.5)"
+   ],
+   [
+    "2023-03-17",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2023-06-15",
+    "breakout_volume(entry=20, vol_z=0.5)"
+   ],
+   [
+    "2023-09-13",
+    "bollinger_reversion(window=5, k=2.0)"
+   ],
+   [
+    "2023-12-12",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2024-03-11",
+    "sma_cross(fast=5, slow=200)"
+   ],
+   [
+    "2024-06-09",
+    "sma_cross(fast=10, slow=200)"
+   ],
+   [
+    "2024-09-07",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2024-12-06",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2025-03-06",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-06-04",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-09-02",
+    "donchian(entry=60, exit=20)"
+   ],
+   [
+    "2025-12-01",
+    "mtf_trend(base=10, agree_all=True)"
+   ],
+   [
+    "2026-03-01",
+    "tsmom(lookback=14)"
+   ],
+   [
+    "2026-05-30",
+    "breakout_volume(entry=40, vol_z=1.5)"
+   ],
+   [
+    "2026-08-28",
+    "breakout_volume(entry=40, vol_z=1.5)"
+   ],
+   [
+    "2026-11-26",
+    "tsmom(lookback=60)"
+   ]
+  ]
+ },
+ "BNBUSDT": {
+  "safe": [
+   [
+    "2020-06-01",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-08-30",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-11-28",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-02-26",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2021-05-27",
+    "sma_cross(fast=50, slow=100)"
+   ],
+   [
+    "2021-08-25",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2021-11-23",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2022-02-21",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2022-05-22",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2022-08-20",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2022-11-18",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-02-16",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-05-17",
+    "breakout_volume(entry=10, vol_z=1.0)"
+   ],
+   [
+    "2023-08-15",
+    "breakout_volume(entry=10, vol_z=1.0)"
+   ],
+   [
+    "2023-11-13",
+    "breakout_volume(entry=20, vol_z=1.0)"
+   ],
+   [
+    "2024-02-11",
+    "regime_switch(window=20, threshold=0.3)"
+   ],
+   [
+    "2024-05-11",
+    "sma_cross(fast=50, slow=200)"
+   ],
+   [
+    "2024-08-09",
+    "bollinger_reversion(window=40, k=2.5)"
+   ],
+   [
+    "2024-11-07",
+    "bollinger_reversion(window=40, k=2.5)"
+   ],
+   [
+    "2025-02-05",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-05-06",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-08-04",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-11-02",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2026-01-31",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2026-05-01",
+    "rsi_reversion(period=3, band=15)"
+   ],
+   [
+    "2026-07-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-10-28",
+    "ml_gbm"
+   ]
+  ],
+  "balanced": [
+   [
+    "2020-06-01",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-08-30",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-11-28",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-02-26",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-05-27",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-08-25",
+    "mtf_trend(base=10, agree_all=False)"
+   ],
+   [
+    "2021-11-23",
+    "mtf_trend(base=40, agree_all=False)"
+   ],
+   [
+    "2022-02-21",
+    "mtf_trend(base=20, agree_all=True)"
+   ],
+   [
+    "2022-05-22",
+    "mtf_trend(base=60, agree_all=False)"
+   ],
+   [
+    "2022-08-20",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2022-11-18",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-02-16",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-05-17",
+    "breakout_volume(entry=10, vol_z=0.5)"
+   ],
+   [
+    "2023-08-15",
+    "breakout_volume(entry=10, vol_z=0.5)"
+   ],
+   [
+    "2023-11-13",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2024-02-11",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2024-05-11",
+    "sma_cross(fast=50, slow=200)"
+   ],
+   [
+    "2024-08-09",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2024-11-07",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-02-05",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-05-06",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-08-04",
+    "rsi_reversion(period=3, band=15)"
+   ],
+   [
+    "2025-11-02",
+    "rsi_reversion(period=3, band=15)"
+   ],
+   [
+    "2026-01-31",
+    "rsi_reversion(period=3, band=15)"
+   ],
+   [
+    "2026-05-01",
+    "rsi_reversion(period=3, band=15)"
+   ],
+   [
+    "2026-07-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-10-28",
+    "ml_gbm"
+   ]
+  ],
+  "aggressive": [
+   [
+    "2020-06-01",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-08-30",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-11-28",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-02-26",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-05-27",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-08-25",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-11-23",
+    "mtf_trend(base=40, agree_all=False)"
+   ],
+   [
+    "2022-02-21",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2022-05-22",
+    "sma_cross(fast=5, slow=100)"
+   ],
+   [
+    "2022-08-20",
+    "sma_cross(fast=5, slow=100)"
+   ],
+   [
+    "2022-11-18",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-02-16",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-05-17",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-08-15",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-11-13",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2024-02-11",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2024-05-11",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2024-08-09",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2024-11-07",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-02-05",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-05-06",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-08-04",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-11-02",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2026-01-31",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2026-05-01",
+    "bollinger_reversion(window=40, k=2.5)"
+   ],
+   [
+    "2026-07-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-10-28",
+    "ml_gbm"
+   ]
+  ],
+  "extreme": [
+   [
+    "2020-06-01",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-08-30",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2020-11-28",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-02-26",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-05-27",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-08-25",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2021-11-23",
+    "mtf_trend(base=40, agree_all=False)"
+   ],
+   [
+    "2022-02-21",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2022-05-22",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2022-08-20",
+    "sma_cross(fast=5, slow=200)"
+   ],
+   [
+    "2022-11-18",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-02-16",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-05-17",
+    "breakout_volume(entry=10, vol_z=0.5)"
+   ],
+   [
+    "2023-08-15",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-11-13",
+    "sma_cross(fast=5, slow=50)"
+   ],
+   [
+    "2024-02-11",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2024-05-11",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2024-08-09",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2024-11-07",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-02-05",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-05-06",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-08-04",
+    "sma_cross(fast=10, slow=100)"
+   ],
+   [
+    "2025-11-02",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2026-01-31",
+    "donchian(entry=40, exit=20)"
+   ],
+   [
+    "2026-05-01",
+    "bollinger_reversion(window=40, k=2.5)"
+   ],
+   [
+    "2026-07-30",
+    "ml_gbm"
+   ],
+   [
+    "2026-10-28",
+    "ml_gbm"
+   ]
+  ]
+ },
+ "SOLUSDT": {
+  "safe": [
+   [
+    "2023-03-01",
+    "donchian(entry=100, exit=40)"
+   ],
+   [
+    "2023-05-30",
+    "donchian(entry=100, exit=40)"
+   ],
+   [
+    "2023-08-28",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2023-11-26",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-02-24",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-05-24",
+    "tsmom(lookback=180)"
+   ],
+   [
+    "2024-08-22",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2024-11-20",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-02-18",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-05-19",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2025-08-17",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2025-11-15",
+    "rsi_reversion(period=5, band=30)"
+   ],
+   [
+    "2026-02-13",
+    "rsi_reversion(period=5, band=30)"
+   ],
+   [
+    "2026-05-14",
+    "rsi_reversion(period=5, band=30)"
+   ],
+   [
+    "2026-08-12",
+    "mtf_trend(base=40, agree_all=True)"
+   ],
+   [
+    "2026-11-10",
+    "mtf_trend(base=40, agree_all=True)"
+   ]
+  ],
+  "balanced": [
+   [
+    "2023-03-01",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2023-05-30",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-08-28",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2023-11-26",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-02-24",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-05-24",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-08-22",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-11-20",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2025-02-18",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-05-19",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2025-08-17",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2025-11-15",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2026-02-13",
+    "sma_cross(fast=5, slow=30)"
+   ],
+   [
+    "2026-05-14",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-08-12",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2026-11-10",
+    "tsmom(lookback=14)"
+   ]
+  ],
+  "aggressive": [
+   [
+    "2023-03-01",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2023-05-30",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2023-08-28",
+    "mtf_trend(base=10, agree_all=False)"
+   ],
+   [
+    "2023-11-26",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-02-24",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-05-24",
+    "tsmom(lookback=180)"
+   ],
+   [
+    "2024-08-22",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2024-11-20",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2025-02-18",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-05-19",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-08-17",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2025-11-15",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2026-02-13",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-05-14",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-08-12",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-11-10",
+    "tsmom(lookback=7)"
+   ]
+  ],
+  "extreme": [
+   [
+    "2023-03-01",
+    "sma_cross(fast=10, slow=50)"
+   ],
+   [
+    "2023-05-30",
+    "breakout_volume(entry=20, vol_z=1.5)"
+   ],
+   [
+    "2023-08-28",
+    "mtf_trend(base=10, agree_all=False)"
+   ],
+   [
+    "2023-11-26",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-02-24",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-05-24",
+    "tsmom(lookback=180)"
+   ],
+   [
+    "2024-08-22",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2024-11-20",
+    "breakout_volume(entry=10, vol_z=1.5)"
+   ],
+   [
+    "2025-02-18",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-05-19",
+    "tsmom(lookback=7)"
+   ],
+   [
+    "2025-08-17",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2025-11-15",
+    "sma_cross(fast=10, slow=30)"
+   ],
+   [
+    "2026-02-13",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-05-14",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-08-12",
+    "sma_cross(fast=20, slow=200)"
+   ],
+   [
+    "2026-11-10",
+    "sma_cross(fast=5, slow=30)"
+   ]
+  ]
+ }
+}

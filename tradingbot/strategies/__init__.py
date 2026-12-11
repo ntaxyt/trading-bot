@@ -1,9 +1,12 @@
 """Candidate strategies.
 
-Every strategy is a function  f(df, **params) -> pd.Series  of target
-positions in [0, 1], one value per bar, using ONLY data up to that bar's
-close. Lookback lengths are given in DAYS so the same settings work on
-any candle size (4h, 1d, ...).
+Each strategy is a function  f(df, **params) -> pd.Series  giving, for every
+bar, the position the bot wants: +1 = fully long (bet on price rising),
+-1 = fully short (bet on falling), 0 = no position, values in between =
+partial. It may only use data up to that bar's close. In "safe" (spot) mode
+shorts are ignored and treated as 0.
+
+How big "fully" is in money is decided by the risk profile, not here.
 """
 from __future__ import annotations
 
@@ -14,102 +17,129 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from ..backtest import bar_seconds
+from ..indicators import (channel_position, efficiency_ratio, momentum, n_bars,
+                          rsi, sma, volume_z)
 
 
-def bars_per_day(df: pd.DataFrame) -> float:
-    step = bar_seconds(df.index)
-    return 86400 / step
-
-
-def _n(df, days) -> int:
-    return max(1, int(round(days * bars_per_day(df))))
-
-
-def _hold_state(entry: np.ndarray, exit_: np.ndarray) -> np.ndarray:
-    """Turn entry/exit booleans into a 0/1 position that stays on until exit."""
-    pos = np.zeros(len(entry))
-    state = 0.0
-    for i in range(len(entry)):
-        if state == 0.0 and entry[i]:
-            state = 1.0
-        elif state == 1.0 and exit_[i]:
-            state = 0.0
-        pos[i] = state
+def _state(long_in, long_out, short_in, short_out) -> np.ndarray:
+    """Turn entry/exit conditions into a position that holds until exit."""
+    n = len(long_in)
+    pos = np.zeros(n)
+    s = 0.0
+    for i in range(n):
+        if s == 0.0:
+            if long_in[i]:
+                s = 1.0
+            elif short_in[i]:
+                s = -1.0
+        elif s > 0:
+            if short_in[i]:
+                s = -1.0
+            elif long_out[i]:
+                s = 0.0
+        else:
+            if long_in[i]:
+                s = 1.0
+            elif short_out[i]:
+                s = 0.0
+        pos[i] = s
     return pos
 
 
-# ---------------------------------------------------------------- strategies
+def _series(df, arr):
+    return pd.Series(arr, index=df.index, dtype=float)
+
+
+# ----------------------------------------------------------- trend following
+
+def sma_cross(df, fast, slow):
+    """Trend: long while the fast average is above the slow one, else short."""
+    if fast >= slow:
+        return None
+    f, s = sma(df, fast), sma(df, slow)
+    return _series(df, np.where(f > s, 1.0, -1.0)).where(s.notna(), 0.0)
+
+
+def tsmom(df, lookback):
+    """Momentum: long if price is higher than `lookback` days ago, else short."""
+    m = momentum(df, lookback)
+    return np.sign(m).fillna(0.0)
+
+
+def mtf_trend(df, base, agree_all):
+    """Multi-timeframe trend: momentum over base/4, base and 3*base days must
+    point the same way (agree_all) or the majority decides with partial size."""
+    votes = sum(np.sign(momentum(df, d)).fillna(0.0) for d in (base / 4, base, base * 3))
+    if agree_all:
+        return _series(df, np.where(votes == 3, 1.0, np.where(votes == -3, -1.0, 0.0)))
+    return votes / 3.0
+
+
+def donchian(df, entry, exit):
+    """Breakout: buy a new `entry`-day high, short a new low. Exit on the
+    opposite `exit`-day extreme."""
+    if exit >= entry:
+        return None
+    c = df["close"]
+    hi = df["high"].rolling(n_bars(df, entry)).max().shift(1)
+    lo = df["low"].rolling(n_bars(df, entry)).min().shift(1)
+    xhi = df["high"].rolling(n_bars(df, exit)).max().shift(1)
+    xlo = df["low"].rolling(n_bars(df, exit)).min().shift(1)
+    return _series(df, _state((c > hi).values, (c < xlo).values,
+                              (c < lo).values, (c > xhi).values))
+
+
+def breakout_volume(df, entry, vol_z):
+    """Breakout confirmed by unusually heavy volume (a sign of real buying or
+    selling pressure). Exits when price returns to the middle of the range."""
+    c = df["close"]
+    n = n_bars(df, entry)
+    hi = df["high"].rolling(n).max().shift(1)
+    lo = df["low"].rolling(n).min().shift(1)
+    mid = (hi + lo) / 2
+    vz = volume_z(df, 30)
+    return _series(df, _state(((c > hi) & (vz > vol_z)).values, (c < mid).values,
+                              ((c < lo) & (vz > vol_z)).values, (c > mid).values))
+
+
+# ----------------------------------------------------------- mean reversion
+
+def rsi_reversion(df, period, band):
+    """Buy when RSI says oversold (< band), short when overbought (> 100-band);
+    exit when RSI gets back to 50."""
+    r = rsi(df["close"], n_bars(df, period))
+    return _series(df, _state((r < band).values, (r > 50).values,
+                              (r > 100 - band).values, (r < 50).values))
+
+
+def bollinger_reversion(df, window, k):
+    """Buy below the lower Bollinger band, short above the upper band, exit at
+    the middle line."""
+    c = df["close"]
+    n = n_bars(df, window)
+    mid = c.rolling(n).mean()
+    sd = c.rolling(n).std()
+    return _series(df, _state((c < mid - k * sd).values, (c > mid).values,
+                              (c > mid + k * sd).values, (c < mid).values))
+
+
+# ----------------------------------------------------------- regime switching
+
+def regime_switch(df, window, threshold):
+    """Reads the market's character first: in a clean trend (high efficiency
+    ratio) follow momentum; in choppy markets fade extremes (Bollinger)."""
+    er = efficiency_ratio(df, window)
+    trend = np.sign(momentum(df, window)).fillna(0.0)
+    revert = bollinger_reversion(df, window, 2.0)
+    out = np.where(er > threshold, trend, revert)
+    return _series(df, out).where(er.notna(), 0.0)
+
 
 def buy_hold(df):
     return pd.Series(1.0, index=df.index)
 
 
-def sma_cross(df, fast, slow):
-    """Trend: in the market while the fast average is above the slow one."""
-    if fast >= slow:
-        return None
-    c = df["close"]
-    f = c.rolling(_n(df, fast)).mean()
-    s = c.rolling(_n(df, slow)).mean()
-    return (f > s).astype(float)
-
-
-def donchian(df, entry, exit):
-    """Trend/breakout: buy a new N-day high, sell a new M-day low."""
-    if exit >= entry:
-        return None
-    c = df["close"]
-    hi = df["high"].rolling(_n(df, entry)).max().shift(1)  # previous bars only
-    lo = df["low"].rolling(_n(df, exit)).min().shift(1)
-    pos = _hold_state((c > hi).values, (c < lo).values)
-    return pd.Series(pos, index=df.index)
-
-
-def tsmom(df, lookback):
-    """Time-series momentum: hold if price is higher than `lookback` days ago."""
-    c = df["close"]
-    return (c / c.shift(_n(df, lookback)) - 1 > 0).astype(float)
-
-
-def trend_voltarget(df, lookback, target_vol):
-    """Momentum filter + position sized so expected yearly volatility ~= target."""
-    c = df["close"]
-    bpd = bars_per_day(df)
-    on = (c / c.shift(_n(df, lookback)) - 1 > 0).astype(float)
-    r = c.pct_change()
-    realized = r.rolling(_n(df, 30)).std() * np.sqrt(365.25 * bpd)
-    size = (target_vol / realized).clip(upper=1.0)
-    # Only resize in 25% steps to avoid paying fees on tiny rebalances.
-    size = (size * 4).round() / 4
-    return (on * size).fillna(0.0)
-
-
-def rsi(series: pd.Series, n: int) -> pd.Series:
-    d = series.diff()
-    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
-    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
-    return 100 - 100 / (1 + up / dn)
-
-
-def rsi_reversion(df, period, buy_below, sell_above):
-    """Mean reversion: buy when oversold (RSI low), sell when it recovers."""
-    r = rsi(df["close"], _n(df, period))
-    pos = _hold_state((r < buy_below).values, (r > sell_above).values)
-    return pd.Series(pos, index=df.index)
-
-
-def bollinger_reversion(df, window, k):
-    """Mean reversion: buy below the lower Bollinger band, sell at the middle."""
-    c = df["close"]
-    n = _n(df, window)
-    mid = c.rolling(n).mean()
-    sd = c.rolling(n).std()
-    pos = _hold_state((c < mid - k * sd).values, (c > mid).values)
-    return pd.Series(pos, index=df.index)
-
-
-# ---------------------------------------------------------------- registry
+# ----------------------------------------------------------- registry
 
 @dataclass
 class Strategy:
@@ -117,6 +147,7 @@ class Strategy:
     kind: str
     func: Callable
     grid: dict
+    description: str = ""
 
     def param_sets(self):
         keys = list(self.grid)
@@ -128,17 +159,28 @@ class Strategy:
 
 
 STRATEGIES = [
-    Strategy("buy_hold", "benchmark", buy_hold, {}),
     Strategy("sma_cross", "trend", sma_cross,
-             {"fast": [5, 10, 20, 50], "slow": [30, 50, 100, 200]}),
-    Strategy("donchian", "trend", donchian,
-             {"entry": [20, 40, 60, 100], "exit": [10, 20, 40]}),
-    Strategy("tsmom", "trend", tsmom, {"lookback": [7, 14, 30, 60, 90, 180]}),
-    Strategy("trend_voltarget", "trend", trend_voltarget,
-             {"lookback": [14, 30, 60, 90], "target_vol": [0.3, 0.5, 0.8]}),
+             {"fast": [5, 10, 20, 50], "slow": [30, 50, 100, 200]},
+             "Moving-average crossover"),
+    Strategy("tsmom", "trend", tsmom, {"lookback": [7, 14, 30, 60, 90, 180]},
+             "Momentum (is price higher than N days ago?)"),
+    Strategy("mtf_trend", "trend", mtf_trend,
+             {"base": [10, 20, 40, 60], "agree_all": [True, False]},
+             "Multi-timeframe trend (3 horizons must agree)"),
+    Strategy("donchian", "breakout", donchian,
+             {"entry": [20, 40, 60, 100], "exit": [10, 20, 40]},
+             "Channel breakout (new highs / new lows)"),
+    Strategy("breakout_volume", "breakout", breakout_volume,
+             {"entry": [10, 20, 40], "vol_z": [0.5, 1.0, 1.5]},
+             "Breakout confirmed by heavy volume"),
     Strategy("rsi_reversion", "mean_reversion", rsi_reversion,
-             {"period": [2, 3, 5, 14], "buy_below": [20, 30], "sell_above": [50, 70]}),
+             {"period": [2, 3, 5, 14], "band": [15, 20, 30]},
+             "RSI oversold/overbought reversal"),
     Strategy("bollinger_reversion", "mean_reversion", bollinger_reversion,
-             {"window": [10, 20, 40], "k": [1.5, 2.0, 2.5]}),
+             {"window": [5, 10, 20, 40], "k": [1.5, 2.0, 2.5]},
+             "Bollinger band reversal"),
+    Strategy("regime_switch", "adaptive", regime_switch,
+             {"window": [10, 20, 30], "threshold": [0.2, 0.3, 0.4]},
+             "Regime switch: trend-follow in trends, fade in chop"),
 ]
 STRATEGY_BY_NAME = {s.name: s for s in STRATEGIES}
