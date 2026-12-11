@@ -140,7 +140,7 @@ def results_table(table: pd.DataFrame, profile: str) -> str:
             f"<td class='{_cls(r.cagr)}'>{_pct(r.cagr)}</td>"
             f"<td class='{_cls(r.sharpe, 0.5)}'>{_num(r.sharpe)}</td>"
             f"<td>{_pct(r.mdd)}</td>"
-            f"<td>{r.coins_profitable}/{r.coins}</td>"
+            f"<td>{int(r.coins_profitable)}/{int(r.coins)}</td>"
             f"<td>{'' if pd.isna(r.liq) else int(r.liq)}</td>"
             f"<td>{'' if pd.isna(r.kills) else int(r.kills)}</td></tr>")
     return ("<table><tr><th>Strategy</th><th>Avg yearly return</th><th>Avg Sharpe</th>"

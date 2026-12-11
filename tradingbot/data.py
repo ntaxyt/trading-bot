@@ -156,5 +156,6 @@ def attach_funding(df: pd.DataFrame, funding: pd.DataFrame | None) -> pd.DataFra
     # (the position held into that moment pays it).
     bins = pd.cut(funding.index, bins=edges, right=True, labels=out.index)
     out["funding"] = funding["funding_rate"].groupby(bins, observed=False).sum().reindex(out.index).fillna(0.0).values
-    out.loc[out.index < funding.index[0], "funding"] = baseline
+    step = pd.Timedelta(hours=step_h)
+    out.loc[out.index + step < funding.index[0], "funding"] = baseline
     return out

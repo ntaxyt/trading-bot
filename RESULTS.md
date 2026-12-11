@@ -61,8 +61,8 @@ aggressive and 2-6 times in extreme.
 | Multi-timeframe trend | trend | 0.91 | 0.62 | 0.60 | 0.47 | ✅ |
 | Channel breakout | breakout | 0.74 | 0.52 | 0.37 | 0.39 | ✅ |
 | Moving-average crossover | trend | 0.60 | 0.46 | 0.35 | 0.49 | ok |
-| Auto-pick (bot switches to the recent best) | meta | 0.80 | 0.88 | 0.54 | 0.51 | ok, but noisier than the team |
-| Machine learning | ML | 0.16 | -0.22 | -0.18 | -0.10 | ❌ not reliable |
+| Auto-pick (bot switches to the recent best) | meta | 0.80 | 0.92 | 0.54 | 0.47 | ok, but noisier than the team |
+| Machine learning | ML | 0.11 | -0.23 | -0.24 | -0.18 | ❌ not reliable |
 | Regime switch | adaptive | -0.04 | -0.65 | -0.91 | -0.77 | ❌ |
 | RSI reversal | mean reversion | -0.31 | -1.03 | -0.69 | -0.68 | ❌ |
 | Bollinger reversal | mean reversion | -0.38 | -0.54 | -0.55 | -0.60 | ❌ |
@@ -75,7 +75,9 @@ aggressive and 2-6 times in extreme.
   only. Its first version found a small real edge before costs, but traded
   ~600 times a year and fees ate it. A calmer second version helped on BTC and
   BNB but lost on ETH and SOL. I stopped there on purpose: tweaking it until
-  the numbers look good would be overfitting. The bot's auto-pick can still
+  the numbers look good would be overfitting. It is also fragile: a tiny
+  data fix (one funding value per coin) moved its results noticeably, while
+  the rule-based strategies didn't change at all. The bot's auto-pick can still
   choose it when its own recent live record is good.
 - **"Balanced" was not better than "safe".** Shorting with 2x leverage didn't
   pay much during a rising market. It may help more in a long bear market.
