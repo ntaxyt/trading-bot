@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from tradingbot.backtest import Costs, run_backtest
-from tradingbot.strategies import STRATEGIES
+from tradingbot.strategies import SHORT_TERM, STRATEGIES
 
 
 def make_df(n=3000, seed=0, freq="4h"):
@@ -17,7 +17,7 @@ def make_df(n=3000, seed=0, freq="4h"):
                          "volume": 1.0}, index=idx)
 
 
-@pytest.mark.parametrize("strat", STRATEGIES, ids=lambda s: s.name)
+@pytest.mark.parametrize("strat", STRATEGIES + SHORT_TERM, ids=lambda s: s.name)
 def test_no_lookahead(strat):
     """A signal at bar t must not change when future bars are added."""
     df = make_df()

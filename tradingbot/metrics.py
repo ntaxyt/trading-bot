@@ -32,6 +32,9 @@ def summarize(returns: pd.Series, position: pd.Series | None = None) -> dict:
         "calmar": cagr / abs(mdd) if mdd < 0 else np.nan,
         "years": years,
     }
+    daily = (1 + returns).resample("1D").prod() - 1
+    out["worst_day"] = float(daily.min())
+    out["bad_day_1in100"] = float(daily.quantile(0.01))  # 1 day in 100 is this bad or worse
     if position is not None:
         out["exposure"] = float((position.reindex(returns.index) > 0).mean())
     return out

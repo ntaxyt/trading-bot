@@ -184,3 +184,61 @@ STRATEGIES = [
              "Regime switch: trend-follow in trends, fade in chop"),
 ]
 STRATEGY_BY_NAME = {s.name: s for s in STRATEGIES}
+
+
+# ----------------------------------------------------------- short-term (basket)
+
+def pump_rider(df, burst_days, z, hold_days):
+    """Catch a short burst: a fast move bigger than `z` normal moves AND heavy
+    volume. Ride it with a trailing exit (give back ~1.5 days of normal
+    movement from the best price) or leave after `hold_days`, whichever first.
+    Works both ways: sharp dumps are shorted."""
+    from ..indicators import daily_volatility
+    c = df["close"].values
+    nb = n_bars(df, burst_days)
+    vol = daily_volatility(df, 30)
+    ret = (df["close"] / df["close"].shift(nb) - 1).values
+    thr = (z * vol * np.sqrt(burst_days)).values
+    vz = volume_z(df, 30).values
+    trail = (1.5 * vol).values
+    max_hold = n_bars(df, hold_days)
+    pos = np.zeros(len(c))
+    s, held, best = 0.0, 0, 0.0
+    for i in range(len(c)):
+        if s != 0.0:
+            held += 1
+            best = max(best, c[i]) if s > 0 else min(best, c[i])
+            gave_back = (c[i] < best * (1 - trail[i])) if s > 0 else (c[i] > best * (1 + trail[i]))
+            if held >= max_hold or gave_back:
+                s = 0.0
+        if s == 0.0 and thr[i] == thr[i] and vz[i] == vz[i] and vz[i] > 1.5:
+            if ret[i] > thr[i]:
+                s, held, best = 1.0, 0, c[i]
+            elif ret[i] < -thr[i]:
+                s, held, best = -1.0, 0, c[i]
+        pos[i] = s
+    return _series(df, pos)
+
+
+def fast_breakout(df, entry, exit):
+    """Short-term breakout: new `entry`-day high/low on above-average volume,
+    out on the opposite `exit`-day extreme. Quick in, quick out."""
+    c = df["close"]
+    hi = df["high"].rolling(n_bars(df, entry)).max().shift(1)
+    lo = df["low"].rolling(n_bars(df, entry)).min().shift(1)
+    xhi = df["high"].rolling(n_bars(df, exit)).max().shift(1)
+    xlo = df["low"].rolling(n_bars(df, exit)).min().shift(1)
+    vz = volume_z(df, 30)
+    return _series(df, _state(((c > hi) & (vz > 1)).values, (c < xlo).values,
+                              ((c < lo) & (vz > 1)).values, (c > xhi).values))
+
+
+SHORT_TERM = [
+    Strategy("pump_rider", "short_term", pump_rider,
+             {"burst_days": [0.5, 1, 2], "z": [1.5, 2.5], "hold_days": [1, 3, 7]},
+             "Pump/dump rider with trailing exit"),
+    Strategy("fast_breakout", "short_term", fast_breakout,
+             {"entry": [3, 5, 10], "exit": [1, 2]},
+             "Fast volume breakout"),
+]
+STRATEGY_BY_NAME.update({s.name: s for s in SHORT_TERM})

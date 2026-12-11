@@ -90,3 +90,27 @@ def test_costs_reduce_returns():
     free = simulate(df, sig, PROFILES["balanced"].__class__(**{**PROFILES["balanced"].describe(), "fee": 0, "slippage": 0}), use_controls=False)
     paid = simulate(df, sig, PROFILES["balanced"], use_controls=False)
     assert paid.equity.iloc[-1] < free.equity.iloc[-1]
+
+
+def test_daily_profit_target_locks_in_and_never_adds_risk():
+    p = np.r_[np.full(60, 100.0), np.linspace(100, 130, 60)]
+    df = flat_df(p)
+    base = RiskProfile("t", market="spot", max_leverage=1, stop_vol_mult=0,
+                       fee=0, slippage=0, daily_loss_limit=1, kill_switch_dd=1)
+    with_target = RiskProfile(**{**base.describe(), "daily_profit_target": 0.01})
+    sig = pd.Series(1.0, index=df.index)
+    a = simulate(df, sig, base)
+    b = simulate(df, sig, with_target)
+    from tradingbot.engine import EV_TARGET
+    assert b.count(EV_TARGET) >= 1
+    assert (b.exposure.abs() <= a.exposure.abs() + 1e-12).all()
+
+
+def test_schedule_changes_settings_over_time():
+    df = make_df(800)
+    sig = pd.Series(1.0, index=df.index)
+    lev1 = RiskProfile("a", market="futures", max_leverage=1, stop_vol_mult=0, fee=0, slippage=0)
+    lev2 = RiskProfile(**{**lev1.describe(), "max_leverage": 2})
+    t = df.index[500]
+    res = simulate(df, sig, lev1, use_controls=False, schedule=[(t, lev2)])
+    assert abs(res.exposure.iloc[450]) < 1.3 and abs(res.exposure.iloc[600]) > 1.5
