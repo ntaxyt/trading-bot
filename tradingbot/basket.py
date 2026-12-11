@@ -215,3 +215,52 @@ def run_basket(end=None, oos_start="2021-01-01", log=print):
             rows.append({"profile": pname, "strategy": team + "_2x_costs", **summarize(r)})
         log(f"  {pname} done")
     return pd.DataFrame(rows), pd.DataFrame(curves), b
+
+
+def live_basket_view(offline: bool = False, mode: str | None = None) -> str:
+    """What the basket's trend team would hold right now."""
+    from . import settings as S
+    from .live import recent_candles
+    s = S.load()
+    prof = basket_profile(S.profile_from({**s, "mode": mode or s["mode"]}))
+    coins = load_basket()
+    if not offline:
+        for sym, df in list(coins.items()):
+            try:
+                fresh = recent_candles(sym, df.index[-1] + pd.Timedelta(hours=4))
+            except Exception:
+                continue  # delisted or unavailable now
+            now = pd.Timestamp.now(tz="UTC")
+            fresh = fresh[fresh.index + pd.Timedelta(hours=4) <= now]
+            if len(fresh):
+                fresh["funding"] = df["funding"].iloc[-1]
+                coins[sym] = pd.concat([df, fresh[df.columns]])
+    b = Basket(coins)
+    b.build_candidates(TREND)
+    start = b.idx[-1] - pd.Timedelta(days=120)
+    picked = {}
+    for name in TREND:
+        picked[name], _ = b.walk_forward([name], prof, start)
+    team = {sym: sum(picked[m][sym] for m in TREND) / len(TREND) for sym in coins}
+    team = b.gated(team)
+    last = b.idx[-1]
+    money = s["max_money"] * s["basket_share"] / 100
+    n_elig = int(b.elig.loc[last].sum())
+    w = 1 / max(n_elig, 1 / MAX_COIN_WEIGHT)
+    lines = [f"MEMECOIN / SMALL-COIN BASKET (experimental), mode {prof.name}, leverage capped at {prof.max_leverage:g}x",
+             f"  {n_elig} coins pass the liquidity filter now; each gets at most {w:.0%} of the basket "
+             f"({w * money:,.0f} USDT of your {money:,.0f} basket money).", ""]
+    rows = []
+    for sym, sig in team.items():
+        if sym not in b.elig or not b.elig.loc[last, sym]:
+            continue
+        v = float(sig.iloc[-1])
+        if v < 0 and not prof.allow_short:
+            v = 0.0
+        rows.append((abs(v), sym, v))
+    for _, sym, v in sorted(rows, reverse=True):
+        side = "LONG" if v > 0 else ("SHORT" if v < 0 else "out")
+        lines.append(f"  {sym.replace('USDT', ''):<9} team vote {v:+.2f}  -> {side}")
+    lines += ["", "  Reminder: in the tests the basket made only small profits that disappeared when "
+              "fees were doubled. Treat it as an experiment with small money."]
+    return "\n".join(lines)

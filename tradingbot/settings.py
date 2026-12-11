@@ -1,0 +1,146 @@
+"""Your instructions to the bot, kept in one plain file: settings.toml.
+
+Edit the file in any text editor, or use commands like
+    python -m tradingbot set daily_max_loss 3
+    python -m tradingbot set profit_target 2
+    python -m tradingbot pause
+"""
+from __future__ import annotations
+
+import tomllib
+from dataclasses import replace
+from pathlib import Path
+
+from .engine import PROFILES, RiskProfile
+
+SETTINGS_FILE = Path(__file__).resolve().parent.parent / "settings.toml"
+
+# name: (default, explanation, kind)
+SETTINGS = {
+    "mode": ("safe", "Risk level: safe, balanced, aggressive or extreme. "
+             "safe = no leverage, no short selling.", "mode"),
+    "coins": (["BTC", "ETH"], "Which coins to trade.", "coins"),
+    "max_money": (1000.0, "The most money the bot may use, in the account currency (USDT, about 1 dollar each). "
+                  "It never touches more than this.", "money"),
+    "daily_max_loss": (5.0, "Daily loss limit in %. If the account is down this much today, the bot "
+                       "closes everything and waits until tomorrow (UTC midnight).", "pct"),
+    "profit_target": (0.0, "Daily profit target in %. 0 = off. Once the account is up this much today, the "
+                      "bot closes its trades to lock in the gain and rests until tomorrow. It will NEVER take "
+                      "more risk to reach the target. Warning: in tests, targets cut big winning days short "
+                      "and lowered total profit.", "pct"),
+    "risk_per_trade": (0.0, "How much of the account one trade may lose if its stop loss is hit, in %. "
+                       "0 = use the mode's normal value.", "pct"),
+    "kill_switch": (0.0, "Stop the bot completely if the account falls this many % below its best level. "
+                    "0 = use the mode's normal value.", "pct"),
+    "basket": (False, "Also trade the experimental memecoin/small-coin basket (true/false). "
+               "Tests showed small, unreliable profits there.", "bool"),
+    "basket_share": (10.0, "% of max_money given to the basket when basket = true.", "pct"),
+    "paused": (False, "true = the bot closes all trades and does nothing until you resume.", "bool"),
+    "telegram_token": ("", "Optional. Your Telegram bot token (from @BotFather) for phone alerts and commands.", "text"),
+    "telegram_chat_id": ("", "Optional. Your Telegram chat id (the bot tells you how to find it).", "text"),
+}
+ALIASES = {"daily_loss": "daily_max_loss", "max_loss": "daily_max_loss", "loss": "daily_max_loss",
+           "target": "profit_target", "daily_target": "profit_target", "money": "max_money",
+           "budget": "max_money", "risk": "risk_per_trade", "kill": "kill_switch", "profile": "mode"}
+LIMITS = {"daily_max_loss": (0.5, 50), "profit_target": (0, 100), "risk_per_trade": (0, 20),
+          "kill_switch": (0, 90), "basket_share": (0, 50), "max_money": (10, 10_000_000)}
+
+
+def defaults() -> dict:
+    return {k: v[0] for k, v in SETTINGS.items()}
+
+
+def load(path: Path = SETTINGS_FILE) -> dict:
+    s = defaults()
+    if path.exists():
+        with open(path, "rb") as fh:
+            s.update({k: v for k, v in tomllib.load(fh).items() if k in SETTINGS})
+    return s
+
+
+def _toml_value(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return f"{v:g}"
+    if isinstance(v, list):
+        return "[" + ", ".join(f'"{x}"' for x in v) + "]"
+    return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def save(s: dict, path: Path = SETTINGS_FILE) -> None:
+    lines = ["# Trading bot settings. Edit values after the = sign, then save.",
+             "# The bot reads this file every few minutes.", ""]
+    for k, (_, text, _) in SETTINGS.items():
+        lines.append(f"# {text}")
+        lines.append(f"{k} = {_toml_value(s[k])}")
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def set_value(name: str, raw, path: Path = SETTINGS_FILE) -> str:
+    """Change one setting from text (as typed in a command). Returns a
+    plain-English confirmation, or raises ValueError with the reason."""
+    name = ALIASES.get(name.lower(), name.lower())
+    if name not in SETTINGS:
+        raise ValueError(f"Unknown setting '{name}'. Try: {', '.join(SETTINGS)}")
+    kind = SETTINGS[name][2]
+    vals = raw if isinstance(raw, list) else str(raw).split()
+    if kind == "mode":
+        v = vals[0].lower()
+        if v not in PROFILES:
+            raise ValueError(f"mode must be one of: {', '.join(PROFILES)}")
+    elif kind == "coins":
+        v = [x.upper().replace("USDT", "").strip(",") for x in vals if x.strip(",")]
+        if not v:
+            raise ValueError("give at least one coin, e.g. BTC ETH")
+    elif kind == "bool":
+        t = vals[0].lower()
+        if t not in ("true", "false", "on", "off", "yes", "no", "1", "0"):
+            raise ValueError("use true or false")
+        v = t in ("true", "on", "yes", "1")
+    elif kind in ("pct", "money"):
+        try:
+            v = float(vals[0].rstrip("%€$"))
+        except (ValueError, IndexError):
+            raise ValueError(f"{name} needs a number") from None
+        lo, hi = LIMITS.get(name, (0, 1e12))
+        if not lo <= v <= hi:
+            raise ValueError(f"{name} must be between {lo:g} and {hi:g}")
+    else:
+        v = " ".join(vals)
+    s = load(path)
+    s[name] = v
+    save(s, path)
+    return f"OK: {name} = {_toml_value(v)}. {SETTINGS[name][1]}"
+
+
+def profile_from(s: dict) -> RiskProfile:
+    """The risk profile the bot actually uses, after your settings."""
+    p = PROFILES[s["mode"]]
+    changes = {"daily_loss_limit": s["daily_max_loss"] / 100,
+               "daily_profit_target": s["profit_target"] / 100}
+    if s["risk_per_trade"] > 0:
+        changes["risk_per_trade"] = s["risk_per_trade"] / 100
+    if s["kill_switch"] > 0:
+        changes["kill_switch_dd"] = s["kill_switch"] / 100
+    return replace(p, **changes)
+
+
+def explain(s: dict | None = None) -> str:
+    s = s or load()
+    prof = profile_from(s)
+    out = ["Your bot settings (file: settings.toml)", ""]
+    for k, (_, text, _) in SETTINGS.items():
+        if k.startswith("telegram") and s[k]:
+            shown = "(set)"
+        else:
+            shown = _toml_value(s[k])
+        out.append(f"  {k} = {shown}")
+        out.append(f"      {text}")
+    out += ["", f"In practice, mode '{prof.name}' means: "
+            f"{'futures' if prof.market == 'futures' else 'spot'}, "
+            f"{'can short' if prof.allow_short else 'no short selling'}, "
+            f"up to {prof.max_leverage:g}x leverage, risking {prof.risk_per_trade:.1%} per trade, "
+            f"daily loss limit {prof.daily_loss_limit:.1%}, kill switch at -{prof.kill_switch_dd:.0%}."]
+    return "\n".join(out)

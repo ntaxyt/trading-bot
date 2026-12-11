@@ -2,7 +2,11 @@
 
 It uses exactly the same simulator as the backtests, so paper results and
 test results are directly comparable. Nothing is sent to any exchange.
-State lives in paper/<name>.json; a trade log in paper/<name>_log.csv.
+
+Your settings (settings.toml) are read every few minutes. Changes to mode,
+daily loss limit, profit target, risk per trade, kill switch and pause take
+effect from the next candle. Changing coins, max_money or basket needs a
+fresh paper account (use --reset).
 """
 from __future__ import annotations
 
@@ -10,81 +14,213 @@ import json
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from .engine import EV_DAILY, EV_KILL, EV_LIQ, EV_STOP, PROFILES, simulate
+from . import settings as S
+from .engine import EV_DAILY, EV_KILL, EV_LIQ, EV_STOP, EV_TARGET, simulate
 from .live import current_market, describe_now, ensemble_signal
+from .risk import account_summary, open_trade_risk
+from .telegram import HELP, Telegram, parse_command
 
 PAPER_DIR = Path(__file__).resolve().parent.parent / "paper"
+LIVE_KEYS = ["mode", "daily_max_loss", "profit_target", "risk_per_trade", "kill_switch", "paused"]
+FIXED_KEYS = ["coins", "max_money", "basket", "basket_share"]
 
 
-def _state_path(name):
-    return PAPER_DIR / f"{name}.json"
+class PaperAccount:
+    def __init__(self, name="default", exchange="binance", offline=False, reset=False):
+        PAPER_DIR.mkdir(exist_ok=True)
+        self.path = PAPER_DIR / f"{name}.json"
+        self.name, self.exchange, self.offline = name, exchange, offline
+        s = S.load()
+        if self.path.exists() and not reset:
+            self.st = json.loads(self.path.read_text())
+            print(f"Continuing paper account '{name}' started {self.st['start'][:16]} UTC.")
+        else:
+            now = pd.Timestamp.now(tz="UTC").floor("4h")
+            self.st = {"start": now.isoformat(), "fixed": {k: s[k] for k in FIXED_KEYS},
+                       "history": [[now.isoformat(), {k: s[k] for k in LIVE_KEYS}]],
+                       "tg_offset": 0, "last_events": {}}
+            self.save()
+            print(f"New paper account '{name}': {s['max_money']:,.0f} USDT, mode '{s['mode']}', "
+                  f"coins {', '.join(s['coins'])}.")
+        self.tg = Telegram(s["telegram_token"], s["telegram_chat_id"])
+        self.last_report = ""
 
+    def save(self):
+        self.path.write_text(json.dumps(self.st, indent=1))
 
-def start_or_load(name, profile, coins, balance):
-    PAPER_DIR.mkdir(exist_ok=True)
-    p = _state_path(name)
-    if p.exists():
-        st = json.loads(p.read_text())
-        print(f"Continuing paper account '{name}' started {st['start']} "
-              f"({st['profile']}, {', '.join(st['coins'])}, {st['balance']:,.0f} USDT).")
-        return st
-    st = {"start": pd.Timestamp.now(tz="UTC").floor("4h").isoformat(), "profile": profile,
-          "coins": coins, "balance": balance}
-    p.write_text(json.dumps(st, indent=1))
-    print(f"New paper account '{name}': {balance:,.0f} USDT, profile '{profile}', coins {', '.join(coins)}.")
-    return st
+    # ------------------------------------------------------------ settings
+    def sync_settings(self) -> bool:
+        """Record live-changeable settings changes. Returns True if changed."""
+        s = S.load()
+        self.tg = Telegram(s["telegram_token"], s["telegram_chat_id"])
+        cur = {k: s[k] for k in LIVE_KEYS}
+        if cur != self.st["history"][-1][1]:
+            t = pd.Timestamp.now(tz="UTC").floor("4h") + pd.Timedelta(hours=4)
+            self.st["history"].append([t.isoformat(), cur])
+            self.save()
+            return True
+        fixed_now = {k: s[k] for k in FIXED_KEYS}
+        if fixed_now != self.st["fixed"] and not getattr(self, "_warned", False):
+            print("Note: coins / max_money / basket changed in settings. Those apply to a NEW paper "
+                  "account: run  python -m tradingbot paper --reset")
+            self._warned = True
+        return False
 
+    def schedule(self):
+        hist = [(pd.Timestamp(t), S.profile_from({**S.load(), **v})) for t, v in self.st["history"]]
+        paused = [(pd.Timestamp(t), v["paused"]) for t, v in self.st["history"]]
+        return hist, paused
 
-def update(name, st, exchange="binance", offline=False):
-    prof = PROFILES[st["profile"]]
-    start = pd.Timestamp(st["start"])
-    per_coin = st["balance"] / len(st["coins"])
-    total, rows = 0.0, []
-    print("\n" + "=" * 70)
-    for coin in st["coins"]:
-        sym = coin.upper() + "USDT"
-        df = current_market(sym, exchange, offline)
-        if offline and start > df.index[-1]:
-            start = df.index[-1] - pd.Timedelta(days=30)  # demo: replay last month
-        sig, parts = ensemble_signal(df, prof, start)
-        sig = sig.where(df.index >= start, 0.0)
-        res = simulate(df, sig, prof)
-        live = res.equity.index >= start
-        eq = res.equity[live] / res.equity[live].iloc[0] * per_coin
+    # ------------------------------------------------------------ main update
+    def update(self) -> str:
+        fixed = self.st["fixed"]
+        start = pd.Timestamp(self.st["start"])
+        hist, paused = self.schedule()
+        base_prof = hist[0][1]
+        cur_prof = hist[-1][1]
+        sched = hist[1:]
+        coins = fixed["coins"]
+        money = float(fixed["max_money"])
+        basket_money = money * fixed["basket_share"] / 100 if fixed["basket"] else 0.0
+        per_coin = (money - basket_money) / len(coins)
+        out, equities, trades, alerts = [], {}, [], []
+        for coin in coins:
+            sym = coin.upper() + "USDT"
+            df = current_market(sym, self.exchange, self.offline)
+            st_ = start
+            if self.offline and start > df.index[-1]:
+                st_ = df.index[-1] - pd.Timedelta(days=30)  # demo: replay last month
+            sig, parts = ensemble_signal(df, cur_prof, st_)
+            sig = sig.where(df.index >= st_, 0.0)
+            sig = _apply_pauses(sig, paused)
+            res = simulate(df, sig, base_prof, schedule=sched)
+            live = res.equity.index >= st_
+            eq = res.equity[live] / res.equity[live].iloc[0] * per_coin
+            equities[coin] = eq
+            out.append(describe_now(sym, df, cur_prof, sig, parts))
+            if res.exposure.iloc[-1] == 0 and sig.iloc[-1] != 0:
+                out.append("  (No position right now: a stop loss or safety limit closed the last trade. "
+                           "The bot re-enters when the team signals a fresh trade.)")
+            trades.append((coin, df, res, eq.iloc[-1]))
+            alerts += self._new_events(coin, res, live)
+        total = sum(e.iloc[-1] for e in equities.values()) + basket_money
+        risks = [open_trade_risk(c, df, r, m, total, cur_prof) for c, df, r, m in trades]
+        if basket_money:
+            out.append(f"Basket (memecoins/small coins): {basket_money:,.0f} USDT reserved. "
+                       "Run  python -m tradingbot basket  to see its signals (experimental).")
+            equities["basket_cash"] = pd.Series(basket_money, index=next(iter(equities.values())).index)
+        out.append("")
+        out.append("TRADE RISK")
+        out += [r.text() for r in risks]
+        out.append("")
+        out.append(account_summary(equities, risks, cur_prof, money))
+        if paused[-1][1]:
+            out.append("\n  >>> BOT IS PAUSED. All trades closed. Resume with: python -m tradingbot resume")
+        report = "\n".join(out)
+        log = PAPER_DIR / f"{self.name}_log.csv"
+        pd.DataFrame([{"time": pd.Timestamp.now(tz="UTC").isoformat(), "balance": round(total, 2)}]).to_csv(
+            log, mode="a", header=not log.exists(), index=False)
+        self.save()
+        for a in alerts:
+            self.tg.send(a)
+        self.last_report = report
+        return report
+
+    def _new_events(self, coin, res, live):
+        """Alerts for things that happened since the last update."""
+        names = {EV_STOP: "stop loss hit", EV_LIQ: "LIQUIDATED", EV_DAILY: "daily loss limit reached, done for today",
+                 EV_TARGET: "daily profit target reached, locked in for today",
+                 EV_KILL: "KILL SWITCH tripped, bot stopped for this coin"}
+        last = self.st["last_events"].get(coin)
         ev = res.events[live]
-        total += eq.iloc[-1]
-        print(describe_now(sym, df, prof, sig, parts))
-        print(f"  Paper account: {eq.iloc[-1]:,.2f} USDT ({eq.iloc[-1] / per_coin - 1:+.2%}), "
-              f"position {res.exposure.iloc[-1]:+.2f}x, trades {res.trades}, "
-              f"stops {int(((ev & EV_STOP) > 0).sum())}, daily halts {int(((ev & EV_DAILY) > 0).sum())}, "
-              f"kill switch {int(((ev & EV_KILL) > 0).sum())}, liquidations {int(((ev & EV_LIQ) > 0).sum())}")
-        if res.exposure.iloc[-1] == 0 and sig.iloc[-1] != 0:
-            print("  (No position right now: a stop loss or safety limit closed the last trade. "
-                  "The bot re-enters when the team signals a fresh trade.)")
-        if (ev.iloc[-1] & EV_KILL) or res.events.iloc[-1] & EV_KILL:
-            print("  !!! KILL SWITCH TRIPPED: the bot has stopped trading this coin. Review before restarting.")
-        rows.append({"time": df.index[-1].isoformat(), "coin": coin, "equity": round(eq.iloc[-1], 2),
-                     "position": round(float(res.exposure.iloc[-1]), 3)})
-    print(f"\nTOTAL paper balance: {total:,.2f} USDT ({total / st['balance'] - 1:+.2%} since {st['start'][:16]})")
-    log = PAPER_DIR / f"{name}_log.csv"
-    pd.DataFrame(rows).to_csv(log, mode="a", header=not log.exists(), index=False)
-    return total
+        expo = res.exposure[live]
+        msgs = []
+        if last is not None:
+            new = ev[ev.index > pd.Timestamp(last)]
+            for t, code in new.items():
+                for k, txt in names.items():
+                    if code & k:
+                        msgs.append(f"{coin}: {txt} ({t:%m-%d %H:%M} UTC)")
+            old_e = expo[expo.index <= pd.Timestamp(last)]
+            if len(old_e) and np.sign(old_e.iloc[-1]) != np.sign(expo.iloc[-1]):
+                side = "LONG" if expo.iloc[-1] > 0 else ("SHORT" if expo.iloc[-1] < 0 else "no position")
+                msgs.append(f"{coin}: now {side} ({abs(expo.iloc[-1]):.2f}x)")
+        self.st["last_events"][coin] = ev.index[-1].isoformat()
+        return msgs
+
+    # ------------------------------------------------------------ telegram
+    def handle_telegram(self):
+        if not self.tg.enabled:
+            return False
+        self.st["tg_offset"], msgs = self.tg.poll(self.st.get("tg_offset", 0))
+        changed = False
+        for chat, text in msgs:
+            cmd, args = parse_command(text)
+            if not self.tg.chat_id:
+                self.tg.send(f"Your chat id is {chat}. On your computer run:\n"
+                             f"python -m tradingbot set telegram_chat_id {chat}", chat)
+                continue
+            if chat != self.tg.chat_id:
+                continue  # not you: ignore
+            reply = self.command(cmd, args)
+            changed |= cmd in ("pause", "resume", "set")
+            self.tg.send(reply)
+        self.save()
+        return changed
+
+    def command(self, cmd, args) -> str:
+        try:
+            if cmd in ("start", "help", None):
+                return HELP
+            if cmd == "pause":
+                return S.set_value("paused", "true")
+            if cmd == "resume":
+                return S.set_value("paused", "false")
+            if cmd == "set":
+                if len(args) < 2:
+                    return "Usage: /set <setting> <value>, e.g. /set daily_max_loss 3"
+                return S.set_value(args[0], args[1:])
+            if cmd == "settings":
+                return S.explain()
+            if cmd == "risk":
+                return self.last_report or "No report yet, wait for the first update."
+            if cmd == "status":
+                rep = self.last_report
+                i = rep.find("ACCOUNT RISK")
+                return rep[i:i + 600] if i >= 0 else "No report yet."
+        except ValueError as exc:
+            return f"Not changed: {exc}"
+        return "Unknown command. Send /help"
 
 
-def run(name="default", profile="safe", coins=("BTC", "ETH"), balance=1000.0,
-        exchange="binance", once=False, offline=False):
-    st = start_or_load(name, profile, list(coins), balance)
+def _apply_pauses(sig: pd.Series, paused) -> pd.Series:
+    """Zero the signal during paused stretches. paused = [(time, bool), ...]."""
+    on = pd.Series(False, index=sig.index)
+    for (t, p), nxt in zip(paused, paused[1:] + [(None, None)]):
+        m = sig.index >= t
+        if nxt[0] is not None:
+            m &= sig.index < nxt[0]
+        on[m] = bool(p)
+    return sig.where(~on, 0.0)
+
+
+def run(name="default", exchange="binance", once=False, offline=False, reset=False):
+    acct = PaperAccount(name, exchange, offline, reset)
     last_bar = None
     while True:
+        changed = acct.sync_settings() | acct.handle_telegram()
         bar = pd.Timestamp.now(tz="UTC").floor("4h")
-        if bar != last_bar:
+        if bar != last_bar or changed:
             try:
-                update(name, st, exchange, offline)
+                rep = acct.update()
+                print("\n" + "=" * 70 + f"\n{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC\n" + rep)
                 last_bar = bar
             except Exception as exc:  # network hiccup: try again shortly
-                print(f"Update failed ({exc}); retrying in 5 minutes.")
+                print(f"Update failed ({exc}); retrying in a minute.")
+                time.sleep(60)
         if once:
-            return
-        time.sleep(300)
+            return acct
+        time.sleep(10)

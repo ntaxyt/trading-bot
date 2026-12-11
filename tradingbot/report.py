@@ -176,7 +176,7 @@ h1{font-size:26px;margin:0 0 4px} h2{font-size:19px;margin-top:34px}
 table{border-collapse:collapse;margin:10px 0 18px;font-size:14px}
 th,td{padding:6px 12px;border-bottom:1px solid #eee;text-align:right}
 th:first-child,td:first-child{text-align:left} th{color:#666;font-weight:600}
-td.good{color:#0a7d1c} td.bad{color:#c22e2f}
+table.basket td:nth-child(2){text-align:left} td.good{color:#0a7d1c} td.bad{color:#c22e2f}
 .box{background:#f3f7fd;border-left:4px solid #257de0;padding:12px 16px;border-radius:6px;margin:14px 0}
 .warn{background:#fdf3f3;border-left-color:#dc3c3d}
 dt{font-weight:600;margin-top:8px} dd{margin-left:0;color:#333}
@@ -197,8 +197,77 @@ GLOSSARY = [
 ]
 
 
+def risk_table(table: pd.DataFrame) -> str:
+    t = table[table.strategy == "trend_ensemble"]
+    rows = []
+    for p in PROFILES:
+        r = t[t.profile == p]
+        if r.empty:
+            continue
+        prof = PROFILES[p]
+        bad = r.bad_day_1in100.min() if "bad_day_1in100" in r else np.nan
+        worst = r.worst_day.min() if "worst_day" in r else np.nan
+        rows.append(f"<tr><td>{p.capitalize()}</td><td>{prof.max_leverage:g}x</td>"
+                    f"<td>{prof.risk_per_trade:.0%}</td><td>{prof.daily_loss_limit:.0%}</td>"
+                    f"<td>{_pct(bad)}</td><td>{_pct(worst)}</td><td>{_pct(r.max_drawdown.min())}</td></tr>")
+    return ("<table><tr><th>Mode</th><th>Max leverage</th><th>Risk per trade</th><th>Daily loss limit</th>"
+            "<th>1 day in 100 is this bad</th><th>Worst single day</th><th>Worst drop overall</th></tr>"
+            + "".join(rows) + "</table>")
+
+
+def basket_section(bt: pd.DataFrame, bc: pd.DataFrame) -> str:
+    fig, axes = plt.subplots(1, len(PROFILES), figsize=(14, 3.2), sharey=True)
+    bh = bc["buy_hold"].dropna()
+    for ax, p in zip(axes, PROFILES):
+        _style(ax)
+        ax.set_yscale("log")
+        ax.plot(bh.index, bh.values, color=BENCH, lw=1.4)
+        for key, ls in (("trend_team", "-"), ("short_term_team", "--")):
+            c = bc.get(f"{p}/{key}")
+            if c is not None:
+                c = c.dropna()
+                ax.plot(c.index, c.values, color=BOT, lw=1.8, ls=ls)
+                ax.annotate(f"{'Trend' if key == 'trend_team' else 'Short-term'} x{c.iloc[-1]:.2f}",
+                            (c.index[-1], c.iloc[-1]), color=INK, fontsize=8, ha="right",
+                            va="bottom" if key == "trend_team" else "top")
+        ax.annotate(f"Buy & hold x{bh.iloc[-1]:.2f}", (bh.index[-1], bh.iloc[-1]), color=INK2,
+                    fontsize=8, ha="right", va="top")
+        ax.set_title(p.capitalize(), color=INK, fontsize=10, loc="left")
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"x{v:g}"))
+    fig.suptitle("Memecoin / small-coin basket: growth of 1 unit (log). Solid = trend team, dashed = short-term team, orange = buy & hold",
+                 color=INK, fontsize=11, x=0.01, y=1.06, ha="left")
+    img = _png(fig)
+    rows = []
+    for p in PROFILES:
+        r = bt[bt.profile == p].set_index("strategy")
+        for name in ("trend_team", "short_term_team", "pump_rider", "fast_breakout", "xs_momentum", "breakout_volume"):
+            if name not in r.index:
+                continue
+            x = r.loc[name]
+            harsh = r.loc[name + "_2x_costs"].cagr if name + "_2x_costs" in r.index else np.nan
+            rows.append(f"<tr><td>{p.capitalize()}</td><td>{html.escape(BASKET_NAMES.get(name, name))}</td>"
+                        f"<td class='{_cls(x.cagr)}'>{_pct(x.cagr)}</td><td class='{_cls(x.sharpe, 0.5)}'>{_num(x.sharpe)}</td>"
+                        f"<td>{_pct(x.max_drawdown)}</td><td class='{_cls(harsh)}'>{_pct(harsh)}</td></tr>")
+    b = bt[bt.strategy == "buy_hold"].iloc[0]
+    return f"""<h2>Memecoins and small coins (separate, experimental)</h2>
+<p class='sub'>34 coins, including ones that collapsed or were delisted (LUNA, FTT, WAVES, SRM, ANC, XEM, EOS, MATIC).
+A coin only counts when it had been listed 60+ days and traded over $10M a day. Slippage 0.3% per trade,
+max 20% of the basket in one coin, leverage capped at 3x. Settings re-chosen every 3 months on the past year.</p>
+<div class='box warn'>Buying and holding the whole basket: {_pct(b.cagr)} a year with a worst drop of {_pct(b.max_drawdown)}.
+The bot's strategies made small, steady-looking profits, but most turned into losses when fees were doubled,
+and gains shrank in 2025-2026. Experimental only.</div>
+<img src='{img}'>
+<table class='basket'><tr><th>Mode</th><th>Strategy</th><th>Per year</th><th>Sharpe</th><th>Worst drop</th><th>Per year, fees doubled</th></tr>
+{''.join(rows)}</table>"""
+
+
+BASKET_NAMES = {"trend_team": "Trend team", "short_term_team": "Short-term team",
+                "pump_rider": "Pump/dump rider", "fast_breakout": "Fast volume breakout",
+                "xs_momentum": "Coin-ranking momentum", "breakout_volume": "Breakout + volume"}
+
+
 def build_report(table: pd.DataFrame, eq: pd.DataFrame, out: Path,
-                 symbols=("BTCUSDT", "ETHUSDT"), market_now: str = "") -> Path:
+                 symbols=("BTCUSDT", "ETHUSDT"), market_now: str = "", basket=None) -> Path:
     t = table
     ens = t[t.strategy == "trend_ensemble"]
     profiles_html = "".join(
@@ -232,9 +301,13 @@ of {len(bh)} coins. Start with paper trading, then small amounts.</div>"""
 <img src='{drawdown_chart(eq, symbols)}'>
 <h2>Year by year (trend team, {' + '.join(s.replace('USDT', '') for s in symbols)})</h2>
 {yearly_table(eq, symbols)}
+<h2>How much risk each mode takes</h2>
+<p class='sub'>Recommended strategy, worst case across the coins tested.</p>
+{risk_table(t)}
 <h2>Every strategy, every risk level</h2>
 <p class='sub'>Averaged over {', '.join(sorted(bh.symbol))}. Green = made money / Sharpe above 0.5.</p>
 {profiles_html}
+{basket_section(*basket) if basket is not None else ''}
 <h2>Words used in this report</h2><dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a, b in GLOSSARY)}</dl>
 </main></body></html>"""
     out.write_text(doc, encoding="utf-8")
