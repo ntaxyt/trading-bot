@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import json
 import time
-import urllib.request
 from collections import Counter
+
+from .net import fetch_json
 
 import numpy as np
 import pandas as pd
@@ -28,8 +29,7 @@ def _get(url, ttl=300):
     hit = _cache.get(url)
     if hit and time.time() - hit[0] < ttl:
         return hit[1]
-    with urllib.request.urlopen(url, timeout=30) as r:
-        data = json.loads(r.read().decode())
+    data = fetch_json(url, timeout=60)
     _cache[url] = (time.time(), data)
     return data
 
@@ -39,10 +39,7 @@ def _post(body: dict, ttl=30):
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < ttl:
         return hit[1]
-    req = urllib.request.Request(INFO_URL, data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.loads(r.read().decode())
+    data = fetch_json(INFO_URL, body, timeout=30)
     _cache[key] = (time.time(), data)
     return data
 

@@ -96,6 +96,9 @@ class PaperAccount:
             st_ = start
             if self.offline and start > df.index[-1]:
                 st_ = df.index[-1] - pd.Timedelta(days=30)  # demo: replay last month
+            # Just started: no candle has closed since the start yet, so the
+            # account begins at the latest candle with its starting money.
+            st_ = min(st_, df.index[-1])
             sig, parts = ensemble_signal(df, cur_prof, st_)
             self._last_signals[coin] = float(sig.iloc[-1])
             self._frames[coin] = df

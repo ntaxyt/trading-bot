@@ -53,11 +53,17 @@ class App:
         self.research_state = "idle"
         self.lock = threading.Lock()
         self.last_bar = None
+        self.fails, self.retry_at = 0, 0.0
+        self.data = {"state": "loading", "text": "Getting the latest prices..."}
 
     # ------------------------------------------------------------ messages
     def notify(self, msg):
-        t = pd.Timestamp.now(tz="UTC").strftime("%H:%M")
-        self.notes.appendleft({"time": t, "text": msg})
+        now = pd.Timestamp.now(tz="UTC")
+        t = now.strftime("%H:%M")
+        if self.notes and self.notes[0]["text"] == msg:  # same message again: don't spam
+            self.notes[0].update(time=t, ts=now.isoformat(), count=self.notes[0].get("count", 1) + 1)
+            return
+        self.notes.appendleft({"time": t, "ts": now.isoformat(), "text": msg})
         print(f"[{t} UTC] {msg}")
         try:
             self.paper.tg.send(msg)
@@ -75,14 +81,24 @@ class App:
             except Exception as exc:
                 self.notify(f"Live check failed: {exc}")
             bar = pd.Timestamp.now(tz="UTC").floor("4h")
-            if bar != self.last_bar or changed or force:
+            due = bar != self.last_bar and time.time() >= self.retry_at
+            if due or changed or force:
                 try:
                     self.paper.update()
                     self.live.on_candle()
                     self.refresh_market()
                     self.last_bar = bar
+                    if self.fails:
+                        self.notify("Prices are loading again. All good.")
+                    self.fails, self.retry_at = 0, 0.0
+                    self.data = {"state": "ok", "text": "Live prices",
+                                 "updated": pd.Timestamp.now(tz="UTC").isoformat()}
                 except Exception as exc:
-                    self.notify(f"Update failed ({exc}); retrying soon.")
+                    self.fails += 1
+                    wait = min(600, 30 * 2 ** (self.fails - 1))  # 30s, 1m, 2m, 4m ... 10m
+                    self.retry_at = time.time() + wait
+                    self.data = {"state": "error", "text": str(exc)[:300], "retry_in": wait}
+                    self.notify(f"Couldn't update prices: {str(exc)[:200]}")
                     traceback.print_exc()
             self.refresh_achievements()
 
@@ -207,7 +223,7 @@ class App:
                 "calendar": self.calendar(), "achievements": self.achievements,
                 "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else ""},
                 "copy": {a: {k: v for k, v in c.items() if k != "seen"} for a, c in copytrade.load().items()},
-                "research": self.research_state, "confirm_word": CONFIRM_WORD,
+                "research": self.research_state, "data": self.data, "confirm_word": CONFIRM_WORD,
                 "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
 
     def calendar(self):
@@ -277,9 +293,10 @@ def make_handler(app: App, token: str):
                     from .traders import crowd_view, top_traders
                     return self._send(200, {"crowd": crowd_view(top_traders(), S.load()["coins"])})
             except Exception as exc:
-                print(f"(trader data error: {exc})")
-                return self._send(200, {"error": "Could not load live trader data right now. "
-                                                 "Check your internet connection and try Refresh."})
+                from .net import reason
+                print(f"(trader data error: {exc!r})")
+                return self._send(200, {"error": f"Couldn't reach Hyperliquid ({reason(exc)}). "
+                                                 "Try Refresh in a minute."})
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):
@@ -404,11 +421,19 @@ def make_handler(app: App, token: str):
 
 
 def serve(offline=False, open_browser=True, port=PORT):
+    url = f"http://127.0.0.1:{port}/"
+    try:
+        probe = ThreadingHTTPServer(("127.0.0.1", port), BaseHTTPRequestHandler)
+        probe.server_close()
+    except OSError:
+        print(f"The bot is already running. Opening the dashboard: {url}")
+        if open_browser:
+            webbrowser.open(url)
+        return
     app = App(offline=offline)
     token = pysecrets.token_urlsafe(16)
     threading.Thread(target=app.loop, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app, token))
-    url = f"http://127.0.0.1:{port}/"
     print(f"\nDashboard: {url}\nLeave this window open while the bot runs. Close it to stop the bot.\n")
     if open_browser:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()

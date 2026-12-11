@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import json
 import urllib.parse
-import urllib.request
+
+from .net import fetch
 
 API = "https://api.telegram.org/bot{token}/{method}"
 
@@ -36,11 +37,10 @@ class Telegram:
     def enabled(self) -> bool:
         return bool(self.token)
 
-    def _call(self, method, **params):
+    def _call(self, method, http_timeout=20, **params):
         url = API.format(token=self.token, method=method)
         data = urllib.parse.urlencode(params).encode()
-        with urllib.request.urlopen(url, data=data, timeout=20) as r:
-            return json.loads(r.read().decode())
+        return json.loads(fetch(url, data, timeout=http_timeout).decode())
 
     def send(self, text: str, chat_id: str | None = None):
         cid = chat_id or self.chat_id

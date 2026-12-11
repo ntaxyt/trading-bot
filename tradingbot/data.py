@@ -12,9 +12,10 @@ import zipfile
 from datetime import date
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import urlopen
 
 import pandas as pd
+
+from .net import fetch, reason
 
 BASE_URLS = [
     "https://data.binance.vision/data",
@@ -51,18 +52,19 @@ def _download_month(symbol: str, interval: str, month: str,
                     kind: str = "spot") -> pd.DataFrame | None:
     path = KINDS[kind].format(symbol=symbol, interval=interval, month=month)
     name = path.rsplit("/", 1)[-1]
-    for attempt in range(4):
+    last_err = None
+    for attempt in range(3):
         for base in BASE_URLS:
             url = f"{base}/{path}"
             try:
-                with urlopen(url, timeout=60) as resp:
-                    raw = resp.read()
+                raw = fetch(url, timeout=60)
                 break
             except HTTPError as exc:
                 if exc.code == 404:
                     return None  # month not published (before listing or not yet)
-            except OSError:
-                pass  # host unreachable or flaky: try next mirror
+                last_err = exc
+            except OSError as exc:
+                last_err = exc  # host unreachable or flaky: try next mirror
         else:
             time.sleep(2 ** attempt)
             continue
@@ -78,7 +80,8 @@ def _download_month(symbol: str, interval: str, month: str,
             df = df.iloc[:, :12]
             df.columns = COLUMNS
         return df
-    raise RuntimeError(f"Could not download {name} from any mirror")
+    why = reason(last_err) if last_err else "unknown error"
+    raise RuntimeError(f"Could not download {name}: {why}")
 
 
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
