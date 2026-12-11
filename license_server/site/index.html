@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Bot Pro: practice free, go live when you're ready</title>
+<meta name="description" content="A crypto trading bot with a friendly dashboard. Demo trading is free. Unlock real-money trading with Pro.">
+<style>
+:root{--accent:#257de0;--good:#0aac23;--bad:#dc3c3d;--amber:#f2a600;--bg:#0b0b0b;--card:#161616;--ink:#efefef;--ink2:#9c9c9c;--line:#2a2a2a;--soft:#202020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;gap:18px;padding:18px 0}
+nav b{font-size:18px}nav .sp{flex:1}nav a{text-decoration:none;color:var(--ink2)}nav a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.gold{background:linear-gradient(90deg,#f2a600,#ffd56b);border:0;color:#0b0b0b}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.hero{padding:56px 0 30px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:46px;line-height:1.08;margin:0 0 16px;letter-spacing:-1px}
+.hero p{color:var(--ink2);font-size:18px;margin:0 0 24px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#0aac2322;color:var(--good);margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{font-size:30px;letter-spacing:-.5px;margin:0 0 8px}
+.sub{color:var(--ink2);margin:0 0 26px}
+section{padding:46px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat b{display:block;margin-bottom:4px}.feat span{color:var(--ink2);font-size:14px}
+/* demo */
+.demo-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--ink);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.sel{background:var(--accent);color:#fff}
+.seg button.locked{color:var(--amber)}
+.big{font-size:28px;font-weight:700}
+.muted{color:var(--ink2)}.small{font-size:13px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+svg{display:block;width:100%;height:190px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stat{background:var(--soft);border-radius:10px;padding:8px 12px;flex:1;min-width:110px}
+.stat b{display:block;font-size:17px}
+.buy{background:var(--good);border-color:var(--good);color:#fff}.sell{background:var(--bad);border-color:var(--bad);color:#fff}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{position:relative}.plan ul{padding-left:18px;color:var(--ink2);font-size:14px;margin:12px 0 18px}
+.plan .price{font-size:30px;font-weight:750;margin:6px 0}
+.plan.best{outline:2px solid var(--amber)}
+.tag{position:absolute;top:-11px;right:14px;background:var(--amber);color:#0b0b0b;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:600}
+.faq p{color:var(--ink2);margin:8px 0 0}
+footer{color:var(--ink2);font-size:13px;padding:30px 0 50px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9}
+.modal.show{display:flex}.modal .card{max-width:440px;width:92%}
+.notice{background:#f2a60018;border:1px solid #f2a60055;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink2)}
+@media (max-width:860px){.hero,.grid3,.plans{grid-template-columns:1fr}.hero h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b>📈 Trading Bot</b><span class="sp"></span><a href="#demo">Demo</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+
+<div class="hero">
+  <div>
+    <span class="pill">Demo trading is free, forever</span>
+    <h1>Practice with pretend money. Go live when you're ready.</h1>
+    <p>A crypto trading bot with a friendly dashboard, strict safety limits and zero commands to type. Try it for free with demo money. Unlock real-money trading with Pro.</p>
+    <div class="row"><a class="btn primary" href="#demo">Try the demo</a><a class="btn" href="#pricing">See Pro</a></div>
+  </div>
+  <div class="card" id="demo">
+    <div class="demo-top">
+      <b>BTC/USDT</b><span class="muted small" id="dPrice">-</span><span class="sp" style="flex:1"></span>
+      <div class="seg"><button class="sel" id="mDemo">Demo money</button><button class="locked" id="mReal">🔒 Real money</button></div>
+    </div>
+    <svg id="dChart" viewBox="0 0 400 190" preserveAspectRatio="none"></svg>
+    <div class="row" style="margin:10px 0">
+      <div class="stat"><span class="muted small">Demo balance</span><b id="dBal">€1,000.00</b></div>
+      <div class="stat"><span class="muted small">Open trade</span><b id="dPos">none</b></div>
+      <div class="stat"><span class="muted small">Bot says</span><b id="dSig">-</b></div>
+    </div>
+    <div class="row">
+      <button class="btn buy" id="dBuy">Buy €200</button><button class="btn sell" id="dSell">Close trade</button>
+      <label class="small muted"><input type="checkbox" id="dAuto"> Let the bot trade</label>
+      <button class="btn small" id="dReset" style="padding:7px 10px;margin-left:auto">Reset</button>
+    </div>
+    <div class="small muted" style="margin-top:8px">Simulated prices for practice. Not financial advice.</div>
+  </div>
+</div>
+
+<section id="features">
+  <h2>Everything in one dashboard</h2>
+  <p class="sub">Download it, double-click to start, and everything happens in your browser. Works on Mac and Windows.</p>
+  <div class="grid3">
+    <div class="card feat"><b>🧪 Tested before it trades</b><span>Every strategy is backtested on years of data with fees and slippage, then checked on data it never saw.</span></div>
+    <div class="card feat"><b>🛡️ Safety limits always on</b><span>Stop losses placed on the exchange, a daily max loss, a profit target and a kill switch.</span></div>
+    <div class="card feat"><b>🎨 Make it yours</b><span>Themes, colors, drag-and-drop panels, presets, goals and achievements.</span></div>
+    <div class="card feat"><b>🟢 Green and red days</b><span>See at a glance how today is going, plus a calendar of every day.</span></div>
+    <div class="card feat"><b>👀 Top traders</b><span>See the best public traders, how they trade, and preview copying them.</span></div>
+    <div class="card feat"><b>📱 Phone alerts</b><span>Optional Telegram alerts and commands, so you can check in from anywhere.</span></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <p class="sub">Start free. Only pay when you want the bot to trade real money.</p>
+  <div class="plans">
+    <div class="card plan"><b>Free</b><div class="price">€0</div><div class="muted small">forever</div>
+      <ul><li>Demo (paper) trading</li><li>Bybit testnet practice</li><li>Backtests and results report</li><li>Full dashboard and customization</li><li>Top traders and copy previews</li></ul>
+      <a class="btn" id="dl" href="#">Download free</a></div>
+    <div class="card plan best"><span class="tag">MOST FLEXIBLE</span><b>Pro monthly</b><div class="price" id="pMonthly">€19</div><div class="muted small">cancel any time</div>
+      <ul><li>Everything in Free</li><li><b>Real-money trading</b> on Bybit</li><li>Real-money copy trading</li><li>Use on up to 3 computers</li></ul>
+      <button class="btn gold" onclick="buy('monthly')">Get Pro monthly</button></div>
+    <div class="card plan"><b>Pro lifetime</b><div class="price" id="pLifetime">€149</div><div class="muted small">pay once</div>
+      <ul><li>Everything in Pro</li><li>All future updates</li><li>Use on up to 3 computers</li></ul>
+      <button class="btn primary" onclick="buy('lifetime')">Get Pro lifetime</button></div>
+  </div>
+  <p class="small muted" id="testNote" style="display:none;margin-top:14px">🧪 Test mode: the buy buttons use a pretend checkout. No money is charged.</p>
+</section>
+
+<section id="faq" class="faq">
+  <h2>Questions</h2>
+  <details><summary>How do I unlock Pro after paying?</summary><p>You get a license key right after checkout. Open the dashboard, click the FREE badge at the top, paste the key, done.</p></details>
+  <details><summary>Does the bot touch my money?</summary><p>No. Your money stays on your own exchange account. The bot uses an API key that can trade but can never withdraw, and the key stays on your computer.</p></details>
+  <details><summary>Will I make money?</summary><p>Nobody can promise that. Crypto is risky and you can lose money. That's why demo trading is free: practice first, and only ever trade money you can afford to lose.</p></details>
+  <details><summary>Can I cancel?</summary><p>Yes, monthly plans can be cancelled any time. Pro keeps working until the end of the period you paid for.</p></details>
+</section>
+
+<div class="notice">Trading crypto involves a high risk of loss. Past or simulated results don't guarantee future returns. This software is a tool, not financial advice.</div>
+<footer>© <span id="yr"></span> Trading Bot. <span id="support"></span></footer>
+</div>
+
+<div class="modal" id="modal"><div class="card"><div id="modalBody"></div></div></div>
+
+<script>
+const CONFIG=/*CONFIG*/{};
+const $=id=>document.getElementById(id);
+const eur=x=>"€"+x.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+$("yr").textContent=new Date().getFullYear();
+if(CONFIG.price){$("pMonthly").textContent=CONFIG.price.monthly.split("/")[0].split(" ")[0];$("pLifetime").textContent=CONFIG.price.lifetime.split(" ")[0]}
+if(CONFIG.provider==="test")$("testNote").style.display="";
+if(CONFIG.download)$("dl").href=CONFIG.download;else $("dl").onclick=e=>{e.preventDefault();modal("<h3>Download coming soon</h3><p class='muted'>The download link isn't set up yet.</p><button class='btn' onclick='closeModal()'>OK</button>")};
+if(CONFIG.support){const a=document.createElement("a");a.href="mailto:"+CONFIG.support;a.textContent=CONFIG.support;$("support").append("Support: ",a)}
+function modal(h){$("modalBody").innerHTML=h;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+
+async function buy(plan){
+  const ref=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"");
+  localStorage.setItem("tb_ref",ref);
+  const r=await fetch(`/api/checkout?plan=${plan}&ref=${ref}`).then(r=>r.json()).catch(()=>({}));
+  if(r.url)location.href=r.url;
+  else modal(`<h3>Almost ready</h3><p class="muted">${r.error||"Checkout isn't available right now."} Try the free demo meanwhile.</p><button class="btn" onclick="closeModal()">OK</button>`);
+}
+
+// ---------------- demo trading (simulated prices) ----------------
+let px=[],bal=1000,pos=null,auto=false;
+function seed(){px=[];let p=60000+Math.random()*20000;for(let i=0;i<120;i++){p*=1+(Math.random()-.5)*0.012+0.0002;px.push(p)}}
+function ema(a,n){const k=2/(n+1);let e=a[0];return a.map(x=>e=x*k+e*(1-k))}
+function signal(){const f=ema(px,8),s=ema(px,21),i=px.length-1;return f[i]>s[i]?"up":"down"}
+function step(){let p=px[px.length-1];const drift=Math.sin(Date.now()/40000)*0.0012;p*=1+(Math.random()-.5)*0.01+drift;px.push(p);if(px.length>120)px.shift();
+  if(auto){const s=signal();if(s==="up"&&!pos)open();if(s==="down"&&pos)close()}
+  if(pos&&p<=pos.stop){close();toastMsg("Stop loss hit: the trade closed to limit the loss.")}
+  draw()}
+function open(){if(pos)return;const amt=Math.min(200,bal);if(amt<1)return;const p=px[px.length-1];pos={entry:p,amt,stop:p*0.97};bal-=amt;draw()}
+function close(){if(!pos)return;const p=px[px.length-1];bal+=pos.amt*p/pos.entry*(1-0.001);pos=null;draw()}
+function draw(){const w=400,h=190,lo=Math.min(...px),hi=Math.max(...px),y=v=>h-8-(v-lo)/(hi-lo||1)*(h-16);
+  const pts=px.map((v,i)=>`${(i/(px.length-1)*w).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const up=px[px.length-1]>=px[0];
+  let extra="";if(pos){extra=`<line x1="0" x2="${w}" y1="${y(pos.entry)}" y2="${y(pos.entry)}" stroke="#9c9c9c" stroke-dasharray="4 4"/><line x1="0" x2="${w}" y1="${y(pos.stop)}" y2="${y(pos.stop)}" stroke="#dc3c3d" stroke-dasharray="2 4"/>`}
+  $("dChart").innerHTML=`<polyline fill="none" stroke="${up?"#0aac23":"#dc3c3d"}" stroke-width="2" points="${pts}"/>${extra}`;
+  const p=px[px.length-1];$("dPrice").textContent="$"+p.toLocaleString(undefined,{maximumFractionDigits:0});
+  const val=bal+(pos?pos.amt*p/pos.entry:0);$("dBal").textContent=eur(val);$("dBal").className=val>=1000?"pos":"neg";
+  if(pos){const g=p/pos.entry-1;$("dPos").innerHTML=`<span class="${g>=0?"pos":"neg"}">${(g*100).toFixed(2)}%</span>`}else $("dPos").textContent="none";
+  const s=signal();$("dSig").innerHTML=s==="up"?'<span class="pos">trend up</span>':'<span class="neg">trend down</span>'}
+let tt;function toastMsg(t){clearTimeout(tt);$("dSig").textContent=t.split(":")[0];tt=setTimeout(draw,2500)}
+$("dBuy").onclick=open;$("dSell").onclick=close;$("dAuto").onchange=e=>auto=e.target.checked;
+$("dReset").onclick=()=>{bal=1000;pos=null;seed();draw()};
+$("mReal").onclick=()=>modal(`<h3>🔒 Real money is a Pro feature</h3><p class="muted">Demo trading is free forever. To let the bot trade real money on your own exchange account, get Pro and paste your license key into the dashboard.</p><div class="row"><a class="btn gold" href="#pricing" onclick="closeModal()">See Pro plans</a><button class="btn" onclick="closeModal()">Keep practicing</button></div>`);
+seed();draw();setInterval(step,1000);
+</script>
+</body>
+</html>

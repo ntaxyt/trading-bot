@@ -12,3 +12,5 @@ presets.json
 achievements.json
 copy_traders.json
 .venv/
+license.json
+licenses.db

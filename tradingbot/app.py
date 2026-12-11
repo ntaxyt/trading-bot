@@ -53,6 +53,8 @@ class App:
         self.research_state = "idle"
         self.lock = threading.Lock()
         self.last_bar = None
+        from .license import License
+        self.license = License()
 
     # ------------------------------------------------------------ messages
     def notify(self, msg):
@@ -88,6 +90,10 @@ class App:
 
     def loop(self):
         while True:
+            try:
+                self.license.check_in()
+            except Exception:
+                pass
             self.tick()
             time.sleep(20)
 
@@ -163,6 +169,9 @@ class App:
         if on:
             if not confirmed:
                 return "Not switched on: confirmation missing."
+            from . import license as L
+            if not S.load()["live_testnet"] and not L.is_pro():
+                return L.NEEDS_PRO
             from .secrets import api_keys
             if not all(api_keys()):
                 return "Add your Bybit API key first (Settings > Exchange)."
@@ -208,6 +217,7 @@ class App:
                 "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else ""},
                 "copy": {a: {k: v for k, v in c.items() if k != "seen"} for a, c in copytrade.load().items()},
                 "research": self.research_state, "confirm_word": CONFIRM_WORD,
+                "license": self.license.status(),
                 "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
 
     def calendar(self):
@@ -304,6 +314,16 @@ def make_handler(app: App, token: str):
                 if b.get("on"):
                     return app.live_switch(True, str(b.get("confirm", "")).strip().upper() == CONFIRM_WORD)
                 return app.live_switch(False, False, close=bool(b.get("close")))
+            if p == "/api/license":
+                from .license import LicenseError
+                try:
+                    if b.get("action") == "remove":
+                        msg = app.license.remove()
+                        S.set_value("live_enabled", "false")
+                        return msg
+                    return app.license.activate(str(b.get("key", "")))
+                except LicenseError as exc:
+                    raise ValueError(str(exc))
             if p == "/api/pause":
                 S.set_value("paused", "true"); app.tick(force=True); return "Paused. All trades closed."
             if p == "/api/resume":

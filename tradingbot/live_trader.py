@@ -38,7 +38,9 @@ def _now():
 
 class LiveTrader:
     def __init__(self, broker_factory=None, data_fn=None, signal_fn=None, notify=print,
-                 state_dir: Path = LIVE_DIR, settings_path: Path = S.SETTINGS_FILE):
+                 state_dir: Path = LIVE_DIR, settings_path: Path = S.SETTINGS_FILE, license_fn=None):
+        from . import license as L
+        self.license_fn = license_fn or L.is_pro
         self.broker_factory = broker_factory or self._bybit_factory
         self.data_fn = data_fn or self._market_data
         self.signal_fn = signal_fn or self._team_signal
@@ -125,6 +127,10 @@ class LiveTrader:
         self.notify(self.status_msg)
         return True
 
+    def _allowed(self, s) -> bool:
+        """Testnet (practice money) is free; real money needs Pro."""
+        return bool(s["live_testnet"]) or self.license_fn()
+
     def _disable(self, reason):
         S.set_value("live_enabled", "false", self.settings_path)
         self.st["was_enabled"] = False
@@ -162,6 +168,10 @@ class LiveTrader:
                 self.st["was_enabled"] = False
                 self.status_msg = "Real-money trading is off."
                 self.save()
+            return
+        if not self._allowed(s):
+            from .license import NEEDS_PRO
+            self._disable(NEEDS_PRO)
             return
         if not self.st["was_enabled"] or self.broker is None:
             if not self.connect(s):
@@ -209,6 +219,8 @@ class LiveTrader:
         """Run when a new 4-hour candle closes: follow the team signal."""
         s = self.settings()
         if not (s["live_enabled"] and self.broker) or s["paused"] or self.st["killed"]:
+            return
+        if not self._allowed(s):
             return
         if self.st["halt_day"] == _now().strftime("%Y-%m-%d"):
             return

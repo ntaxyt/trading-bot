@@ -73,12 +73,16 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--soft)}
 .notes div{padding:5px 0;border-bottom:1px solid var(--line)}
 svg text{fill:var(--ink2);font-size:10px}
 .drag{cursor:grab}
+.badge.pro{background:linear-gradient(90deg,#f2a600,#ffd56b);color:#0b0b0b;cursor:pointer}.badge.free{cursor:pointer;border:1px dashed var(--ink2)}
+.lock{font-size:12px;color:var(--amber)}
+.plan{background:var(--soft);border-radius:12px;padding:14px;flex:1;min-width:200px}.plan ul{margin:6px 0;padding-left:18px}
 </style>
 </head>
 <body>
 <header>
   <div><h1 id="greet">Hi!</h1><div class="sub" id="subline">Loading your bot...</div></div>
   <div class="spacer"></div>
+  <span class="badge free" id="proBadge" onclick="proModal()" title="Your plan">FREE</span>
   <span class="badge" id="liveBadge">LIVE OFF</span>
   <button id="pauseBtn">Pause</button>
   <button onclick="openDrawer()">Customize</button>
@@ -180,7 +184,7 @@ svg text{fill:var(--ink2);font-size:10px}
 
 <section data-panel="settings" class="wide">
   <h2>Settings</h2>
-  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="tools">Tests &amp; tools</button></div>
+  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="tools">Tests &amp; tools</button><button data-set="pro">Pro</button></div>
   <div id="set_all"></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
@@ -198,6 +202,16 @@ svg text{fill:var(--ink2);font-size:10px}
       <li>Paste the chat id below and save. Done: alerts and commands on your phone.</li></ol>
     <div class="field"><label>Bot token</label><input id="t_token" type="password" placeholder="(hidden once saved)"><label>Chat id</label><input id="t_chat"></div>
     <button class="primary" onclick="saveTelegram()">Save Telegram</button> <span class="small muted" id="tgState"></span>
+  </div>
+  <div id="set_pro" style="display:none">
+    <div id="proState" class="row"></div>
+    <div class="row" style="align-items:stretch">
+      <div class="plan"><b>Free</b><ul class="small"><li>Paper trading (pretend money)</li><li>Bybit testnet (practice money on a real exchange)</li><li>Backtests, dashboard, themes, achievements</li><li>Top traders and copy-trade previews</li></ul></div>
+      <div class="plan" style="outline:1px solid var(--amber)"><b>Pro</b><ul class="small"><li>Everything in Free</li><li><b>Real-money trading</b> on Bybit</li><li>Real-money copy trading</li><li>Same safety limits: stop losses, daily max loss, kill switch</li></ul></div>
+    </div>
+    <div class="field"><label>License key</label><input id="lic_key" placeholder="TBPRO-..." autocomplete="off"></div>
+    <div class="row"><button class="primary" onclick="activatePro()">Unlock Pro</button><a class="btn" id="buyBtn" target="_blank" style="display:none">Buy Pro</a>
+      <button id="removeLic" style="display:none" onclick="removePro()">Remove license from this computer</button></div>
   </div>
   <div id="set_tools" style="display:none">
     <div class="row"><button onclick="post('/api/research',{}).then(r=>toast(r.message))">Run all tests (backtests)</button>
@@ -282,7 +296,10 @@ function render(){
   (live.positions||[]).forEach(t=>rows.push(`<tr><td>${live.testnet?"Testnet":"REAL"}</td><td>${esc(t.coin)}</td><td>${t.qty>0?"LONG":"SHORT"}</td><td>${fmt(Math.abs(t.qty)*t.price)}</td><td>-</td><td>${fmt(t.entry,4)}</td><td>${fmt(t.price,4)}</td><td>${t.stop?fmt(t.stop,4):"-"}</td><td>${t.stop?fmt(Math.abs(t.qty)*Math.abs(t.price-t.stop)):"-"}</td><td></td></tr>`));
   $("tradesBody").innerHTML=rows.join("")||`<tr><td colspan="10" class="muted">No open trades right now.</td></tr>`;
   // controls
-  $("liveBtn").textContent=live.enabled?"Turn OFF":"Turn ON";$("liveBtn").className=live.enabled?"danger":"primary";
+  const L=S.license||{};const pb=$("proBadge");pb.textContent=L.pro?"PRO":"FREE";pb.className="badge "+(L.pro?"pro":"free");
+  $("proState").innerHTML=proHtml();$("removeLic").style.display=L.pro?"":"none";
+  if(L.buy_url&&!L.pro){$("buyBtn").href=L.buy_url;$("buyBtn").style.display=""}else $("buyBtn").style.display="none";
+  $("liveBtn").textContent=live.enabled?"Turn OFF":(!s.live_testnet&&!L.pro?"🔒 Unlock":"Turn ON");$("liveBtn").className=live.enabled?"danger":"primary";
   $("liveMsg").textContent=(live.message||"")+` (${s.live_exchange}, ${s.live_testnet?"testnet":"REAL money"})`;
   $("modeSeg").innerHTML=Object.keys(MODES).map(m=>`<button class="${m===s.mode?"sel":""}" onclick="setMode('${m}')">${m}</button>`).join("");
   $("modeHelp").textContent=MODES[s.mode];
@@ -357,13 +374,20 @@ async function preset(action){let name=$("presetSel").value;if(action==="save"){
 async function addGoal(){const r=await post("/api/goals",{action:"add",goal:{name:$("g_name").value,type:$("g_type").value,target:$("g_target").value,category:$("g_cat").value}});toast(r.message);refresh()}
 async function delGoal(i){await post("/api/goals",{action:"delete",index:i});refresh()}
 $("pauseBtn").onclick=async()=>{const r=await post(S.settings.paused?"/api/resume":"/api/pause",{});toast(r.message);refresh()};
-$("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Turn off real-money trading?</h2><p>The bot stops opening new trades.</p>
+$("liveBtn").onclick=()=>{const live=S.live;if(!live.enabled&&!S.settings.live_testnet&&!(S.license||{}).pro)return proModal();if(live.enabled){modal(`<h2>Turn off real-money trading?</h2><p>The bot stops opening new trades.</p>
   <label><input type="checkbox" id="m_close"> Also close all open trades now</label><div class="row" style="margin-top:14px"><button class="danger" onclick="liveOff()">Turn OFF</button><button onclick="closeModal()">Cancel</button></div>`)}
   else{const s=S.settings;modal(`<h2>Turn on ${s.live_testnet?"TESTNET (practice money)":"<span class='neg'>REAL-MONEY</span>"} trading?</h2>
   <p>Exchange: <b>${s.live_exchange}</b> · Mode: <b>${s.mode}</b> · Max money: <b>${fmt(s.max_money,0)} USDT</b> · Daily max loss: <b>${s.daily_max_loss}%</b></p>
   <p class="small muted">${s.live_testnet?"Practice on Bybit's testnet first. Switch to real money in Settings > Exchange when you're ready.":"Real money can be lost. Only use money you can afford to lose. Stop losses are placed on the exchange, and your daily limit and kill switch are always on."}</p>
   ${S.keys.set?"":"<p class='neg'>Add your API key first: Settings > Exchange & keys.</p>"}
   <p>Type <b>${S.confirm_word}</b> to confirm:</p><input id="m_confirm" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOn()">Turn ON</button><button onclick="closeModal()">Cancel</button></div>`)}};
+function proHtml(){const L=S.license||{};if(L.pro)return `<span class="badge pro">PRO</span> <span class="small">${L.plan==="lifetime"?"Lifetime license":"Plan: "+esc(L.plan||"pro")}${L.email?" · "+esc(L.email):""}${L.expires?" · renews/expires "+new Date(L.expires*1000).toLocaleDateString():""}</span>`;
+  return `<span class="badge free">FREE</span> <span class="small muted">Paper trading and testnet are free. Real money needs Pro.</span>${L.problem?` <span class="small neg">${esc(L.problem)}</span>`:""}`}
+function proModal(){const L=S.license||{};modal(`<h2>${L.pro?"You're on Pro":"Unlock real-money trading"}</h2><p>${proHtml()}</p>
+  ${L.pro?"":`<p class="small muted">Practice as much as you like for free with paper trading or Bybit testnet. When you're ready for real money, get a Pro license and paste the key here.</p>
+  <input id="m_lic" placeholder="TBPRO-..." style="width:100%" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="activatePro($('m_lic').value)">Unlock Pro</button>${L.buy_url?`<a class="btn" href="${esc(L.buy_url)}" target="_blank">Buy Pro</a>`:""}<button onclick="closeModal()">Not now</button></div>`}`)}
+async function activatePro(k){const r=await post("/api/license",{key:k===undefined?$("lic_key").value:k});toast(r.message);if(r.ok){$("lic_key").value="";closeModal()}refresh()}
+async function removePro(){if(!confirm("Remove the Pro license from this computer? Real-money trading will be switched off."))return;const r=await post("/api/license",{action:"remove"});toast(r.message);refresh()}
 async function liveOn(){const r=await post("/api/live",{on:true,confirm:$("m_confirm").value});toast(r.message);closeModal();refresh()}
 async function liveOff(){const r=await post("/api/live",{on:false,close:$("m_close").checked});toast(r.message);closeModal();refresh()}
 function modal(html){$("modalBody").innerHTML=html;$("modal").classList.add("show")}
@@ -399,7 +423,7 @@ async function stopCopy(a){const r=await post("/api/copy",{address:a,enabled:fal
 // tabs
 document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-cal]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");calTab=b.dataset.cal;renderCalendar()});
 document.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-ach]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");achTab=b.dataset.ach;renderAch()});
-document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none")});
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","tools","pro"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none")});
 
 // customize
 function openDrawer(){fillDrawer();$("drawer").classList.add("show")}

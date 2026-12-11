@@ -54,7 +54,7 @@ class Copier:
     def step(self):
         lt = self.lt
         s = lt.settings()
-        if not (s["live_enabled"] and lt.broker) or s["paused"] or lt.st.get("killed"):
+        if not (s["live_enabled"] and lt.broker) or s["paused"] or lt.st.get("killed") or not lt._allowed(s):
             return
         from datetime import datetime, timezone
         if lt.st.get("halt_day") == datetime.now(timezone.utc).strftime("%Y-%m-%d"):

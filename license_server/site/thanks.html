@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you: your Pro license</title>
+<style>
+:root{--accent:#257de0;--good:#0aac23;--bg:#0b0b0b;--card:#161616;--ink:#efefef;--ink2:#9c9c9c;--line:#2a2a2a;--soft:#202020}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:560px;width:92%}
+h1{margin:0 0 8px;font-size:28px}.muted{color:var(--ink2)}
+textarea{width:100%;box-sizing:border-box;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px ui-monospace,Menlo,Consolas,monospace;height:96px;resize:none}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+ol{color:var(--ink2);padding-left:20px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">Confirming your payment...</h1>
+  <p class="muted" id="msg">This usually takes a few seconds. Keep this page open.</p>
+  <div id="keyBox" style="display:none">
+    <textarea id="key" readonly></textarea>
+    <p><button class="btn" id="copy">Copy key</button></p>
+    <ol><li>Open the Trading Bot dashboard.</li><li>Click the <b>FREE</b> badge at the top (or Settings &gt; Pro).</li><li>Paste the key and click <b>Unlock Pro</b>.</li></ol>
+    <p class="muted" style="font-size:13px">Save this key somewhere safe. It works on up to 3 computers.</p>
+  </div>
+  <p><a href="/" class="muted">Back to the home page</a></p>
+</div>
+<script>
+const CONFIG=/*CONFIG*/{};
+const $=id=>document.getElementById(id);
+const ref=localStorage.getItem("tb_ref");let tries=0;
+async function poll(){
+  if(!ref){$("title").textContent="Thanks for your purchase!";$("msg").textContent="If you don't have your key, reply to your receipt email and we'll send it."+(CONFIG.support?" Questions: "+CONFIG.support:"");return}
+  const r=await fetch("/api/claim?ref="+encodeURIComponent(ref)).then(r=>r.json()).catch(()=>({}));
+  if(r.ok){$("title").textContent="You're Pro! 🎉";$("msg").textContent=(r.plan==="lifetime"?"Lifetime license":"Monthly license")+(r.email?" for "+r.email:"")+". Here's your key:";$("key").value=r.key;$("keyBox").style.display="";return}
+  if(++tries<40)setTimeout(poll,3000);else{$("title").textContent="Still waiting for the payment";$("msg").textContent="It can take a few minutes. If your key doesn't appear, reply to your receipt email and we'll send it."+(CONFIG.support?" Questions: "+CONFIG.support:"")}
+}
+$("copy").onclick=()=>{navigator.clipboard.writeText($("key").value);$("copy").textContent="Copied!"};
+poll();
+</script>
+</body>
+</html>
