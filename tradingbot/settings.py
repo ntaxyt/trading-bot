@@ -36,6 +36,13 @@ SETTINGS = {
                "Tests showed small, unreliable profits there.", "bool"),
     "basket_share": (10.0, "% of max_money given to the basket when basket = true.", "pct"),
     "paused": (False, "true = the bot closes all trades and does nothing until you resume.", "bool"),
+    "live_enabled": (False, "REAL-MONEY trading switch. Off by default. Turning it on needs a confirmation.", "live"),
+    "live_testnet": (True, "true = practice on Bybit's testnet (fake money on a real exchange). "
+                     "Set false only when you are ready for real money.", "bool"),
+    "live_exchange": ("bybit", "bybit (global) or bybit_eu (the European site). Must match where you made your API key.", "exchange"),
+    "live_close_on_off": (False, "When you switch real-money trading off: true = also close all open trades, "
+                          "false = stop opening new ones but leave current trades (with their stop losses).", "bool"),
+    "your_name": ("Nick", "Your name, for the dashboard greeting.", "text"),
     "telegram_token": ("", "Optional. Your Telegram bot token (from @BotFather) for phone alerts and commands.", "text"),
     "telegram_chat_id": ("", "Optional. Your Telegram chat id (the bot tells you how to find it).", "text"),
 }
@@ -78,7 +85,7 @@ def save(s: dict, path: Path = SETTINGS_FILE) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def set_value(name: str, raw, path: Path = SETTINGS_FILE) -> str:
+def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = False) -> str:
     """Change one setting from text (as typed in a command). Returns a
     plain-English confirmation, or raises ValueError with the reason."""
     name = ALIASES.get(name.lower(), name.lower())
@@ -86,7 +93,17 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE) -> str:
         raise ValueError(f"Unknown setting '{name}'. Try: {', '.join(SETTINGS)}")
     kind = SETTINGS[name][2]
     vals = raw if isinstance(raw, list) else str(raw).split()
-    if kind == "mode":
+    if kind == "live":
+        t = vals[0].lower()
+        v = t in ("true", "on", "yes", "1")
+        if v and not confirmed:
+            raise ValueError("turning on real-money trading needs confirmation "
+                             "(use the dashboard switch or the Telegram /live on CONFIRM)")
+    elif kind == "exchange":
+        v = vals[0].lower().replace("-", "_")
+        if v not in ("bybit", "bybit_eu"):
+            raise ValueError("live_exchange must be bybit or bybit_eu")
+    elif kind == "mode":
         v = vals[0].lower()
         if v not in PROFILES:
             raise ValueError(f"mode must be one of: {', '.join(PROFILES)}")
@@ -132,8 +149,8 @@ def explain(s: dict | None = None) -> str:
     prof = profile_from(s)
     out = ["Your bot settings (file: settings.toml)", ""]
     for k, (_, text, _) in SETTINGS.items():
-        if k.startswith("telegram") and s[k]:
-            shown = "(set)"
+        if (k.startswith("telegram") and s[k]) or k == "live_enabled":
+            shown = ("ON" if s[k] else "off") if k == "live_enabled" else "(set)"
         else:
             shown = _toml_value(s[k])
         out.append(f"  {k} = {shown}")
