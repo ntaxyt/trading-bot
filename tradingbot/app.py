@@ -25,6 +25,7 @@ from . import __version__
 from . import achievements as A
 from . import copytrade, feeds
 from . import journal as J
+from . import remote as R
 from . import settings as S
 from .indicators import bot_activity, market_regime
 
@@ -47,6 +48,15 @@ def load_ui() -> dict:
     if saved.get("accent") == OLD_DEFAULT_ACCENT and not saved.get("accent_picked"):
         saved.pop("accent")
     return {**UI_DEFAULTS, **saved}
+
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+STATIC = {"/icon-180.png": (STATIC_DIR / "icon-180.png", "image/png"),
+          "/icon-512.png": (STATIC_DIR / "icon-512.png", "image/png")}
+MANIFEST = {"name": "Trading Bot", "short_name": "Bot", "display": "standalone",
+            "background_color": "#000000", "theme_color": "#000000",
+            "icons": [{"src": "/icon-180.png", "sizes": "180x180", "type": "image/png"},
+                      {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
 
 
 def _read_json(p, default):
@@ -384,20 +394,52 @@ def make_handler(app: App, token: str):
             self.wfile.write(data)
 
         def _host_ok(self):
-            host = (self.headers.get("Host") or "").split(":")[0]
-            return host in ("127.0.0.1", "localhost")
+            if not R.host_allowed(self.headers.get("Host") or ""):
+                return False
+            if self._phone():
+                d = R.load()
+                if not d.get("enabled"):
+                    return False
+                who = self.headers.get("Tailscale-User-Login") or ""
+                if d.get("login") and who and who != d["login"]:
+                    return False  # someone else on a shared Tailscale network
+            return True
+
+        def _phone(self):
+            return R.is_phone_request(self.headers)
+
+        def _origin(self):
+            host = (self.headers.get("Host") or "").split(":")[0].lower()
+            return host, f"https://{host}"
 
         def do_GET(self):
             if not self._host_ok():
                 return self._send(403, {"error": "local only"})
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if u.path in STATIC:
+                f, ctype = STATIC[u.path]
+                return self._send(200, f.read_bytes(), ctype)
+            if u.path == "/manifest.webmanifest":
+                return self._send(200, json.dumps(MANIFEST), "application/manifest+json")
+            if u.path == "/api/remote":
+                if self._phone():
+                    return self._send(403, {"error": "Change phone access on your computer."})
+                st = R.status()
+                st["tailscale"] = R.tailscale_state()
+                st["qr"] = R.qr_svg(st["url"]) if st["url"] else ""
+                return self._send(200, st)
+            if u.path == "/api/faceid/challenge":
+                d = R.load()
+                host, _ = self._origin()
+                return self._send(200, {"challenge": R.new_challenge(), "rp": host,
+                                        "ids": [k["id"] for k in d.get("passkeys") or [] if k.get("rp") == host]})
             if u.path == "/api/hello":  # lets a newer launcher recognise and replace this server
                 return self._send(200, {"app": "trading-bot", "version": __version__, "pid": os.getpid(),
                                         "folder": str(ROOT)})
             if u.path == "/":
                 html = (DASHBOARD_HTML.read_text(encoding="utf-8").replace("__TOKEN__", token)
-                        .replace("__VERSION__", __version__))
+                        .replace("__VERSION__", __version__).replace("__PHONE__", "1" if self._phone() else ""))
                 return self._send(200, html, "text/html")
             if u.path == "/report":
                 f = ROOT / "reports" / "report.html"
@@ -447,6 +489,19 @@ def make_handler(app: App, token: str):
             body = json.loads(self.rfile.read(n) or b"{}")
             p = urlparse(self.path).path
             try:
+                if self._phone():
+                    if p in R.COMPUTER_ONLY:
+                        raise ValueError("For safety, change this on your computer.")
+                    if p in R.NEEDS_FACE_ID and (p != "/api/live" or body.get("on")):
+                        R.authorize(body, self.headers)
+                if p == "/api/faceid/register":
+                    if not self._phone():
+                        raise ValueError("Set up Face ID from your phone.")
+                    if not R.check_pin((body.get("auth") or {}).get("pin")):
+                        raise ValueError("Wrong PIN. (Set your phone PIN on the computer first.)")
+                    host, origin = self._origin()
+                    R.register_passkey(body, origin, host, body.get("device", "iPhone"))
+                    return self._send(200, {"ok": True, "message": "Face ID is set up. You'll use it to confirm big changes."})
                 msg = self.post(p, body)
                 return self._send(200, {"ok": True, "message": msg})
             except ValueError as exc:
@@ -497,6 +552,21 @@ def make_handler(app: App, token: str):
                 if b.get("chat_id") is not None:
                     S.set_value("telegram_chat_id", str(b["chat_id"]))
                 return "Telegram settings saved."
+            if p == "/api/remote":
+                a = b.get("action")
+                if a == "enable":
+                    R.enable(PORT)
+                    return "Phone access is on. Scan the QR code with your iPhone."
+                if a == "disable":
+                    R.disable(PORT)
+                    return "Phone access is off."
+                if a == "pin":
+                    R.set_pin(b.get("pin"))
+                    return "Phone PIN saved."
+                if a == "forget_faceid":
+                    d = R.load(); d["passkeys"] = []; R.save(d)
+                    return "Face ID removed. Set it up again from your phone."
+                raise ValueError("Unknown action.")
             if p == "/api/ui":
                 cur = {**_read_json(UI_FILE, {})}
                 if "accent" in b and b["accent"] != load_ui()["accent"]:
@@ -574,6 +644,13 @@ def make_handler(app: App, token: str):
                 return "Running all tests in the background (10-30 minutes the first time)."
             raise ValueError("Unknown action.")
     return H
+
+
+def _quiet(fn, *a):
+    try:
+        fn(*a)
+    except Exception as exc:  # noqa: BLE001
+        print(f"(phone access: {exc})")
 
 
 def _port_free(port) -> bool:
@@ -663,6 +740,8 @@ def serve(offline=False, open_browser=True, port=PORT):
             if open_browser:
                 webbrowser.open(url)
             return
+    if R.enabled():
+        threading.Thread(target=lambda: _quiet(R.start_serve, port), daemon=True).start()
     app = App(offline=offline)
     token = pysecrets.token_urlsafe(16)
     threading.Thread(target=app.loop, daemon=True).start()

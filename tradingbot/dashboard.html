@@ -2,9 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trading Bot">
 <meta name="theme-color" content="#07080b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23257de0'/%3E%3Cstop offset='1' stop-color='%230aac23'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 20l5-5 4 4 7-8' fill='none' stroke='%2334d058' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a3a3f'/%3E%3Cstop offset='1' stop-color='%23141416'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 20l5-5 4 4 7-8' fill='none' stroke='%2334d058' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Trading Bot</title>
 <style>
 @property --c{syntax:'<color>';inherits:true;initial-value:#f2a600}
@@ -258,6 +264,15 @@ body.theme-oled .side{background:#000}
 .is-busy .rdot{--c:var(--amber)} .is-busy .rdot::after{animation:ping 1.2s var(--ease) infinite}
 .is-error .rdot{--c:var(--bad)} .is-stopped .rdot{--c:var(--ink2)}
 .linkbtn{background:transparent;border:0;color:var(--ink2);font-size:12px;padding:6px 12px;justify-content:flex-start}
+body.phone header{padding-top:max(10px,env(safe-area-inset-top))}
+body.phone main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.phonebadge{display:none;font-size:11px;font-weight:650;color:var(--ink2);border:1px solid var(--line2);border-radius:99px;padding:3px 9px}
+body.phone .phonebadge{display:inline-flex}
+.qr{background:#fff;border-radius:16px;padding:10px;width:200px;height:200px;display:grid;place-items:center}.qr svg{width:100%;height:100%}
+.steps{counter-reset:st;list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.steps li{counter-increment:st;position:relative;padding:10px 12px 10px 44px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.steps li::before{content:counter(st);position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--fill);color:var(--on-fill);display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps li.done{opacity:.6}.steps li.done::before{content:"✓"}
 .ver{font-size:11px;color:var(--ink2);opacity:.6;padding:2px 12px 0}
 .linkbtn:hover{color:var(--ink);background:var(--soft)}
 .runchip{display:none;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer}
@@ -391,6 +406,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <button class="iconbtn menubtn" onclick="document.body.classList.toggle('side-open')" title="Menu">☰</button>
   <div class="pagetitle" id="pageTitle">Home</div>
   <div class="spacer"></div>
+  <span class="phonebadge" title="You're viewing the bot from your phone">iPhone</span>
   <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title=""><i></i><span>Connecting</span></span>
   <span class="runchip" id="runChip" onclick="showPage('home')"><i class="rdot"></i><span>Running</span></span>
@@ -595,7 +611,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
 
 <section data-page="settings" data-panel="settings" class="wide">
   <h2>Settings</h2>
-  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="tools">Tests &amp; tools</button></div>
+  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone</button><button data-set="tools">Tests &amp; tools</button></div>
   <div id="set_all"></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
@@ -614,10 +630,11 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
     <div class="field"><label>Bot token</label><input id="t_token" type="password" placeholder="(hidden once saved)"><label>Chat id</label><input id="t_chat"></div>
     <button class="primary" onclick="saveTelegram()">Save Telegram</button> <span class="small muted" id="tgState"></span>
   </div>
+  <div id="set_phone" style="display:none"><div id="phoneBox"><p class="muted small">Loading…</p></div></div>
   <div id="set_tools" style="display:none">
     <div class="row"><button onclick="post('/api/research',{}).then(r=>toast(r.message))">Run all tests (backtests)</button>
       <a class="btn" href="/report" target="_blank">Open results report</a></div>
-    <div class="row"><button onclick="if(confirm('Start a fresh paper account with your current settings?'))post('/api/paper_reset',{}).then(r=>toast(r.message))">Start fresh paper account</button></div>
+    <div class="row"><button onclick="if(confirm('Start a fresh paper account with your current settings?')){const b={};secure(b).then(ok=>ok&&post('/api/paper_reset',b).then(r=>toast(r.message)))}">Start fresh paper account</button></div>
     <div class="small muted" id="researchState"></div>
   </div>
 </section>
@@ -647,7 +664,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
 <div id="toasts"></div>
 
 <script>
-const PAGE_VERSION="__VERSION__";const TOKEN="__TOKEN__";
+const PAGE_VERSION="__VERSION__";const PHONE="__PHONE__"==="1";if(PHONE)document.body.classList.add("phone");const TOKEN="__TOKEN__";
 let S=null, calTab="paper", achTab="paper", win="month", traders=[], crowd={}, seenNotes=new Set(), firstLoad=true;
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>x==null||isNaN(x)?"-":Number(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -974,6 +991,46 @@ let rateVal=0;
 function pickStar(i){rateVal=i;document.querySelectorAll("#rateStars button").forEach(b=>{const on=+b.dataset.i<=i;b.classList.toggle("on",on);b.classList.remove("pop");if(on){void b.offsetWidth;b.style.animationDelay=(+b.dataset.i*40)+"ms";b.classList.add("pop")}})}
 async function saveRating(date){const stars=rateVal||document.querySelectorAll("#rateStars button.on").length;if(!stars){$("rateMsg").textContent="Pick 1 to 5 stars first.";return}
   const r=await post("/api/rate",{date,stars,note:$("rateNote").value});$("rateMsg").textContent=r.ok?"Saved just now":r.message;if(r.ok){toast(r.message,"good");loadJournal()}}
+// ================= iPhone: Face ID / PIN and phone access
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function secure(body){if(!PHONE)return true;
+  try{const c=await get("/api/faceid/challenge");
+    if(c.ids.length&&window.PublicKeyCredential){const a=await navigator.credentials.get({publicKey:{challenge:unb64u(c.challenge),rpId:c.rp,timeout:60000,userVerification:"required",allowCredentials:c.ids.map(id=>({type:"public-key",id:unb64u(id)}))}});
+      body.auth={id:b64u(a.rawId),clientDataJSON:b64u(a.response.clientDataJSON),authenticatorData:b64u(a.response.authenticatorData),signature:b64u(a.response.signature)};return true}}
+  catch(e){toast("Face ID didn't work. Use your PIN instead.","info")}
+  const pin=prompt("Enter your phone PIN to confirm");if(!pin)return false;body.auth={pin};return true}
+async function setupFaceID(){const pin=prompt("Enter the phone PIN you set on your computer");if(!pin)return;
+  try{const c=await get("/api/faceid/challenge");
+    const cr=await navigator.credentials.create({publicKey:{challenge:unb64u(c.challenge),rp:{id:c.rp,name:"Trading Bot"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:(S&&S.settings.your_name)||"Owner"},
+      pubKeyCredParams:[{type:"public-key",alg:-7}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},timeout:60000,attestation:"none"}});
+    const r=await post("/api/faceid/register",{auth:{pin},clientDataJSON:b64u(cr.response.clientDataJSON),attestationObject:b64u(cr.response.attestationObject),device:/iPad/.test(navigator.userAgent)?"iPad":"iPhone"});toast(r.message,r.ok?"good":"bad")}
+  catch(e){toast("Face ID setup was cancelled or isn't available here.","bad")}}
+async function phoneAct(action,extra){const r=await post("/api/remote",Object.assign({action},extra||{}));toast(r.message,r.ok?"good":"bad");loadPhone()}
+async function loadPhone(){const box=$("phoneBox");
+  if(PHONE){box.innerHTML=`<p>You're using the bot from your phone. You can see everything and start or stop the bot. Switching to real money asks for Face ID (or your PIN).</p>
+    <div class="row"><button class="primary" onclick="setupFaceID()">Set up Face ID</button></div>
+    <p class="small muted">API keys, Telegram and phone access can only be changed on your computer.</p>`;return}
+  let r;try{r=await get("/api/remote")}catch(e){box.innerHTML=`<p class="muted">Couldn't load phone settings.</p>`;return}
+  const ts=r.tailscale||{};const on=r.enabled;
+  box.innerHTML=`<div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
+   <div style="flex:1;min-width:260px"><p style="margin-top:0">Check and control the bot from your iPhone, anywhere, privately. It uses <b>Tailscale</b>, a free private network between your own devices. Nothing is opened to the public internet.</p>
+   <ol class="steps">
+    <li class="${ts.installed?"done":""}">Install <b>Tailscale</b> on this computer from <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a> and sign in (Google or Apple account is fine).</li>
+    <li>Install <b>Tailscale</b> on your iPhone from the App Store and sign in with the <b>same</b> account. Turn it on.</li>
+    <li class="${on?"done":""}">Press <b>Turn on phone access</b> below. If it asks you to enable HTTPS, click the link it shows, press Enable, then try again.</li>
+    <li class="${r.pin_set?"done":""}">Set a phone PIN (4 to 8 digits). Your phone uses it as a backup for Face ID.</li>
+    <li>Scan the QR code with your iPhone camera. In Safari, tap Share, then <b>Add to Home Screen</b>.</li>
+    <li class="${r.face_id?"done":""}">On your phone, open Settings > iPhone and tap <b>Set up Face ID</b>.</li>
+   </ol>
+   <p class="small muted">Your computer must stay on and awake while you check from your phone (on a Mac: System Settings > Battery > Options > "Prevent automatic sleeping when the display is off").</p></div>
+   <div style="display:grid;gap:10px;justify-items:start">
+    ${on&&r.qr?`<div class="qr">${r.qr}</div><a class="small" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`:`<div class="qr" style="background:var(--soft);color:var(--ink2);font-size:13px;text-align:center;padding:20px">The QR code appears when phone access is on.</div>`}
+   </div></div>
+   <div class="row" style="margin-top:12px;flex-wrap:wrap">${on?`<button onclick="phoneAct('disable')">Turn off phone access</button>`:`<button class="primary" onclick="phoneAct('enable')">Turn on phone access</button>`}
+    <input id="p_pin" type="password" inputmode="numeric" maxlength="8" placeholder="${r.pin_set?"New PIN":"Phone PIN"}" style="width:140px"><button onclick="phoneAct('pin',{pin:$('p_pin').value})">${r.pin_set?"Change PIN":"Save PIN"}</button>
+    ${r.face_id?`<button onclick="phoneAct('forget_faceid')">Remove Face ID (${r.face_id})</button>`:""}</div>
+   <p class="small muted">${ts.error?esc(ts.error):ts.running?`Tailscale is on: ${esc(ts.hostname)}`:""}</p>`}
 // ================= keyboard shortcuts (⌘ on Mac, Ctrl on Windows)
 const KEYS=[[MOD+" K  or  /","Search coins"],[MOD+" Enter","Start / stop the bot"],["1 – 9","Go to a page in the menu (1 = Home … 9 = Settings)"],["← →","Previous / next page"],[MOD+" ,","Settings"],[MOD+" J","Journal"],["T","Switch theme (Dark → Ultra dark → Light)"],["C","Customize"],["?","Show these shortcuts"],["Esc","Close any window"]];
 function showKeys(){modal(`<h2>Keyboard shortcuts</h2><p class="muted small">${isMac?"On your Mac, ⌘ is the Command key.":"On Windows, use the Ctrl key."} Single-letter keys work when you're not typing in a box.</p>
@@ -1020,7 +1077,7 @@ $("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Switch t
   <p>Exchange: <b>${ex}</b> · Mode: <b>${cap(s.mode)}</b> · Max money: <b>${fmt(s.max_money,0)} USDT</b> · Daily max loss: <b>${s.daily_max_loss}%</b></p>
   <p class="small muted">${s.live_testnet?"Testnet uses Bybit's practice money, so nothing real is at risk. You can switch to real money later in Settings > Exchange & keys.":"Real money can be lost. Only use money you can afford to lose. Stop losses sit on the exchange, and your daily limit and kill switch stay on."}</p>
   <p>Type <b>${S.confirm_word}</b> to confirm:</p><input id="m_confirm" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOn()">Switch</button><button onclick="closeModal()">Cancel</button></div>`);setTimeout(()=>$("m_confirm")&&$("m_confirm").focus(),300)}};
-async function liveOn(){const r=await post("/api/live",{on:true,confirm:$("m_confirm").value});toast(r.message);closeModal();refresh()}
+async function liveOn(){const b={on:true,confirm:$("m_confirm").value};if(!await secure(b))return;const r=await post("/api/live",b);toast(r.message);closeModal();refresh()}
 async function liveOff(){const r=await post("/api/live",{on:false,close:$("m_close").checked});toast(r.message);closeModal();refresh()}
 function modal(html){$("modalBody").innerHTML=html;$("modal").classList.add("show")}
 function closeModal(){$("modal").classList.remove("show")}
@@ -1056,7 +1113,7 @@ async function stopCopy(a){const r=await post("/api/copy",{address:a,enabled:fal
 // tabs
 document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-cal]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");calTab=b.dataset.cal;renderCalendar()});
 document.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-ach]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");achTab=b.dataset.ach;$("achList")._h="";renderAch();$("achList").classList.remove("fade");void $("achList").offsetWidth;$("achList").classList.add("fade")});
-document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none")});
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","phone","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none");if(b.dataset.set==="phone")loadPhone()});
 
 // customize
 function openDrawer(){fillDrawer();$("drawer").classList.add("show");$("scrim").classList.add("show")}

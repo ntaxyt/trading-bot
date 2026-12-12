@@ -6,3 +6,5 @@ matplotlib>=3.8
 ccxt>=4.2
 pytest>=8
 certifi>=2024.2
+cryptography>=41
+segno>=1.6
