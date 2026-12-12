@@ -134,6 +134,7 @@ tr.in{animation:fadein .5s var(--ease) both;animation-delay:calc(var(--d,0) * 35
 .fade{animation:fadein .4s var(--ease)}
 .field{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;align-items:center;margin:10px 0}
 .field label{color:var(--ink2);font-weight:550;font-size:13px}
+.field input,.field select{min-width:0;width:100%}
 .field .help{grid-column:2;color:var(--ink2);font-size:12px;opacity:.85}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
 .modal.show{opacity:1;pointer-events:auto}
@@ -193,6 +194,34 @@ svg text{fill:var(--ink2);font-size:10px}
 .kv span{display:block;color:var(--ink2);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
 .kv b{font-size:15px}
 code{background:var(--soft);padding:1px 6px;border-radius:6px}
+/* sidebar menu */
+.side{position:fixed;top:0;left:0;bottom:0;width:224px;z-index:16;padding:18px 12px;display:flex;flex-direction:column;gap:18px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--line);transition:transform .45s var(--ease)}
+.side .brand{padding:4px 10px}
+.side .nav{display:flex;flex-direction:column;gap:2px;padding:0;background:transparent;border:0}
+.side .nav button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border-radius:11px;font-size:14px;font-weight:560;color:var(--ink2);text-align:left}
+.side .nav button .ic{width:20px;text-align:center;filter:grayscale(.4);transition:filter .3s,transform .3s var(--ease)}
+.side .nav button:hover .ic,.side .nav button.sel .ic{filter:none;transform:scale(1.12)}
+.side .nav button .tx{flex:1}
+.side .nav button .k{font-size:10px;opacity:0;color:var(--ink2);border:1px solid var(--line2);border-radius:5px;padding:0 5px;transition:opacity .2s}
+.side .nav button:hover .k{opacity:.8}
+.side .nav .ind{left:0;right:0;top:0;bottom:auto;width:auto!important;border-radius:11px}
+.side .nav .ind::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent)}
+.sidefoot{margin-top:auto;padding:0 12px}
+header,main,.banner{margin-left:224px}
+.banner{margin-left:252px}
+.pagetitle{font-weight:720;font-size:20px;letter-spacing:-.4px}
+.menubtn{display:none}
+.scrim2{display:none}
+.startmini{display:inline-flex;align-items:center;gap:8px;margin-top:10px;border-radius:999px;padding:7px 14px;font-weight:650}
+.startmini i{width:9px;height:9px;border-radius:50%;background:var(--ink2)}
+.startmini.running i{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent);animation:breathe2 2s ease-in-out infinite}
+.startmini.stopped{background:var(--accent);color:#fff;border-color:transparent}
+.startmini.stopped i{background:#fff}
+@keyframes breathe2{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--good) 10%,transparent)}}
+@media (max-width:1000px){.side{transform:translateX(-105%)}body.side-open .side{transform:none}header,main,.banner{margin-left:0}.banner{margin-left:28px}.menubtn{display:inline-flex}
+  body.side-open .scrim2{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.35)}}
+body.theme-oled .side{background:#000}
 /* header nav, mode switch */
 .brand{display:flex;align-items:center;gap:9px;font-weight:750;letter-spacing:-.3px;font-size:15px}
 .logo{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--accent),var(--good),var(--accent));box-shadow:0 4px 14px -4px var(--accent)}
@@ -303,9 +332,8 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
 </head>
 <body>
 <header>
-  <div class="brand"><span class="logo"></span>Trading Bot</div>
-  <nav class="nav" id="nav"><span class="ind" id="navInd"></span>
-    <button data-page="home">Home</button><button data-page="trade">Trading</button><button data-page="discover">Discover</button><button data-page="journal">Journal</button><button data-page="settings">Settings</button></nav>
+  <button class="iconbtn menubtn" onclick="document.body.classList.toggle('side-open')" title="Menu">☰</button>
+  <div class="pagetitle" id="pageTitle">Home</div>
   <div class="spacer"></div>
   <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title=""><i></i><span>Connecting</span></span>
@@ -313,6 +341,22 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <button class="iconbtn" onclick="showKeys()" title="Keyboard shortcuts (?)">⌘</button>
 </header>
 <div class="modebar" id="modeBar"></div>
+<aside class="side" id="side">
+  <div class="brand"><span class="logo"></span>Trading Bot</div>
+  <nav class="nav" id="nav"><span class="ind" id="navInd"></span>
+    <button data-page="home"><span class="ic">🏠</span><span class="tx">Home</span><span class="k">1</span></button>
+    <button data-page="account"><span class="ic">💼</span><span class="tx">My account</span><span class="k">2</span></button>
+    <button data-page="status"><span class="ic">🤖</span><span class="tx">Bot status</span><span class="k">3</span></button>
+    <button data-page="trades"><span class="ic">📈</span><span class="tx">Active trades</span><span class="k">4</span></button>
+    <button data-page="scanner"><span class="ic">🔎</span><span class="tx">Coin scanner</span><span class="k">5</span></button>
+    <button data-page="journal"><span class="ic">📔</span><span class="tx">Day journal</span><span class="k">6</span></button>
+    <button data-page="traders"><span class="ic">🏆</span><span class="tx">Top traders</span><span class="k">7</span></button>
+    <button data-page="achievements"><span class="ic">🎖️</span><span class="tx">Achievements</span><span class="k">8</span></button>
+    <button data-page="settings"><span class="ic">⚙️</span><span class="tx">Settings</span><span class="k">9</span></button>
+  </nav>
+  <div class="sidefoot small muted"><span class="kbd">?</span> Shortcuts</div>
+</aside>
+<div class="scrim2" onclick="document.body.classList.remove('side-open')"></div>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
 <main id="grid">
 
@@ -346,7 +390,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="trade" data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
+<section data-page="home" data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
   <h2>Getting started</h2>
   <div class="welcome">
     <div><span class="n">1</span><b style="display:inline">Paper trading is on</b><div class="small muted">The bot trades <span id="wMoney">1,000</span> pretend USDT with real prices. No real money is used.</div></div>
@@ -357,7 +401,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="row" style="margin-top:12px"><button class="ghost small" onclick="hideWelcome()">Got it, hide this</button></div>
 </section>
 
-<section data-page="trade" data-panel="today" class="wide">
+<section data-page="status" data-panel="today" class="wide">
   <h2>Today <span class="hint" id="nextBar"></span></h2>
   <div class="lights">
     <div class="light"><div class="dot amber" id="dotPaper"></div><div><b>Paper money today</b><div class="big num" id="todayPaper"><span class="skel">&nbsp;</span></div></div></div>
@@ -367,7 +411,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="trade" data-panel="balance">
+<section data-page="account" data-panel="balance">
   <h2>Balance <span class="hint">paper account</span></h2>
   <div class="big num" id="bal"><span class="skel">&nbsp;</span></div>
   <div class="row"><span id="balChange" class="muted small"></span></div>
@@ -376,7 +420,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="trade" data-panel="risk">
+<section data-page="account" data-panel="risk">
   <h2>Today's risk <span class="hint">compared with your limits</span></h2>
   <div class="row" style="margin:0;align-items:baseline"><span class="mid num" id="limUsed">0%</span><span class="muted small">of today's loss limit used</span></div><div class="small muted" id="limRoom"></div>
   <div class="bar risk"><div id="limBar" style="width:0"></div></div>
@@ -386,14 +430,14 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="trade" data-panel="trades" class="wide">
+<section data-page="trades" data-panel="trades" class="wide">
   <h2>Open trades <span class="hint">with risk ratings</span></h2>
   <div class="tablewrap"><table><thead><tr><th>Where</th><th>Coin</th><th>Side</th><th>Size</th><th>Leverage</th><th>Entry</th><th>Now</th><th>Stop loss</th><th>If stop hits</th><th>Risk</th></tr></thead>
   <tbody id="tradesBody"></tbody></table></div>
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="trade" data-panel="controls">
+<section data-page="status" data-panel="controls">
   <h2>Controls</h2>
   <div class="row"><b>Money</b><div class="spacer"></div><button id="liveBtn" class="primary">Switch to Real</button></div>
   <div class="small muted" id="liveMsg"></div>
@@ -427,7 +471,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="account"></div>
 </section>
 
-<section data-page="journal" data-panel="achievements" class="wide">
+<section data-page="achievements" data-panel="achievements" class="wide">
   <h2>Achievements and goals</h2>
   <div class="tabs"><button class="sel" data-ach="paper">Paper money</button><button data-ach="real">Real money</button><button data-ach="goals">My goals</button></div>
   <div class="ach" id="achList"></div>
@@ -441,14 +485,14 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="account"></div>
 </section>
 
-<section data-page="trade" data-panel="market" class="wide">
+<section data-page="status" data-panel="market" class="wide">
   <h2>Market right now <span class="hint">what the bot sees</span></h2>
   <div class="tablewrap"><table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Volatility</th><th>Volume</th><th>Bot's team vote</th><th>Top traders</th><th>Caution</th></tr></thead>
   <tbody id="marketBody"></tbody></table></div>
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="discover" data-panel="scanner" class="wide">
+<section data-page="scanner" data-panel="scanner" class="wide">
   <h2>Coin scanner <span class="hint">thousands of coins from 8 exchanges + CoinGecko. Click a coin for details</span></h2>
   <div class="search">
     <input type="search" id="q" placeholder="Search any coin: name or symbol (e.g. solana, PEPE, link)" autocomplete="off">
@@ -463,7 +507,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="scan"></div>
 </section>
 
-<section data-page="discover" data-panel="traders" class="wide">
+<section data-page="traders" data-panel="traders" class="wide">
   <h2>Top traders <span class="hint">live from Hyperliquid's public data. Click a trader for their profile</span></h2>
   <div class="row"><span class="muted">Best over:</span>
     <div class="seg" id="winSeg"><button data-w="day">Day</button><button data-w="week">Week</button><button class="sel" data-w="month">Month</button><button data-w="allTime">All time</button></div>
@@ -478,13 +522,9 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
 
 
 
-<section data-page="settings" data-panel="sources" class="wide">
-  <h2>Data sources <span class="hint">where every number comes from</span></h2>
-  <div id="feedList"></div>
-  <div class="src" data-src="sync"></div>
-</section>
 
-<section data-page="trade" data-panel="notes">
+
+<section data-page="status" data-panel="notes">
   <h2>Activity</h2>
   <div class="notes small" id="notes"></div>
 </section>
@@ -516,6 +556,11 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
     <div class="row"><button onclick="if(confirm('Start a fresh paper account with your current settings?'))post('/api/paper_reset',{}).then(r=>toast(r.message))">Start fresh paper account</button></div>
     <div class="small muted" id="researchState"></div>
   </div>
+</section>
+<section data-page="settings" data-panel="sources" class="wide">
+  <h2>Data sources <span class="hint">where every number comes from</span></h2>
+  <div id="feedList"></div>
+  <div class="src" data-src="sync"></div>
 </section>
 </main>
 
@@ -770,15 +815,19 @@ async function openCoin(sym){modal(`<h2>${esc(sym)}</h2><p class="muted">Getting
 async function addCoin(sym){if(!confirm(`Add ${sym}? Paper trading restarts with your current settings and ${fmt(S.settings.max_money,0)} pretend USDT (current paper results are cleared).`))return;const cs=S.settings.coins.concat(sym);const r=await post("/api/settings",{coins:cs});
   if(r.ok){await post("/api/paper_reset",{});toast(`${sym} added. Paper trading restarted with ${cs.join(", ")}.`,"good")}else toast(r.message);closeModal();refresh()}
 // ================= pages, swipe, reveal
-const PAGE_ORDER=["home","trade","discover","journal","settings"];let page=localStorage.getItem("page")||"home";
+const PAGE_ORDER=["home","account","status","trades","scanner","journal","traders","achievements","settings"];
+const PAGE_NAMES={home:"Home",account:"My account",status:"Bot status",trades:"Active trades",scanner:"Coin scanner",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings"};let page=localStorage.getItem("page")||"home";
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
+  $("pageTitle").textContent=PAGE_NAMES[p];document.title=PAGE_NAMES[p]+" · Trading Bot";document.body.classList.remove("side-open");
   updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
   window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
 function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
   const on=sec.dataset.page===page&&!hid.includes(sec.dataset.panel)&&!(sec.dataset.panel==="welcome"&&localStorage.getItem("hideWelcome"));sec.style.display=on?"":"none"})}
-function moveInd(wrap){const sel=wrap.querySelector("button.sel"),ind=wrap.querySelector(".ind");if(!sel||!ind)return;ind.style.width=sel.offsetWidth+"px";ind.style.transform=`translateX(${sel.offsetLeft-3}px)`}
+function moveInd(wrap){const sel=wrap.querySelector("button.sel"),ind=wrap.querySelector(".ind");if(!sel||!ind)return;
+  if(wrap.id==="nav"){ind.style.height=sel.offsetHeight+"px";ind.style.transform=`translateY(${sel.offsetTop}px)`;return}
+  ind.style.width=sel.offsetWidth+"px";ind.style.transform=`translateX(${sel.offsetLeft-3}px)`}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 function stepPage(d){const i=PAGE_ORDER.indexOf(page)+d;if(i>=0&&i<PAGE_ORDER.length)showPage(PAGE_ORDER[i],d>0?"left":"right")}
 // scroll reveal (subtle): panels fade up as they come into view
@@ -841,20 +890,20 @@ async function openDay(date){modal(`<h2>${fmtDate(date)}</h2><p class="muted">Op
   ${d.picks&&d.picks.length?`<h3>Scanner's picks that day</h3><p class="small">${d.picks.map(p=>`${esc(p.symbol)} (${esc(p.verdict)})`).join(", ")}</p>`:""}
   <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
 // ================= keyboard shortcuts (⌘ on Mac, Ctrl on Windows)
-const KEYS=[[MOD+" K  or  /","Search coins"],[MOD+" Enter","Start / stop the bot"],["1 – 5","Go to Home, Trading, Discover, Journal, Settings"],["← →","Previous / next page"],[MOD+" ,","Settings"],[MOD+" J","Journal"],["T","Switch theme (Dark → Ultra dark → Light)"],["C","Customize"],["?","Show these shortcuts"],["Esc","Close any window"]];
+const KEYS=[[MOD+" K  or  /","Search coins"],[MOD+" Enter","Start / stop the bot"],["1 – 9","Go to a page in the menu (1 = Home … 9 = Settings)"],["← →","Previous / next page"],[MOD+" ,","Settings"],[MOD+" J","Journal"],["T","Switch theme (Dark → Ultra dark → Light)"],["C","Customize"],["?","Show these shortcuts"],["Esc","Close any window"]];
 function showKeys(){modal(`<h2>Keyboard shortcuts</h2><p class="muted small">${isMac?"On your Mac, ⌘ is the Command key.":"On Windows, use the Ctrl key."} Single-letter keys work when you're not typing in a box.</p>
   <div class="keys">${KEYS.map(([k,d])=>`<span>${d}</span><span>${k.split("  or  ").map(x=>x.split(" ").filter(Boolean).map(y=>`<span class="kbd">${esc(y)}</span>`).join(" ")).join(' <span class="muted small">or</span> ')}</span>`).join("")}</div>
   <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
 function cycleTheme(){const order=["dark","oled","light"];const t=order[(order.indexOf(S.ui.theme)+1)%order.length];S.ui.theme=t;applyUI(S.ui);post("/api/ui",{theme:t});toast("Theme: "+{dark:"Dark",oled:"Ultra dark (OLED)",light:"Light"}[t],"info")}
 document.addEventListener("keydown",e=>{const mod=isMac?e.metaKey:e.ctrlKey;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();showPage("discover");setTimeout(()=>$("q").focus(),350);return}
+  if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();showPage("scanner");setTimeout(()=>$("q").focus(),350);return}
   if(mod&&e.key==="Enter"){e.preventDefault();$("startBtn").click();return}
   if(mod&&e.key===","){e.preventDefault();showPage("settings");return}
   if(mod&&(e.key==="j"||e.key==="J")){e.preventDefault();showPage("journal");return}
   if(typing||mod||e.altKey)return;
   if($("modal").classList.contains("show")&&e.key!=="?")return;
-  if(e.key==="/"){e.preventDefault();showPage("discover");setTimeout(()=>$("q").focus(),350)}
-  else if(e.key>="1"&&e.key<="5")showPage(PAGE_ORDER[+e.key-1]);
+  if(e.key==="/"){e.preventDefault();showPage("scanner");setTimeout(()=>$("q").focus(),350)}
+  else if(e.key>="1"&&e.key<="9")showPage(PAGE_ORDER[+e.key-1]);
   else if(e.key==="ArrowRight")stepPage(1);else if(e.key==="ArrowLeft")stepPage(-1);
   else if(e.key==="t"||e.key==="T")cycleTheme();else if(e.key==="c"||e.key==="C")openDrawer();else if(e.key==="?")showKeys()});
 let lost=false;
