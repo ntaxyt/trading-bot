@@ -310,6 +310,13 @@ body.mode-real::before{background:radial-gradient(40vw 30vh at 15% 20%,color-mix
 .latest{margin-top:14px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .days{display:grid;gap:10px}
 .dayrow{display:grid;grid-template-columns:120px 150px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);cursor:pointer;transition:transform .25s var(--ease),border-color .25s}
+.stars{display:inline-flex;gap:2px;color:var(--amber,#f5b301);letter-spacing:0;white-space:nowrap}.stars .off{color:var(--line);filter:brightness(1.6)}
+.rate{display:flex;gap:6px;margin:6px 0 10px}.rate button{all:unset;cursor:pointer;font-size:30px;line-height:1;color:var(--line);filter:brightness(1.6);transition:transform .2s var(--ease),color .2s}
+.rate button.on{color:var(--amber,#f5b301);filter:none}.rate button:hover{transform:scale(1.18) rotate(-6deg)}.rate button.pop{animation:starpop .45s var(--ease)}
+@keyframes starpop{40%{transform:scale(1.45) rotate(10deg)}}
+.reflect{width:100%;min-height:84px;resize:vertical;box-sizing:border-box;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.botop{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:8px}.botop ul{margin:8px 0 0;padding-left:18px}.botop li{margin:3px 0}
+.ratings{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:700px){.ratings{grid-template-columns:1fr}}
 .dayrow:hover{transform:translateX(4px);border-color:var(--accent)}
 .timeline{border-left:2px solid var(--line2);margin:8px 0 0 6px;padding-left:16px;display:grid;gap:10px}
 .timeline div{position:relative}
@@ -835,7 +842,7 @@ function renderSrc(){document.querySelectorAll(".src[data-src]").forEach(el=>{co
   const html=`<span><span class="live" data-age="${i.ts||""}"></span>${i.ts?`${i.what} updated <b>${exact(i.ts)}</b> · <span data-ago="${i.ts}">${ago(i.ts)}</span>`:`${i.what}: not loaded yet`}</span><span>Source: <b>${esc(i.source)}</b></span>${i.extra?`<span>${esc(i.extra)}</span>`:""}`;
   if(el._h!==html){const changed=el._h&&el._ts!==i.ts;el._h=html;el._ts=i.ts;el.innerHTML=html;if(changed){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}})}
 let runState="busy",runMode="Paper";
-function tickClock(){const nc0=nextCandle();if($("runSub"))$("runSub").textContent=runState==="running"?`${runMode} · next ${nc0.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`:runState==="stopped"?`${runMode} · press Start`:"One moment";
+function tickClock(){const nc0=nextCandle();if($("runSub"))$("runSub").textContent=runState==="running"?`Next check ${nc0.at.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M$/i,m=>m.trim().toLowerCase())}`:runState==="stopped"?`${runMode} · press Start`:"One moment";
   document.title=`${{running:"● ",stopped:"○ ",error:"! "}[runState]||""}${PAGE_NAMES[page]||"Home"} · Trading Bot`;document.querySelectorAll("[data-ago]").forEach(e=>{const t=+e.dataset.ago;e.textContent=ago(t||null)});
   document.querySelectorAll(".live[data-age]").forEach(e=>{const t=+e.dataset.age;const s=t?(Date.now()-t)/1000:1e9;e.className="live"+(s<5*3600?"":s<9*3600?" old":" dead")});
   const nc=nextCandle();$("nextAt").textContent=nc.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
@@ -930,7 +937,7 @@ function renderHome(){const h=S.home||{},real=h.mode==="real",acc=real?h.real:h.
     const v=a.pnl_pct;const cls=v==null?"none":v>0.00005?"g":v<-0.00005?"r":"";
     cells.push(`<button class="day ${cls}" ${d?`onclick="openDay('${key}')"`:"disabled"}><span class="w">${i===0?"Today":dt.toLocaleDateString([],{weekday:"short"})}</span><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v,1)}</b><span class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl):"No data"}</span></button>`)}
   const html=cells.join("");if(html!==lastHome){lastHome=html;$("hWeek").innerHTML=html}
-  const t=days[0];setHTML($("hLatest"),t?`<div class="row" style="margin:0 0 6px"><b>${t.date===todayKey()?"Today so far":fmtDate(t.date)}</b><div class="spacer"></div><button class="ghost small" onclick="openDay('${t.date}')">Full outline ›</button></div><div class="small">${esc(t.outline)}</div>`:`<div class="small muted">Your first day's outline appears here after the bot's first update.</div>`,false)}
+  const t=days[0];setHTML($("hLatest"),t?`<div class="row" style="margin:0 0 6px"><b>${t.date===todayKey()?"Today so far":fmtDate(t.date)}</b><div class="spacer"></div><button class="ghost small" onclick="openDay('${t.date}')">${t.stars?`<span class="stars">${starStr(t.stars)}</span>`:"Rate your day ★"}</button><button class="ghost small" onclick="openDay('${t.date}')">Full outline ›</button></div><div class="small">${esc(t.outline)}</div>`:`<div class="small muted">Your first day's outline appears here after the bot's first update.</div>`,false)}
 function todayKey(){return new Date().toISOString().slice(0,10)}
 function fmtDate(k){return new Date(k+"T12:00:00Z").toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 function tickHome(){const n=new Date();$("hDate").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -943,19 +950,28 @@ setInterval(tickHome,1000);
 // ================= Journal
 async function loadJournal(){let r;try{r=await get("/api/journal")}catch(e){return}const S2=S||{home:{}};const real=(S2.home||{}).mode==="real";
   setHTML($("dayList"),r.days.map(d=>{const a=(real?d.real:d.paper)||{};const v=a.pnl_pct;return `<div class="dayrow" onclick="openDay('${d.date}')"><div><b>${new Date(d.date+"T12:00:00Z").toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}</b><div class="small muted">${d.date===todayKey()?"Today":d.date}</div></div>
-    <div><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v)}</b><div class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl)+" USDT":""}</div></div><div class="small">${esc(d.outline)}</div><span class="muted small">${d.trades} trade${d.trades===1?"":"s"} ›</span></div>`}).join("")||`<div class="empty"><span class="e">📔</span>The journal starts today. Each day gets a page after the bot's first update.</div>`,false)}
-async function openDay(date){modal(`<h2>${fmtDate(date)}</h2><p class="muted">Opening the journal...</p>`);let r;try{r=await get("/api/day?date="+date)}catch(e){return}
+    <div><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v)}</b><div class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl)+" USDT":""}</div></div><div class="small">${esc(d.outline)}</div><span class="muted small" style="text-align:right">${d.stars?`<span class="stars" title="Your rating">${starStr(d.stars)}</span>`:`<span title="You haven't rated this day">Not rated</span>`}<br><span title="The bot's rating">Bot <span class="stars" style="opacity:.75">${starStr(d.bot_stars)}</span></span> ›</span></div>`}).join("")||`<div class="empty"><span class="e">📔</span>The journal starts today. Each day gets a page after the bot's first update.</div>`,false)}
+async function openDay(date){rateVal=0;modal(`<h2>${fmtDate(date)}</h2><p class="muted">Opening the journal...</p>`);let r;try{r=await get("/api/day?date="+date)}catch(e){return}
   const d=r.day;const acct=(n,a)=>a&&a.start?`<div class="kv"><div><span>${n} start</span><b class="num">${fmt(a.start)}</b></div><div><span>End</span><b class="num">${fmt(a.end)}</b></div><div><span>Profit / loss</span><b class="num ${a.pnl>0?"pos":a.pnl<0?"neg":""}">${(a.pnl>=0?"+":"")+fmt(a.pnl)} (${pct(a.pnl_pct)})</b></div><div><span>High / low</span><b class="num">${fmt(a.high)} / ${fmt(a.low)}</b></div></div>`:"";
   const tl=[...d.trades.map(t=>({time:t.time,text:`${cap(t.action)} a ${t.side.toUpperCase()} on ${t.coin}${t.price?" at "+price(t.price):""}: ${t.why}.`})),...d.events.map(e=>({time:e.time,text:e.text}))].sort((a,b)=>a.time<b.time?-1:1);
   const mk=Object.entries(d.market||{});
   modal(`<div class="hdate">${d.date===todayKey()?"Today":"Journal"}</div><h2>${fmtDate(date)}</h2>
   ${acct("Paper",d.paper)}${acct("Real",d.real)}
+  <div class="ratings"><div><h3>How was your day?</h3><div class="rate" id="rateStars">${[1,2,3,4,5].map(i=>`<button aria-label="${i} star${i>1?"s":""}" data-i="${i}" class="${(d.rating||{}).stars>=i?"on":""}" onclick="pickStar(${i})">★</button>`).join("")}</div>
+    <textarea class="reflect" id="rateNote" placeholder="Why was it a good or bad day? What would you do differently?">${esc((d.rating||{}).note||"")}</textarea>
+    <div class="row" style="margin-top:8px"><span class="muted small" id="rateMsg">${d.rating?"Saved "+new Date(d.rating.time).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Only you see this. It's saved on your computer."}</span><div class="spacer"></div><button class="primary" onclick="saveRating('${date}')">Save</button></div></div>
+  <div><h3>The bot's take</h3><div class="botop"><div><span class="stars" style="font-size:20px">${starStr(r.opinion.stars)}</span></div><b>${esc(r.opinion.headline)}</b><ul>${r.opinion.points.map(x=>`<li class="small">${esc(x)}</li>`).join("")}</ul><p class="muted small" style="margin:8px 0 0">It judges how well it followed its rules, not just the profit.</p></div></div></div>
   <h3>Outline</h3>${r.outline.map(l=>`<p style="margin:6px 0">${esc(l)}</p>`).join("")}
   <h3>Timeline</h3>${tl.length?`<div class="timeline">${tl.map(x=>`<div><span class="muted small num">${new Date(x.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span> ${esc(x.text)}</div>`).join("")}</div>`:`<p class="muted small">Nothing happened this day.</p>`}
   ${mk.length?`<h3>Market mood</h3><table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Swings</th><th>Bot's vote</th></tr></thead><tbody>${mk.map(([c,m])=>`<tr><td><b>${esc(c)}</b></td><td class="num">${price(m.price)}</td><td>${cap(m.trend)}</td><td>${cap(m.character)}</td><td>${cap(m.volatility)}</td><td class="${m.signal>0?"pos":m.signal<0?"neg":""}">${m.signal>0?"Long":m.signal<0?"Short":"Stay out"}</td></tr>`).join("")}</tbody></table>`:""}
   ${d.settings&&d.settings.mode?`<h3>Settings that day</h3><p class="small">${cap(d.settings.mode)} mode · ${(d.settings.coins||[]).join(", ")} · max money ${fmt(d.settings.max_money,0)} · daily max loss ${d.settings.daily_max_loss}%${d.settings.profit_target?" · profit target "+d.settings.profit_target+"%":""}</p>`:""}
   ${d.picks&&d.picks.length?`<h3>Scanner's picks that day</h3><p class="small">${d.picks.map(p=>`${esc(p.symbol)} (${esc(p.verdict)})`).join(", ")}</p>`:""}
   <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
+function starStr(n,small){n=Math.round(n||0);return "★".repeat(n)+`<span class="off">${"★".repeat(5-n)}</span>`}
+let rateVal=0;
+function pickStar(i){rateVal=i;document.querySelectorAll("#rateStars button").forEach(b=>{const on=+b.dataset.i<=i;b.classList.toggle("on",on);b.classList.remove("pop");if(on){void b.offsetWidth;b.style.animationDelay=(+b.dataset.i*40)+"ms";b.classList.add("pop")}})}
+async function saveRating(date){const stars=rateVal||document.querySelectorAll("#rateStars button.on").length;if(!stars){$("rateMsg").textContent="Pick 1 to 5 stars first.";return}
+  const r=await post("/api/rate",{date,stars,note:$("rateNote").value});$("rateMsg").textContent=r.ok?"Saved just now":r.message;if(r.ok){toast(r.message,"good");loadJournal()}}
 // ================= keyboard shortcuts (⌘ on Mac, Ctrl on Windows)
 const KEYS=[[MOD+" K  or  /","Search coins"],[MOD+" Enter","Start / stop the bot"],["1 – 9","Go to a page in the menu (1 = Home … 9 = Settings)"],["← →","Previous / next page"],[MOD+" ,","Settings"],[MOD+" J","Journal"],["T","Switch theme (Dark → Ultra dark → Light)"],["C","Customize"],["?","Show these shortcuts"],["Esc","Close any window"]];
 function showKeys(){modal(`<h2>Keyboard shortcuts</h2><p class="muted small">${isMac?"On your Mac, ⌘ is the Command key.":"On Windows, use the Ctrl key."} Single-letter keys work when you're not typing in a box.</p>

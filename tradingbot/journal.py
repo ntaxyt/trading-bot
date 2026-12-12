@@ -140,8 +140,81 @@ def list_days(base=None, limit=None) -> list[dict]:
         d = load_day(p.stem, base)
         if d:
             out.append({"date": d["date"], "paper": d.get("paper", {}), "real": d.get("real", {}),
-                        "trades": len(d.get("trades", [])), "outline": outline(d)[0]})
+                        "trades": len(d.get("trades", [])), "outline": outline(d)[0],
+                        "stars": (d.get("rating") or {}).get("stars"), "bot_stars": opinion(d)["stars"]})
     return out
+
+
+# ---------------------------------------------------------------- day ratings
+def set_rating(day: str, stars, note: str = "", base=None, now: pd.Timestamp | None = None) -> dict:
+    """Save your own 1-5 star rating and reflection for a day."""
+    try:
+        ts = pd.Timestamp(day)
+    except ValueError:
+        raise ValueError("That date doesn't look right.") from None
+    if len(day) != 10 or ts.strftime("%Y-%m-%d") != day:
+        raise ValueError("That date doesn't look right.")
+    now = now or pd.Timestamp.now(tz="UTC")
+    if day > (now + pd.Timedelta(days=1)).strftime("%Y-%m-%d"):
+        raise ValueError("You can't rate a day that hasn't happened yet.")
+    try:
+        stars = int(stars)
+    except (TypeError, ValueError):
+        raise ValueError("Pick 1 to 5 stars.") from None
+    if not 0 <= stars <= 5:
+        raise ValueError("Pick 1 to 5 stars.")
+    d = load_day(day, base) or new_day(day)
+    if stars == 0:
+        d.pop("rating", None)
+    else:
+        d["rating"] = {"stars": stars, "note": str(note or "").strip()[:2000],
+                       "time": now.isoformat(timespec="seconds")}
+    save_day(d, base)
+    return d
+
+
+def opinion(d: dict) -> dict:
+    """The bot's own honest take on a day: 1-5 stars plus reasons.
+
+    It grades the process (did it follow its rules, size sensibly, avoid
+    overtrading) as well as the result, because one day's profit is mostly luck."""
+    acc = d.get("real") if (d.get("real") or {}).get("start") else d.get("paper") or {}
+    pct = float(acc.get("pnl_pct") or 0) * 100
+    trades = d.get("trades") or []
+    events = [e.get("text", "").lower() for e in d.get("events") or []]
+    chars = [m.get("character") for m in (d.get("market") or {}).values()]
+    choppy = bool(chars) and chars.count("choppy") > len(chars) / 2
+    score, pts = 3.0, []
+    if not acc.get("start"):
+        return {"stars": 3, "headline": "I don't have enough data for this day to judge it.",
+                "points": ["No balance was recorded, so I can't say how it went."]}
+    if pct >= 3:
+        score += 2; pts.append(f"A strong result: {pct:+.2f}%. Enjoy it, but big days often give some back.")
+    elif pct >= 0.5:
+        score += 1; pts.append(f"A good result: {pct:+.2f}%.")
+    elif pct <= -3:
+        score -= 2; pts.append(f"A painful result: {pct:+.2f}%. Losing days are part of trend trading; the stops keep them limited.")
+    elif pct <= -0.5:
+        score -= 1; pts.append(f"A losing day: {pct:+.2f}%. Small losses like this are normal for a trend system.")
+    else:
+        pts.append(f"Roughly flat ({pct:+.2f}%).")
+    if any(k in e for e in events for k in ("loss limit", "kill switch")):
+        pts.append("A safety limit kicked in. That's the rules doing their job, so I'm not marking it down for that.")
+    if len(trades) > 6:
+        score -= 0.5; pts.append(f"Busy: {len(trades)} trades. Every trade costs fees, so fewer is usually better.")
+    elif trades:
+        pts.append(f"{len(trades)} trade{'s' if len(trades) != 1 else ''}, each one from the trend team's vote. I followed the plan.")
+    if choppy and not trades:
+        score += 0.5; pts.append("The market was choppy and I stayed patient. Not trading is often the right move.")
+    elif choppy and trades:
+        pts.append("The market was choppy, which is the hardest weather for trend rules.")
+    elif chars and not choppy:
+        pts.append("The market was trending, which is the weather my rules like best.")
+    if any("paused" in e for e in events):
+        pts.append("You paused me at some point. That's always fine, your call beats mine.")
+    stars = int(min(5, max(1, round(score))))
+    head = {5: "A great day.", 4: "A good day.", 3: "An okay day.", 2: "A tough day.", 1: "A rough day."}[stars]
+    return {"stars": stars, "headline": head, "points": pts}
 
 
 def _mood(market: dict) -> str:

@@ -408,7 +408,7 @@ def make_handler(app: App, token: str):
                     return self._send(200, {"days": J.list_days()})
                 if u.path == "/api/day":
                     d = J.load_day(q.get("date", "")) or J.new_day(q.get("date", ""))
-                    return self._send(200, {"day": d, "outline": J.outline(d)})
+                    return self._send(200, {"day": d, "outline": J.outline(d), "opinion": J.opinion(d)})
                 if u.path == "/api/crowd":
                     from .traders import crowd_view, top_traders
                     return self._send(200, {"crowd": crowd_view(top_traders(), S.load()["coins"])})
@@ -451,6 +451,9 @@ def make_handler(app: App, token: str):
                 app.data = {"state": "loading", "text": "Trying again..."}
                 threading.Thread(target=app.tick, daemon=True).start()
                 return "Trying again."
+            if p == "/api/rate":
+                J.set_rating(str(b.get("date", "")), b.get("stars"), str(b.get("note", "")))
+                return "Saved your rating." if int(b.get("stars") or 0) else "Rating cleared."
             if p == "/api/pause":
                 S.set_value("paused", "true"); app.tick(force=True); return "Paused. All trades closed."
             if p == "/api/resume":
