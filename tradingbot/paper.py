@@ -90,7 +90,7 @@ class PaperAccount:
         per_coin = (money - basket_money) / len(coins)
         out, equities, trades, alerts = [], {}, [], []
         self._last_signals, self._frames = {}, {}
-        skipped, sources = [], {}
+        skipped, sources, book = [], {}, []
         for coin in coins:
             sym = coin.upper() + "USDT"
             try:
@@ -119,6 +119,11 @@ class PaperAccount:
                 out.append("  (No position right now: a stop loss or safety limit closed the last trade. "
                            "The bot re-enters when the team signals a fresh trade.)")
             trades.append((coin, df, res, eq.iloc[-1]))
+            try:
+                from .trades import from_sim
+                book += from_sim(coin, df, res, eq, st_)
+            except Exception as exc:  # noqa: BLE001  (the trade list must never break trading)
+                print(f"(trade list {coin}: {exc})")
             alerts += self._new_events(coin, res, live)
         if not equities:
             raise RuntimeError(skipped[0].split(" (", 1)[1].rstrip(")") if skipped else "no coins")
@@ -140,6 +145,7 @@ class PaperAccount:
         if paused[-1][1]:
             out.append("\n  >>> BOT IS PAUSED. All trades closed. Resume with: python -m tradingbot resume")
         report = "\n".join(out)
+        self.trade_book = book
         limit_days = sorted({t.strftime("%Y-%m-%d") for _, _, r, _ in trades
                              for t in r.events[(r.events.index >= start) & ((r.events.values & EV_DAILY) > 0)].index})
         from .risk import account_numbers

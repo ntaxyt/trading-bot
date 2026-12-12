@@ -429,6 +429,17 @@ def make_handler(app: App, token: str):
                 st["tailscale"] = R.tailscale_state()
                 st["qr"] = R.qr_svg(st["url"]) if st["url"] else ""
                 return self._send(200, st)
+            if u.path == "/api/trades":
+                from . import trades as TR
+                if q.get("mode") == "real":
+                    try:
+                        pos = app.live.status().get("positions", [])
+                    except Exception:  # noqa: BLE001
+                        pos = []
+                    book = TR.from_orders(app.live.dir / "orders.csv", getattr(app.paper, "_frames", {}), pos)
+                else:
+                    book = getattr(app.paper, "trade_book", [])
+                return self._send(200, TR.bundle(book))
             if u.path == "/api/faceid/challenge":
                 d = R.load()
                 host, _ = self._origin()
