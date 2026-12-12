@@ -62,15 +62,15 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;grid-auto-flow:row dense;padding:8px 28px 56px;max-width:1600px;margin:0 auto}
 section{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;min-width:0;box-shadow:var(--shadow);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  opacity:0;transform:translateY(14px) scale(.985);animation:rise .7s var(--ease) forwards;animation-delay:calc(var(--i,0) * 55ms);
   transition:border-color .3s,box-shadow .35s var(--ease),transform .35s var(--ease)}
 section:hover{border-color:var(--line2);box-shadow:var(--shadow),0 18px 40px -22px color-mix(in srgb,var(--accent) 45%,transparent)}
 section.dragover{border-color:var(--accent);transform:scale(.99)}
 @keyframes rise{to{opacity:1;transform:none}}
 section.wide{grid-column:1/-1}
 section h2{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--ink2);font-weight:650;margin:0 0 14px;display:flex;align-items:center;gap:8px}
-section h2 .hint{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink2);opacity:.75;font-size:12px}
+section h2 .hint{display:inline-block;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink2);opacity:.75;font-size:12px}
 h3{font-size:14px;margin:18px 0 8px}
+section h2 .hint::first-letter{text-transform:uppercase}
 .muted{color:var(--ink2)} .small{font-size:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .big{font-size:34px;font-weight:720;letter-spacing:-1.2px;line-height:1.1}
@@ -110,7 +110,7 @@ tr.in{animation:fadein .5s var(--ease) both;animation-delay:calc(var(--d,0) * 35
 .LOW{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}.MEDIUM{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
 .HIGH,.VERY{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .seg{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line2);border-radius:12px;background:var(--soft)}
-.seg button{border:0;border-radius:9px;background:transparent;padding:6px 12px;text-transform:capitalize}
+.seg button{border:0;border-radius:9px;background:transparent;padding:6px 12px}
 .seg button.sel{background:var(--accent);color:#fff;box-shadow:0 4px 14px -6px var(--accent)}
 .coins{display:flex;gap:7px;flex-wrap:wrap}
 .coin{padding:5px 12px;border-radius:999px;border:1px solid var(--line2);cursor:pointer;user-select:none;font-weight:600;font-size:13px;transition:all .25s var(--ease)}
@@ -133,7 +133,7 @@ tr.in{animation:fadein .5s var(--ease) both;animation-delay:calc(var(--d,0) * 35
 .tabs button.sel{background:var(--accent);border-color:transparent;color:#fff}
 .fade{animation:fadein .4s var(--ease)}
 .field{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;align-items:center;margin:10px 0}
-.field label{color:var(--ink2);font-weight:550;font-size:13px;text-transform:capitalize}
+.field label{color:var(--ink2);font-weight:550;font-size:13px}
 .field .help{grid-column:2;color:var(--ink2);font-size:12px;opacity:.85}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
 .modal.show{opacity:1;pointer-events:auto}
@@ -193,6 +193,60 @@ svg text{fill:var(--ink2);font-size:10px}
 .kv span{display:block;color:var(--ink2);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
 .kv b{font-size:15px}
 code{background:var(--soft);padding:1px 6px;border-radius:6px}
+/* header nav, mode switch */
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;letter-spacing:-.3px;font-size:15px}
+.logo{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--accent),var(--good),var(--accent));box-shadow:0 4px 14px -4px var(--accent)}
+.nav,.modesw{position:relative;display:inline-flex;padding:3px;gap:2px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.nav button,.modesw button{position:relative;z-index:1;border:0;background:transparent;border-radius:9px;padding:6px 13px;color:var(--ink2);font-weight:600;font-size:13px}
+.nav button:hover,.modesw button:hover{color:var(--ink);background:transparent}
+.nav button.sel,.modesw button.sel{color:var(--ink)}
+.nav .ind,.modesw .ind{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:9px;background:var(--card-solid);border:1px solid var(--line2);box-shadow:0 2px 8px -3px rgba(0,0,0,.4);transition:transform .45s var(--ease),width .45s var(--ease)}
+.modesw button{padding:5px 12px;font-size:12px}
+body.mode-real .modesw .ind{background:color-mix(in srgb,var(--bad) 22%,var(--card-solid));border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+body.mode-real.testnet .modesw .ind{background:color-mix(in srgb,var(--amber) 22%,var(--card-solid));border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
+.iconbtn{padding:7px 10px}
+/* subtle tint so you always know which money you're looking at */
+.modebar{position:fixed;left:0;right:0;top:0;height:2px;z-index:13;background:transparent;transition:background .6s}
+body.mode-real .modebar{background:linear-gradient(90deg,transparent,var(--bad),transparent)}
+body.mode-real.testnet .modebar{background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+body.mode-real section{border-color:color-mix(in srgb,var(--bad) 14%,var(--line))}
+body.mode-real.testnet section{border-color:color-mix(in srgb,var(--amber) 14%,var(--line))}
+body.mode-real::before{background:radial-gradient(40vw 30vh at 15% 20%,color-mix(in srgb,var(--bad) 14%,transparent),transparent 70%),radial-gradient(35vw 30vh at 85% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%)}
+/* home */
+.homegrid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.hdate{color:var(--ink2);font-weight:600;font-size:13px;letter-spacing:.3px;text-transform:uppercase}
+.hgreet{font-size:38px;letter-spacing:-1.4px;margin:4px 0 2px;font-weight:760}
+.hclock{text-align:right}.hclock .t{font-size:44px;font-weight:300;letter-spacing:-1.5px;line-height:1}
+.hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:22px}
+.hstats div{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:2px}
+.hstats span{color:var(--ink2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.hstats b{font-size:30px;font-weight:720;letter-spacing:-1px}
+.hstats small{color:var(--ink2)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{border-radius:14px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);cursor:pointer;transition:transform .25s var(--ease),border-color .25s;text-align:left;display:grid;gap:2px}
+.day:hover{transform:translateY(-3px);border-color:var(--accent)}
+.day .w{font-size:11px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.day b{font-size:15px}
+.day.g{background:color-mix(in srgb,var(--good) 10%,var(--soft));border-color:color-mix(in srgb,var(--good) 30%,transparent)}
+.day.r{background:color-mix(in srgb,var(--bad) 10%,var(--soft));border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+.day.none{opacity:.5;cursor:default}
+.latest{margin-top:14px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.days{display:grid;gap:10px}
+.dayrow{display:grid;grid-template-columns:120px 150px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);cursor:pointer;transition:transform .25s var(--ease),border-color .25s}
+.dayrow:hover{transform:translateX(4px);border-color:var(--accent)}
+.timeline{border-left:2px solid var(--line2);margin:8px 0 0 6px;padding-left:16px;display:grid;gap:10px}
+.timeline div{position:relative}
+.timeline div::before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--card-solid)}
+.kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 7px;border-radius:7px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--soft);font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.keys{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center}
+/* page transitions + scroll reveal */
+main.go-left section{animation:slideL .5s var(--ease) both}
+main.go-right section{animation:slideR .5s var(--ease) both}
+@keyframes slideL{from{opacity:0;transform:translateX(36px)}}
+@keyframes slideR{from{opacity:0;transform:translateX(-36px)}}
+section.rv{opacity:0;transform:translateY(22px)}
+section.rv.in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .3s,box-shadow .35s var(--ease)}
+@media (max-width:900px){.week{grid-template-columns:repeat(4,1fr)}.dayrow{grid-template-columns:1fr}.nav button{padding:6px 8px}.hclock{text-align:left}}
 /* OLED: true black, no glows, so pixels switch off */
 body.theme-oled{--bg:#000;--bg2:#000;--card:#000;--card-solid:#000;--ink:#e8e8e8;--ink2:#7a7a7a;--line:#161616;--line2:#262626;--soft:#0a0a0a;--shadow:none}
 body.theme-oled::before{display:none}
@@ -244,21 +298,45 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238e94a0' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") 13px center no-repeat}
 .vote{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 @media (max-width:700px){main{padding:8px 14px 40px;grid-template-columns:1fr}header{padding:14px}.field{grid-template-columns:1fr}.field .help{grid-column:1}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}section{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.rv{opacity:1!important;transform:none!important}main.go-left section,main.go-right section{animation:none!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}section{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1><span id="greet">Hello</span> <span class="wave">👋</span></h1><div class="sub"><span id="subline">Starting up...</span></div></div>
+  <div class="brand"><span class="logo"></span>Trading Bot</div>
+  <nav class="nav" id="nav"><span class="ind" id="navInd"></span>
+    <button data-page="home">Home</button><button data-page="trade">Trading</button><button data-page="discover">Discover</button><button data-page="journal">Journal</button><button data-page="settings">Settings</button></nav>
   <div class="spacer"></div>
+  <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title=""><i></i><span>Connecting</span></span>
-  <span class="badge" id="liveBadge">LIVE OFF</span>
-  <button onclick="openDrawer()">✨ Customize</button>
+  <button class="iconbtn" onclick="openDrawer()" title="Customize (C)">✨</button>
+  <button class="iconbtn" onclick="showKeys()" title="Keyboard shortcuts (?)">⌘</button>
 </header>
+<div class="modebar" id="modeBar"></div>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
 <main id="grid">
 
-<section data-panel="bot" class="wide">
+<section data-page="home" data-panel="home" class="wide home">
+  <div class="homegrid">
+    <div>
+      <div class="hdate" id="hDate"></div>
+      <h1 class="hgreet"><span id="greet">Hello</span> <span class="wave">👋</span></h1>
+      <div class="sub muted"><span id="subline">Starting up...</span></div>
+    </div>
+    <div class="hclock"><div class="t num" id="hClock">--:--:--</div><div class="small muted" id="hTz"></div></div>
+  </div>
+  <div class="hstats">
+    <div><span>Today</span><b class="num" id="hToday">-</b><small class="num" id="hTodayAmt"></small></div>
+    <div><span>Since you started</span><b class="num" id="hTotal">-</b><small class="num" id="hTotalAmt"></small></div>
+    <div><span>Balance</span><b class="num" id="hBal">-</b><small id="hMode">Paper money</small></div>
+  </div>
+  <h3>Your last 7 days <span class="muted small" style="font-weight:400">· click a day to see what happened</span></h3>
+  <div class="week" id="hWeek"></div>
+  <div class="latest" id="hLatest"></div>
+  <div class="src" data-src="account"></div>
+</section>
+
+<section data-page="home" data-panel="bot" class="wide">
   <h2>Your bot</h2>
   <div class="hero">
     <button class="startbtn busy" id="startBtn"><span class="lbl" id="startLbl">…</span></button>
@@ -268,18 +346,18 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
+<section data-page="trade" data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
   <h2>Getting started</h2>
   <div class="welcome">
     <div><span class="n">1</span><b style="display:inline">Paper trading is on</b><div class="small muted">The bot trades <span id="wMoney">1,000</span> pretend USDT with real prices. No real money is used.</div></div>
     <div><span class="n">2</span><b style="display:inline">It acts every 4 hours</b><div class="small muted">Next candle closes in <b id="wNext" style="display:inline">-</b>. Leave this window and the bot's terminal open.</div></div>
-    <div><span class="n">3</span><b style="display:inline">Pick your style</b><div class="small muted">Set the risk mode, coins and daily max loss in Controls below. "safe" is a good start.</div></div>
+    <div><span class="n">3</span><b style="display:inline">Pick your style</b><div class="small muted">Set the risk mode, coins and daily max loss in Controls below. Safe is a good start.</div></div>
     <div><span class="n">4</span><b style="display:inline">Real money later</b><div class="small muted">After 2-4 weeks of paper results, follow LIVE_TRADING.md to practise on Bybit's testnet.</div></div>
   </div>
   <div class="row" style="margin-top:12px"><button class="ghost small" onclick="hideWelcome()">Got it, hide this</button></div>
 </section>
 
-<section data-panel="today" class="wide">
+<section data-page="trade" data-panel="today" class="wide">
   <h2>Today <span class="hint" id="nextBar"></span></h2>
   <div class="lights">
     <div class="light"><div class="dot amber" id="dotPaper"></div><div><b>Paper money today</b><div class="big num" id="todayPaper"><span class="skel">&nbsp;</span></div></div></div>
@@ -289,7 +367,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-panel="balance">
+<section data-page="trade" data-panel="balance">
   <h2>Balance <span class="hint">paper account</span></h2>
   <div class="big num" id="bal"><span class="skel">&nbsp;</span></div>
   <div class="row"><span id="balChange" class="muted small"></span></div>
@@ -298,8 +376,8 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-panel="risk">
-  <h2>Today's risk <span class="hint">vs your limits</span></h2>
+<section data-page="trade" data-panel="risk">
+  <h2>Today's risk <span class="hint">compared with your limits</span></h2>
   <div class="row" style="margin:0;align-items:baseline"><span class="mid num" id="limUsed">0%</span><span class="muted small">of today's loss limit used</span></div><div class="small muted" id="limRoom"></div>
   <div class="bar risk"><div id="limBar" style="width:0"></div></div>
   <div id="targetBox" style="display:none;margin-top:10px"><span class="small muted">Profit target reached</span> <b id="tgtPct">0%</b><div class="bar full"><div id="tgtBar" style="width:0"></div></div></div>
@@ -308,16 +386,16 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-panel="trades" class="wide">
+<section data-page="trade" data-panel="trades" class="wide">
   <h2>Open trades <span class="hint">with risk ratings</span></h2>
   <div class="tablewrap"><table><thead><tr><th>Where</th><th>Coin</th><th>Side</th><th>Size</th><th>Leverage</th><th>Entry</th><th>Now</th><th>Stop loss</th><th>If stop hits</th><th>Risk</th></tr></thead>
   <tbody id="tradesBody"></tbody></table></div>
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-panel="controls">
+<section data-page="trade" data-panel="controls">
   <h2>Controls</h2>
-  <div class="row"><b>Real-money trading</b><div class="spacer"></div><button id="liveBtn" class="primary">Turn ON</button></div>
+  <div class="row"><b>Money</b><div class="spacer"></div><button id="liveBtn" class="primary">Switch to Real</button></div>
   <div class="small muted" id="liveMsg"></div>
   <div class="row" style="margin-top:12px"><b>Risk mode</b></div>
   <div class="seg" id="modeSeg"></div>
@@ -335,7 +413,13 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
     <button onclick="preset('save')">Save as...</button><button onclick="preset('delete')">Delete</button></div>
 </section>
 
-<section data-panel="calendar">
+<section data-page="journal" data-panel="journal" class="wide">
+  <h2>Journal <span class="hint">the bot remembers every day. Click a day for its full outline</span></h2>
+  <div class="days" id="dayList"></div>
+  <div class="src" data-src="account"></div>
+</section>
+
+<section data-page="journal" data-panel="calendar">
   <h2>Green and red days</h2>
   <div class="tabs"><button class="sel" data-cal="paper">Paper</button><button data-cal="live">Real</button></div>
   <div class="cal" id="cal"></div>
@@ -343,7 +427,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="account"></div>
 </section>
 
-<section data-panel="achievements" class="wide">
+<section data-page="journal" data-panel="achievements" class="wide">
   <h2>Achievements and goals</h2>
   <div class="tabs"><button class="sel" data-ach="paper">Paper money</button><button data-ach="real">Real money</button><button data-ach="goals">My goals</button></div>
   <div class="ach" id="achList"></div>
@@ -357,25 +441,14 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="account"></div>
 </section>
 
-<section data-panel="market" class="wide">
+<section data-page="trade" data-panel="market" class="wide">
   <h2>Market right now <span class="hint">what the bot sees</span></h2>
   <div class="tablewrap"><table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Volatility</th><th>Volume</th><th>Bot's team vote</th><th>Top traders</th><th>Caution</th></tr></thead>
   <tbody id="marketBody"></tbody></table></div>
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-panel="traders" class="wide">
-  <h2>Top traders <span class="hint">live from Hyperliquid's public data. Click a trader for their profile</span></h2>
-  <div class="row"><span class="muted">Best over:</span>
-    <div class="seg" id="winSeg"><button data-w="day">Day</button><button data-w="week">Week</button><button class="sel" data-w="month">Month</button><button data-w="allTime">All time</button></div>
-    <button onclick="loadTraders(this)">↻ Refresh</button></div>
-  <div class="tablewrap"><table><thead><tr><th>#</th><th>Trader</th><th>Account</th><th>Return</th><th>Profit</th><th>All-time profit</th><th>Copying</th></tr></thead>
-  <tbody id="tradersBody"></tbody></table></div>
-  <div class="small muted">Leaderboards show who did well recently. Many leaders took big risks and later lost a lot, so check drawdown and risk before copying.</div>
-  <div class="src" data-src="traders"></div>
-</section>
-
-<section data-panel="scanner" class="wide">
+<section data-page="discover" data-panel="scanner" class="wide">
   <h2>Coin scanner <span class="hint">thousands of coins from 8 exchanges + CoinGecko. Click a coin for details</span></h2>
   <div class="search">
     <input type="search" id="q" placeholder="Search any coin: name or symbol (e.g. solana, PEPE, link)" autocomplete="off">
@@ -390,18 +463,33 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="src" data-src="scan"></div>
 </section>
 
-<section data-panel="sources" class="wide">
+<section data-page="discover" data-panel="traders" class="wide">
+  <h2>Top traders <span class="hint">live from Hyperliquid's public data. Click a trader for their profile</span></h2>
+  <div class="row"><span class="muted">Best over:</span>
+    <div class="seg" id="winSeg"><button data-w="day">Day</button><button data-w="week">Week</button><button class="sel" data-w="month">Month</button><button data-w="allTime">All time</button></div>
+    <button onclick="loadTraders(this)">↻ Refresh</button></div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Trader</th><th>Account</th><th>Return</th><th>Profit</th><th>All-time profit</th><th>Copying</th></tr></thead>
+  <tbody id="tradersBody"></tbody></table></div>
+  <div class="small muted">Leaderboards show who did well recently. Many leaders took big risks and later lost a lot, so check drawdown and risk before copying.</div>
+  <div class="src" data-src="traders"></div>
+</section>
+
+
+
+
+
+<section data-page="settings" data-panel="sources" class="wide">
   <h2>Data sources <span class="hint">where every number comes from</span></h2>
   <div id="feedList"></div>
   <div class="src" data-src="sync"></div>
 </section>
 
-<section data-panel="notes">
+<section data-page="trade" data-panel="notes">
   <h2>Activity</h2>
   <div class="notes small" id="notes"></div>
 </section>
 
-<section data-panel="settings" class="wide">
+<section data-page="settings" data-panel="settings" class="wide">
   <h2>Settings</h2>
   <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="tools">Tests &amp; tools</button></div>
   <div id="set_all"></div>
@@ -454,10 +542,12 @@ const TOKEN="__TOKEN__";
 let S=null, calTab="paper", achTab="paper", win="month", traders=[], crowd={}, seenNotes=new Set(), firstLoad=true;
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>x==null||isNaN(x)?"-":Number(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const cap=t=>t?String(t).charAt(0).toUpperCase()+String(t).slice(1):"";
+const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);const MOD=isMac?"⌘":"Ctrl";
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -487,8 +577,7 @@ function applyUI(ui){
   const grid=$("grid"),secs=[...grid.children];
   const order=(ui.order&&ui.order.length?ui.order:[]).concat(secs.map(s=>s.dataset.panel).filter(p=>!(ui.order||[]).includes(p)));
   order.forEach(p=>{const s=grid.querySelector(`[data-panel="${p}"]`);if(s)grid.appendChild(s)});
-  secs.forEach(s=>s.style.display=(ui.hidden||[]).includes(s.dataset.panel)?"none":"");
-  [...grid.children].filter(s=>s.style.display!=="none").forEach((s,i)=>s.style.setProperty("--i",i));
+  updateVisibility();
 }
 function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcomePanel");w.style.transition="opacity .4s,transform .4s";w.style.opacity=0;w.style.transform="scale(.98)";setTimeout(()=>{w.style.display="none"},400)}
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
@@ -507,7 +596,7 @@ function render(){
   $("bannerText").textContent=D.state==="error"?`${D.text} The bot retries by itself${D.retry_in?" (next try within "+Math.ceil(D.retry_in/60)+" min)":""}.`:"";
   const nc=nextCandle();$("nextBar").textContent=`next 4-hour candle in ${nc.text}`;$("wNext").textContent=nc.text;$("wMoney").textContent=fmt(s.max_money,0);
   const live=S.live||{};
-  const lb=$("liveBadge");lb.textContent=live.enabled?(live.testnet?"LIVE: TESTNET":"LIVE: REAL MONEY"):"LIVE OFF";lb.className="badge"+(live.enabled?(live.testnet?" test":" on"):"");
+  renderMode();renderHome();
   renderBot();renderFeeds();renderSrc();
   // today lights
   lightSet($("dotPaper"),p.balance==null?"amber":S.today.paper.light);
@@ -533,9 +622,9 @@ function render(){
   (live.positions||[]).forEach(t=>rows.push(`<tr><td>${live.testnet?"Testnet":"REAL"}</td><td>${esc(t.coin)}</td><td>${t.qty>0?"LONG":"SHORT"}</td><td>${fmt(Math.abs(t.qty)*t.price)}</td><td>-</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${t.stop?fmt(Math.abs(t.qty)*Math.abs(t.price-t.stop)):"-"}</td><td></td></tr>`));
   setHTML($("tradesBody"),rows.join("")||emptyRow(10,"🌙",p.balance==null?"Trades show up here once prices load.":"No open trades. The bot is waiting for a clear trend."));
   // controls
-  $("liveBtn").textContent=live.enabled?"Turn OFF":"Turn ON";$("liveBtn").className=live.enabled?"danger":"primary";
-  $("liveMsg").textContent=(live.message||"")+` (${s.live_exchange}, ${s.live_testnet?"testnet":"REAL money"})`;
-  $("modeSeg").innerHTML=Object.keys(MODES).map(m=>`<button class="${m===s.mode?"sel":""}" onclick="setMode('${m}')">${m}</button>`).join("");
+  $("liveBtn").textContent=live.enabled?"Switch to Paper":"Switch to Real";$("liveBtn").className=live.enabled?"":"primary";
+  $("liveMsg").textContent=(live.message||"")+` (${s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit"}, ${s.live_testnet?"testnet practice":"real money"})`;
+  $("modeSeg").innerHTML=Object.keys(MODES).map(m=>`<button class="${m===s.mode?"sel":""}" onclick="setMode('${m}')">${cap(m)}</button>`).join("");
   $("modeHelp").textContent=MODES[s.mode];
   const favs=S.ui.favorites||[];const all=[...new Set([...favs,...s.coins])];
   $("coinChips").innerHTML=all.map(c=>`<span class="coin ${s.coins.includes(c)?"sel":""}" onclick="toggleCoin('${esc(c)}')">${favs.includes(c)?"★ ":""}${esc(c)}</span>`).join("");
@@ -546,7 +635,7 @@ function render(){
   setHTML($("notes"),S.notes.map(n=>`<div><span class="t">${n.ts?localTime(n.ts):n.time}</span><span>${esc(n.text)}</span>${n.count>1?`<span class="x">×${n.count}</span>`:""}</div>`).join("")||"<div class='empty'><span class='e'>📝</span>Trades, alerts and achievements will show up here.</div>",false);
   const fresh=seenNotes.size===0;S.notes.slice().reverse().forEach(n=>{const k=(n.ts||n.time)+n.text;if(!seenNotes.has(k)){seenNotes.add(k);if((!fresh||/^Achievement/.test(n.text))&&!/^Couldn't update prices/.test(n.text))toast(n.text)}});
   $("researchState").textContent={idle:"",running:"Tests are running in the background...",done:"Tests finished. Open the results report."}[S.research]??("Tests: "+S.research);
-  $("welcomePanel").style.display=localStorage.getItem("hideWelcome")||(S.ui.hidden||[]).includes("welcome")?"none":"";
+
   $("keyState").textContent=S.keys.set?`(saved: ${S.keys.key})`:"(not set)";
   $("tgState").textContent=s.telegram_set?(s.telegram_chat_id?"Connected.":"Token saved. Now send /start to your bot."):"";
 }
@@ -582,7 +671,7 @@ function renderCalendar(){
   for(let i=7*16-1;i>=0;i--){const d=new Date(today);d.setUTCDate(d.getUTCDate()-i);days.push(d.toISOString().slice(0,10))}
   let g=0,r=0;
   const html=days.map((d,i)=>{const x=data[d];if(x==null||Math.abs(x)<1e-6)return `<div title="${d}" style="--d:${i}"></div>`;x>0?g++:r++;
-    const a=Math.min(1,0.35+Math.abs(x)*40);const c=x>0?"var(--good)":"var(--bad)";return `<div title="${d}: ${pct(x)}" style="--d:${i};background:${c};opacity:${a};border-color:transparent"></div>`}).join("");
+    const a=Math.min(1,0.35+Math.abs(x)*40);const c=x>0?"var(--good)":"var(--bad)";return `<div title="${d}: ${pct(x)}. Click for the day's outline" onclick="openDay('${d}')" style="--d:${i};background:${c};opacity:${a};border-color:transparent;cursor:pointer"></div>`}).join("");
   const cal=$("cal");if(cal._h!==html+calTab){const again=cal._tab!==calTab||!cal._h;cal._h=html+calTab;cal._tab=calTab;cal.innerHTML=html;if(again){cal.classList.remove("pop");void cal.offsetWidth;cal.classList.add("pop")}}
   $("calInfo").textContent=g+r?`${g} green and ${r} red days in the last 16 weeks.`:(calTab==="live"?"Real-money days show up here once you trade real money.":"Your first day gets its colour at midnight UTC.");
 }
@@ -599,17 +688,17 @@ function renderAch(){
 function renderMarket(){
   const m=S.market||{};
   const mh=Object.entries(m).map(([c,v])=>{const cr=crowd[c];const vote=v.signal>0?`<span class="pos">LONG ${fmt(v.signal)}</span>`:v.signal<0?`<span class="neg">SHORT ${fmt(v.signal)}</span>`:"stay out";
-    return `<tr><td><b>${esc(c)}</b></td><td class="num">${price(v.price)}</td><td>${v.trend}</td><td>${v.character}</td><td>${v.volatility}</td><td>${v.volume}</td><td>${vote}</td><td>${cr?`${cr.long} long / ${cr.short} short`:"<span class='muted'>n/a</span>"}</td><td class="small">${v.caution.length?"⚠ "+v.caution.map(esc).join("<br>⚠ "):"<span class='muted'>none</span>"}</td></tr>`}).join("")||emptyRow(9,"🛰️","Reading the market... this fills in as soon as prices load.");setHTML($("marketBody"),mh);
+    return `<tr><td><b>${esc(c)}</b></td><td class="num">${price(v.price)}</td><td>${cap(v.trend)}</td><td>${cap(v.character)}</td><td>${cap(v.volatility)}</td><td>${cap(v.volume)}</td><td>${vote}</td><td>${cr?`${cr.long} long / ${cr.short} short`:"<span class='muted'>n/a</span>"}</td><td class="small">${v.caution.length?"⚠ "+v.caution.map(esc).join("<br>⚠ "):"<span class='muted'>None</span>"}</td></tr>`}).join("")||emptyRow(9,"🛰️","Reading the market... this fills in as soon as prices load.");setHTML($("marketBody"),mh);
 }
 
 function renderSettings(){
   if(document.activeElement && $("set_all").contains(document.activeElement))return;
   const s=S.settings,ex=S.explain;const skip=["live_enabled","telegram_token","telegram_chat_id","live_exchange","live_testnet","live_close_on_off"];
   $("set_all").innerHTML=Object.keys(ex).filter(k=>!skip.includes(k)).map(k=>{let v=s[k];let input;
-    if(typeof v==="boolean")input=`<select data-k="${k}"><option value="true" ${v?"selected":""}>yes</option><option value="false" ${!v?"selected":""}>no</option></select>`;
-    else if(k==="mode")input=`<select data-k="mode">${Object.keys(MODES).map(m=>`<option ${m===v?"selected":""}>${m}</option>`).join("")}</select>`;
+    if(typeof v==="boolean")input=`<select data-k="${k}"><option value="true" ${v?"selected":""}>Yes</option><option value="false" ${!v?"selected":""}>No</option></select>`;
+    else if(k==="mode")input=`<select data-k="mode">${Object.keys(MODES).map(m=>`<option value="${m}" ${m===v?"selected":""}>${cap(m)}</option>`).join("")}</select>`;
     else input=`<input data-k="${k}" value="${esc(Array.isArray(v)?v.join(" "):v)}">`;
-    return `<div class="field"><label>${k.replace(/_/g," ")}</label>${input}<span class="help">${esc(ex[k])}</span></div>`}).join("")+`<button class="primary" onclick="saveAll()">Save settings</button>`;
+    return `<div class="field"><label>${cap(k.replace(/_/g," "))}</label>${input}<span class="help">${esc(ex[k])}</span></div>`}).join("")+`<button class="primary" onclick="saveAll()">Save settings</button>`;
   $("x_exchange").value=s.live_exchange;$("x_testnet").value=String(s.live_testnet);$("x_close").value=String(s.live_close_on_off);
 }
 
@@ -635,7 +724,7 @@ function srcInfo(key){const p=S.paper||{};
   if(key==="sync")return {ts:syncedAt,what:"Dashboard synced with the bot",source:"your computer (127.0.0.1)",extra:"every 5 seconds"};
   return {}}
 function renderSrc(){document.querySelectorAll(".src[data-src]").forEach(el=>{const i=srcInfo(el.dataset.src);
-  const html=`<span><span class="live" data-age="${i.ts||""}"></span>${i.what} updated <b>${exact(i.ts)}</b> · <span data-ago="${i.ts||""}">${ago(i.ts)}</span></span><span>Source: <b>${esc(i.source)}</b></span>${i.extra?`<span>${esc(i.extra)}</span>`:""}`;
+  const html=`<span><span class="live" data-age="${i.ts||""}"></span>${i.ts?`${i.what} updated <b>${exact(i.ts)}</b> · <span data-ago="${i.ts}">${ago(i.ts)}</span>`:`${i.what}: not loaded yet`}</span><span>Source: <b>${esc(i.source)}</b></span>${i.extra?`<span>${esc(i.extra)}</span>`:""}`;
   if(el._h!==html){const changed=el._h&&el._ts!==i.ts;el._h=html;el._ts=i.ts;el.innerHTML=html;if(changed){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}})}
 function tickClock(){document.querySelectorAll("[data-ago]").forEach(e=>{const t=+e.dataset.ago;e.textContent=ago(t||null)});
   document.querySelectorAll(".live[data-age]").forEach(e=>{const t=+e.dataset.age;const s=t?(Date.now()-t)/1000:1e9;e.className="live"+(s<5*3600?"":s<9*3600?" old":" dead")});
@@ -653,11 +742,11 @@ async function loadScan(){const q=$("q").value;let r;try{r=await get(`/api/scan?
   setHTML($("scanBody"),r.coins.map((c,i)=>{const sc=c.score;const w=sc==null?0:Math.abs(sc)*50;
     const bar=sc==null?`<span class="muted small">${c.on_bybit?"click to score":"not scored"}</span>`:`<span class="score"><span class="sb"><i style="${sc>=0?"left:50%":"right:50%;left:auto"};width:${w}%;background:${sc>=0.2?"var(--good)":sc<=-0.2?"var(--bad)":"var(--amber)"}"></i></span><span class="small">${esc(c.verdict)}</span></span>`;
     const ex=Object.keys(c.exchanges||{});
-    return `<tr class="click" onclick="openCoin('${esc(c.symbol)}')"><td><div class="coinname">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}<div><b>${esc(c.symbol)}</b> <span class="muted small">${esc(c.name&&c.name!==c.symbol?c.name:"")}</span>${c.rank?`<span class="muted small"> · #${c.rank}</span>`:""}${c.market_cap&&c.market_cap<1e9?' <span class="chip MEDIUM" title="Under $1B market cap: trend signals were unreliable on small coins in our tests">small</span>':""}</div></div></td>
+    return `<tr class="click" onclick="openCoin('${esc(c.symbol)}')"><td><div class="coinname">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}<div><b>${esc(c.symbol)}</b> <span class="muted small">${esc(c.name&&c.name!==c.symbol?c.name:"")}</span>${c.rank?`<span class="muted small"> · #${c.rank}</span>`:""}${c.market_cap&&c.market_cap<1e9?' <span class="chip MEDIUM" title="Under $1B market cap: trend signals were unreliable on small coins in our tests">Small</span>':""}</div></div></td>
     <td class="num">${price(c.price)}</td><td class="num ${c.change24>=0?"pos":"neg"}">${pct(c.change24,1)}</td><td class="num ${(c.change7d||0)>=0?"pos":"neg"}">${c.change7d!=null?pct(c.change7d,1):"<span class='muted'>n/a</span>"}</td>
     <td class="num">$${big(c.volume_usd)}</td><td class="num">${c.market_cap?"$"+big(c.market_cap):"<span class='muted'>n/a</span>"}</td><td>${bar}</td>
     <td>${c.risk&&c.risk!=="UNKNOWN"?`<span class="chip ${c.risk.split(" ")[0]}">${c.risk}</span>`:"<span class='muted small'>n/a</span>"}</td>
-    <td class="small">${c.on_bybit?'<span class="chip LOW">Bybit ✓</span> ':""}<span class="muted">${ex.length} exchange${ex.length===1?"":"s"}</span></td></tr>`}).join("")||emptyRow(9,"🔎",r.all?"No coins match. Try another name, or switch to All coins.":"Scanning the market... results appear here in about a minute."))}
+    <td class="small">${c.on_bybit?'<span class="chip LOW">Bybit ✓</span> ':c.on_bybit===null?'<span class="chip MEDIUM" title="Bybit did not answer, so we could not check">Bybit ?</span> ':""}<span class="muted">${ex.length} exchange${ex.length===1?"":"s"}</span></td></tr>`}).join("")||emptyRow(9,"🔎",r.all?"No coins match. Try another name, or switch to All coins.":"Scanning the market... results appear here in about a minute."))}
 const big=x=>x==null?"-":x>=1e9?(x/1e9).toFixed(2)+"B":x>=1e6?(x/1e6).toFixed(1)+"M":x>=1e3?(x/1e3).toFixed(0)+"K":Math.round(x);
 $("q").oninput=()=>{clearTimeout(scanTimer);scanTimer=setTimeout(loadScan,220)};
 $("sortSel").onchange=loadScan;
@@ -676,10 +765,98 @@ async function openCoin(sym){modal(`<h2>${esc(sym)}</h2><p class="muted">Getting
   ${Object.entries(c.votes||{}).map(([k,v])=>`<div class="vote"><span>${esc(k)}</span><b class="${v>0?"pos":v<0?"neg":"muted"}">${v>0?"Yes ▲":v<0?"No ▼":"Middle"}</b></div>`).join("")}
   ${c.note?`<p class="small">${esc(c.note)}</p>`:""}
   <h3>Where it trades</h3><div class="small">${ex.length?ex.map(([k,e])=>`<div class="vote"><span>${esc(FEEDNAME(k))} <span class="muted">${esc(e.pair)}</span></span><span class="num">${price(e.price)} · $${big(e.volume_usd)} /24h</span></div>`).join(""):"<span class='muted'>No exchange price found.</span>"}</div>
-  <div class="row" style="margin-top:16px">${c.on_bybit?(mine?`<span class="chip LOW">Already in your coins</span>`:`<button class="primary" onclick="addCoin('${esc(c.symbol)}')">＋ Add ${esc(c.symbol)} to my coins</button>`):`<span class="small muted">Not on Bybit, so the bot can't trade it.</span>`}<div class="spacer"></div><button onclick="closeModal()">Close</button></div>
+  <div class="row" style="margin-top:16px">${c.on_bybit!==false?(mine?`<span class="chip LOW">Already in your coins</span>`:`<button class="primary" onclick="addCoin('${esc(c.symbol)}')">＋ Add ${esc(c.symbol)} to my coins</button>`):`<span class="small muted">Not on Bybit, so the bot can't trade it.</span>`}<div class="spacer"></div><button onclick="closeModal()">Close</button></div>
   <p class="small muted">This is a trend signal, not financial advice or a promise. Prices and volumes come from the exchanges listed; names and market cap from CoinGecko.</p>`)}
 async function addCoin(sym){if(!confirm(`Add ${sym}? Paper trading restarts with your current settings and ${fmt(S.settings.max_money,0)} pretend USDT (current paper results are cleared).`))return;const cs=S.settings.coins.concat(sym);const r=await post("/api/settings",{coins:cs});
   if(r.ok){await post("/api/paper_reset",{});toast(`${sym} added. Paper trading restarted with ${cs.join(", ")}.`,"good")}else toast(r.message);closeModal();refresh()}
+// ================= pages, swipe, reveal
+const PAGE_ORDER=["home","trade","discover","journal","settings"];let page=localStorage.getItem("page")||"home";
+function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);
+  dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
+  updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
+  window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
+function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
+  const on=sec.dataset.page===page&&!hid.includes(sec.dataset.panel)&&!(sec.dataset.panel==="welcome"&&localStorage.getItem("hideWelcome"));sec.style.display=on?"":"none"})}
+function moveInd(wrap){const sel=wrap.querySelector("button.sel"),ind=wrap.querySelector(".ind");if(!sel||!ind)return;ind.style.width=sel.offsetWidth+"px";ind.style.transform=`translateX(${sel.offsetLeft-3}px)`}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function stepPage(d){const i=PAGE_ORDER.indexOf(page)+d;if(i>=0&&i<PAGE_ORDER.length)showPage(PAGE_ORDER[i],d>0?"left":"right")}
+// scroll reveal (subtle): panels fade up as they come into view
+const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
+function observeReveal(){document.querySelectorAll("#grid > section").forEach((sec,i)=>{if(sec.style.display==="none")return;
+  const r=sec.getBoundingClientRect();if(r.top<innerHeight){sec.classList.remove("rv","in");return}if(!io)return;sec.classList.add("rv");sec.classList.remove("in");io.observe(sec)})}
+// swipe between pages: trackpad two-finger swipe or touch swipe
+let wx=0,wt=0,wlock=0;
+window.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)*2||e.target.closest(".tablewrap,.cal,.modal,.drawer"))return;
+  const now=Date.now();if(now<wlock)return;if(now-wt>300)wx=0;wt=now;wx+=e.deltaX;if(Math.abs(wx)>160){stepPage(wx>0?1:-1);wx=0;wlock=now+800}},{passive:true});
+let tx=null,ty=null;
+window.addEventListener("touchstart",e=>{if(e.target.closest(".tablewrap,.cal,.modal,.drawer"))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+window.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>80&&Math.abs(dy)<60)stepPage(dx<0?1:-1)},{passive:true});
+// ================= Paper / Real switch
+function renderMode(){const h=S.home||{},real=h.mode==="real";document.body.classList.toggle("mode-real",real);document.body.classList.toggle("testnet",real&&h.testnet);
+  document.querySelectorAll("#modeSw button").forEach(b=>b.classList.toggle("sel",b.dataset.m===(real?"real":"paper")));moveInd($("modeSw"));
+  $("modeSw").title=real?(h.testnet?"Real-money mode on Bybit's TESTNET (practice money)":"REAL money on Bybit"):"Paper money: pretend money, real prices"}
+document.querySelectorAll("#modeSw button").forEach(b=>b.onclick=()=>{b.blur();if(!S)return;const want=b.dataset.m,now=(S.home||{}).mode;if(want===now)return;
+  if(want==="real")$("liveBtn").onclick();
+  else modal(`<h2>Switch to paper money?</h2><p>Real-money trading turns off. The bot keeps paper trading with pretend money.</p>
+  <label class="row"><input type="checkbox" id="m_close"> Also close my open real trades now</label><p class="small muted">If you leave this unticked, open real trades stay open with their stop losses on Bybit.</p>
+  <div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Paper</button><button onclick="closeModal()">Cancel</button></div>`)});
+// ================= Home
+let lastHome="";
+function renderHome(){const h=S.home||{},real=h.mode==="real",acc=real?h.real:h.paper;
+  $("hMode").textContent=real?(h.testnet?"Real mode · Bybit testnet (practice)":"Real money · Bybit"):"Paper money (pretend)";
+  if(acc){countTo($("hToday"),acc.today_pct,v=>pct(v));$("hToday").className="num "+(acc.today_pct>0.00005?"pos":acc.today_pct<-0.00005?"neg":"");
+    $("hTodayAmt").textContent=(acc.today>=0?"+":"")+fmt(acc.today)+" USDT";
+    countTo($("hTotal"),acc.total_pct,v=>pct(v));$("hTotal").className="num "+(acc.total_pct>0.00005?"pos":acc.total_pct<-0.00005?"neg":"");
+    $("hTotalAmt").textContent=(acc.total>=0?"+":"")+fmt(acc.total)+" USDT";countTo($("hBal"),acc.balance,v=>fmt(v))}
+  else{["hToday","hTotal","hBal"].forEach(k=>$(k).innerHTML='<span class="skel">&nbsp;</span>');$("hTodayAmt").textContent=real?"Waiting for your Bybit balance":"Waiting for prices"}
+  const days=h.week||[],map=Object.fromEntries(days.map(d=>[d.date,d]));const cells=[];
+  for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);const d=map[key];const a=d&&(real?d.real:d.paper)||{};
+    const v=a.pnl_pct;const cls=v==null?"none":v>0.00005?"g":v<-0.00005?"r":"";
+    cells.push(`<button class="day ${cls}" ${d?`onclick="openDay('${key}')"`:"disabled"}><span class="w">${i===0?"Today":dt.toLocaleDateString([],{weekday:"short"})}</span><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v,1)}</b><span class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl):"No data"}</span></button>`)}
+  const html=cells.join("");if(html!==lastHome){lastHome=html;$("hWeek").innerHTML=html}
+  const t=days[0];setHTML($("hLatest"),t?`<div class="row" style="margin:0 0 6px"><b>${t.date===todayKey()?"Today so far":fmtDate(t.date)}</b><div class="spacer"></div><button class="ghost small" onclick="openDay('${t.date}')">Full outline ›</button></div><div class="small">${esc(t.outline)}</div>`:`<div class="small muted">Your first day's outline appears here after the bot's first update.</div>`,false)}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function fmtDate(k){return new Date(k+"T12:00:00Z").toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function tickHome(){const n=new Date();$("hDate").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("hClock").textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+  $("hTz").textContent=tz&&tz!=="UTC"&&tz!=="Etc/UTC"?`${tz.replace(/_/g," ")} · UTC ${n.toISOString().slice(11,16)}`:"UTC";
+  if(S)$("greet").textContent=greet(S.settings.your_name)}
+setInterval(tickHome,1000);
+// ================= Journal
+async function loadJournal(){let r;try{r=await get("/api/journal")}catch(e){return}const S2=S||{home:{}};const real=(S2.home||{}).mode==="real";
+  setHTML($("dayList"),r.days.map(d=>{const a=(real?d.real:d.paper)||{};const v=a.pnl_pct;return `<div class="dayrow" onclick="openDay('${d.date}')"><div><b>${new Date(d.date+"T12:00:00Z").toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}</b><div class="small muted">${d.date===todayKey()?"Today":d.date}</div></div>
+    <div><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v)}</b><div class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl)+" USDT":""}</div></div><div class="small">${esc(d.outline)}</div><span class="muted small">${d.trades} trade${d.trades===1?"":"s"} ›</span></div>`}).join("")||`<div class="empty"><span class="e">📔</span>The journal starts today. Each day gets a page after the bot's first update.</div>`,false)}
+async function openDay(date){modal(`<h2>${fmtDate(date)}</h2><p class="muted">Opening the journal...</p>`);let r;try{r=await get("/api/day?date="+date)}catch(e){return}
+  const d=r.day;const acct=(n,a)=>a&&a.start?`<div class="kv"><div><span>${n} start</span><b class="num">${fmt(a.start)}</b></div><div><span>End</span><b class="num">${fmt(a.end)}</b></div><div><span>Profit / loss</span><b class="num ${a.pnl>0?"pos":a.pnl<0?"neg":""}">${(a.pnl>=0?"+":"")+fmt(a.pnl)} (${pct(a.pnl_pct)})</b></div><div><span>High / low</span><b class="num">${fmt(a.high)} / ${fmt(a.low)}</b></div></div>`:"";
+  const tl=[...d.trades.map(t=>({time:t.time,text:`${cap(t.action)} a ${t.side.toUpperCase()} on ${t.coin}${t.price?" at "+price(t.price):""}: ${t.why}.`})),...d.events.map(e=>({time:e.time,text:e.text}))].sort((a,b)=>a.time<b.time?-1:1);
+  const mk=Object.entries(d.market||{});
+  modal(`<div class="hdate">${d.date===todayKey()?"Today":"Journal"}</div><h2>${fmtDate(date)}</h2>
+  ${acct("Paper",d.paper)}${acct("Real",d.real)}
+  <h3>Outline</h3>${r.outline.map(l=>`<p style="margin:6px 0">${esc(l)}</p>`).join("")}
+  <h3>Timeline</h3>${tl.length?`<div class="timeline">${tl.map(x=>`<div><span class="muted small num">${new Date(x.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span> ${esc(x.text)}</div>`).join("")}</div>`:`<p class="muted small">Nothing happened this day.</p>`}
+  ${mk.length?`<h3>Market mood</h3><table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Swings</th><th>Bot's vote</th></tr></thead><tbody>${mk.map(([c,m])=>`<tr><td><b>${esc(c)}</b></td><td class="num">${price(m.price)}</td><td>${cap(m.trend)}</td><td>${cap(m.character)}</td><td>${cap(m.volatility)}</td><td class="${m.signal>0?"pos":m.signal<0?"neg":""}">${m.signal>0?"Long":m.signal<0?"Short":"Stay out"}</td></tr>`).join("")}</tbody></table>`:""}
+  ${d.settings&&d.settings.mode?`<h3>Settings that day</h3><p class="small">${cap(d.settings.mode)} mode · ${(d.settings.coins||[]).join(", ")} · max money ${fmt(d.settings.max_money,0)} · daily max loss ${d.settings.daily_max_loss}%${d.settings.profit_target?" · profit target "+d.settings.profit_target+"%":""}</p>`:""}
+  ${d.picks&&d.picks.length?`<h3>Scanner's picks that day</h3><p class="small">${d.picks.map(p=>`${esc(p.symbol)} (${esc(p.verdict)})`).join(", ")}</p>`:""}
+  <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
+// ================= keyboard shortcuts (⌘ on Mac, Ctrl on Windows)
+const KEYS=[[MOD+" K  or  /","Search coins"],[MOD+" Enter","Start / stop the bot"],["1 – 5","Go to Home, Trading, Discover, Journal, Settings"],["← →","Previous / next page"],[MOD+" ,","Settings"],[MOD+" J","Journal"],["T","Switch theme (Dark → Ultra dark → Light)"],["C","Customize"],["?","Show these shortcuts"],["Esc","Close any window"]];
+function showKeys(){modal(`<h2>Keyboard shortcuts</h2><p class="muted small">${isMac?"On your Mac, ⌘ is the Command key.":"On Windows, use the Ctrl key."} Single-letter keys work when you're not typing in a box.</p>
+  <div class="keys">${KEYS.map(([k,d])=>`<span>${d}</span><span>${k.split("  or  ").map(x=>x.split(" ").filter(Boolean).map(y=>`<span class="kbd">${esc(y)}</span>`).join(" ")).join(' <span class="muted small">or</span> ')}</span>`).join("")}</div>
+  <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
+function cycleTheme(){const order=["dark","oled","light"];const t=order[(order.indexOf(S.ui.theme)+1)%order.length];S.ui.theme=t;applyUI(S.ui);post("/api/ui",{theme:t});toast("Theme: "+{dark:"Dark",oled:"Ultra dark (OLED)",light:"Light"}[t],"info")}
+document.addEventListener("keydown",e=>{const mod=isMac?e.metaKey:e.ctrlKey;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();showPage("discover");setTimeout(()=>$("q").focus(),350);return}
+  if(mod&&e.key==="Enter"){e.preventDefault();$("startBtn").click();return}
+  if(mod&&e.key===","){e.preventDefault();showPage("settings");return}
+  if(mod&&(e.key==="j"||e.key==="J")){e.preventDefault();showPage("journal");return}
+  if(typing||mod||e.altKey)return;
+  if($("modal").classList.contains("show")&&e.key!=="?")return;
+  if(e.key==="/"){e.preventDefault();showPage("discover");setTimeout(()=>$("q").focus(),350)}
+  else if(e.key>="1"&&e.key<="5")showPage(PAGE_ORDER[+e.key-1]);
+  else if(e.key==="ArrowRight")stepPage(1);else if(e.key==="ArrowLeft")stepPage(-1);
+  else if(e.key==="t"||e.key==="T")cycleTheme();else if(e.key==="c"||e.key==="C")openDrawer();else if(e.key==="?")showKeys()});
 let lost=false;
 async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(lost){lost=false;toast("Reconnected to the bot.","good")}render()}catch(e){if(!lost&&S){lost=true;toast("Lost connection to the bot. Is its window still open?","bad")}$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
 async function retryNow(btn){await busy(btn,()=>post("/api/retry",{}));toast("Trying again...");setTimeout(refresh,1500)}
@@ -699,13 +876,16 @@ $("startBtn").onclick=async()=>{if(!S)return;const stop=!S.settings.paused;
   if(stop&&!confirm("Stop the bot? It closes its paper trades and stops trading until you press Start again."))return;
   $("startBtn").className="startbtn busy";$("startLbl").innerHTML="…";
   const r=await post(stop?"/api/pause":"/api/resume",{});toast(stop?"Bot stopped. Press Start to begin again.":"Bot started. It checks the market every 4 hours.","good");refresh()};
-$("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Turn off real-money trading?</h2><p>The bot stops opening new trades.</p>
-  <label><input type="checkbox" id="m_close"> Also close all open trades now</label><div class="row" style="margin-top:14px"><button class="danger" onclick="liveOff()">Turn OFF</button><button onclick="closeModal()">Cancel</button></div>`)}
-  else{const s=S.settings;modal(`<h2>Turn on ${s.live_testnet?"TESTNET (practice money)":"<span class='neg'>REAL-MONEY</span>"} trading?</h2>
-  <p>Exchange: <b>${s.live_exchange}</b> · Mode: <b>${s.mode}</b> · Max money: <b>${fmt(s.max_money,0)} USDT</b> · Daily max loss: <b>${s.daily_max_loss}%</b></p>
-  <p class="small muted">${s.live_testnet?"Practice on Bybit's testnet first. Switch to real money in Settings > Exchange when you're ready.":"Real money can be lost. Only use money you can afford to lose. Stop losses are placed on the exchange, and your daily limit and kill switch are always on."}</p>
-  ${S.keys.set?"":"<p class='neg'>Add your API key first: Settings > Exchange & keys.</p>"}
-  <p>Type <b>${S.confirm_word}</b> to confirm:</p><input id="m_confirm" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOn()">Turn ON</button><button onclick="closeModal()">Cancel</button></div>`)}};
+$("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Switch to paper money?</h2><p>Real-money trading turns off. The bot keeps paper trading with pretend money.</p>
+  <label class="row"><input type="checkbox" id="m_close"> Also close my open real trades now</label><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Paper</button><button onclick="closeModal()">Cancel</button></div>`)}
+  else{const s=S.settings,ex=s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit";
+  if(!S.keys.set){modal(`<h2>Switch to Real mode</h2><p>To trade on ${ex}, the bot needs a Bybit API key first. It takes about 2 minutes. The guide is LIVE_TRADING.md in the bot folder.</p>
+    <p class="small muted">Start on Bybit's testnet (practice money) before using real money.</p>
+    <div class="row" style="margin-top:14px"><button class="primary" onclick="closeModal();showPage('settings');document.querySelector('[data-set=exchange]').click()">Add my key</button><button onclick="closeModal()">Not now</button></div>`);return}
+  modal(`<h2>${s.live_testnet?"Switch to Real mode (testnet practice)?":"Switch to <span class='neg'>real money</span>?"}</h2>
+  <p>Exchange: <b>${ex}</b> · Mode: <b>${cap(s.mode)}</b> · Max money: <b>${fmt(s.max_money,0)} USDT</b> · Daily max loss: <b>${s.daily_max_loss}%</b></p>
+  <p class="small muted">${s.live_testnet?"Testnet uses Bybit's practice money, so nothing real is at risk. You can switch to real money later in Settings > Exchange & keys.":"Real money can be lost. Only use money you can afford to lose. Stop losses sit on the exchange, and your daily limit and kill switch stay on."}</p>
+  <p>Type <b>${S.confirm_word}</b> to confirm:</p><input id="m_confirm" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOn()">Switch</button><button onclick="closeModal()">Cancel</button></div>`);setTimeout(()=>$("m_confirm")&&$("m_confirm").focus(),300)}};
 async function liveOn(){const r=await post("/api/live",{on:true,confirm:$("m_confirm").value});toast(r.message);closeModal();refresh()}
 async function liveOff(){const r=await post("/api/live",{on:false,close:$("m_close").checked});toast(r.message);closeModal();refresh()}
 function modal(html){$("modalBody").innerHTML=html;$("modal").classList.add("show")}
@@ -767,8 +947,8 @@ document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.
 
 window.addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>4),{passive:true});
 // sections animate in once; after that, hovering is the only motion
-setTimeout(()=>document.querySelectorAll("section").forEach(s=>{s.style.animation="none";s.style.opacity=1;s.style.transform="none"}),1600);
-refresh().then(()=>{loadTraders();loadScan();tickClock()});setInterval(()=>{if(!document.hidden&&!$("q").value)loadScan()},30000);setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
+tickHome();refresh().then(()=>{showPage(page,"");loadTraders();loadScan();tickClock();if(!localStorage.getItem("seenKeys")){localStorage.setItem("seenKeys","1");setTimeout(()=>toast(`Tip: press ? for keyboard shortcuts. ${MOD} K searches coins.`,"info"),2500)}});
+window.addEventListener("resize",()=>{moveInd($("nav"));moveInd($("modeSw"))});setInterval(()=>{if(!document.hidden&&!$("q").value)loadScan()},30000);setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
 </script>
 </body>
 </html>

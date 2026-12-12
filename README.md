@@ -56,7 +56,18 @@ Everything is done by clicking:
   drive the action. All "bot" labels are estimates, not facts.
 - **Achievements** for paper and real money (with secret ones), progress
   bars, and your own goals. They reward steady, careful trading, never risk.
-- **Customize** (top right): your name, dark/light theme, accent and
+- **Home** (opens first): a greeting, today's date and a live clock, today's and total profit or loss,
+  your last 7 days, and the big **Start / Stop** button that says what the bot is doing right now.
+- **Paper | Real** switch (top right): a small switch that shows which money you're in. Real mode
+  gives the screen a subtle red tint (amber for testnet practice) and always asks you to confirm.
+- **Journal:** the bot remembers every day (saved on your computer in `journal/`). Click a day for its
+  outline: profit or loss, every trade and why, safety events, market mood, and the settings that day.
+- **Discover:** a coin scanner with thousands of coins from Binance, Bybit, OKX, KuCoin, Gate, Kraken,
+  Coinbase and MEXC plus CoinGecko. Search any coin, see a trend score and risk, and add Bybit coins.
+- **Data sources:** every panel shows when it last updated and where its data came from.
+- **Keyboard shortcuts:** press `?` in the dashboard. ⌘ on Mac, Ctrl on Windows (⌘/Ctrl K search,
+  ⌘/Ctrl Enter start/stop, 1-5 pages, T theme). Swipe left/right with two fingers to change pages.
+- **Customize** (top right): your name, dark / ultra-dark (OLED) / light theme, accent and
   green/red day colours, drag panels around or hide them, favourite coins,
   and saved presets.
 - **Settings:** API keys, Telegram, and the research report.

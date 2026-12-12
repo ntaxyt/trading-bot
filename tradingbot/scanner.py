@@ -208,7 +208,10 @@ class Scanner:
             if not per_ex and not gecko:
                 raise RuntimeError("No exchange or CoinGecko answered. Check your internet.")
             coins = merge(per_ex, gecko)
-            cand = sorted((c for c in coins.values() if c["on_bybit"] and c["volume_usd"] >= MIN_SCORE_VOLUME),
+            if "bybit" not in per_ex:  # Bybit didn't answer: we can't tell what it lists
+                for c in coins.values():
+                    c["on_bybit"] = None
+            cand = sorted((c for c in coins.values() if c["on_bybit"] is not False and c["volume_usd"] >= MIN_SCORE_VOLUME),
                           key=lambda c: -c["volume_usd"])[:score_top]
             for i, c in enumerate(cand):
                 self.progress = f"Scoring trends: {c['symbol']} ({i + 1} of {len(cand)})"
@@ -235,9 +238,9 @@ class Scanner:
         if q:
             rows = [c for c in rows if q in c["symbol"] or q in (c.get("name") or "").upper()]
         if view == "buy":
-            rows = [c for c in rows if (c.get("score") or -9) >= 0.2 and c["on_bybit"]]
+            rows = [c for c in rows if (c.get("score") or -9) >= 0.2 and c["on_bybit"] is not False]
         elif view == "bybit":
-            rows = [c for c in rows if c["on_bybit"]]
+            rows = [c for c in rows if c["on_bybit"] is not False]
         keyf = {"score": lambda c: (-(c.get("score") if c.get("score") is not None else -9), -c["volume_usd"]),
                 "volume": lambda c: -c["volume_usd"],
                 "change": lambda c: -(c.get("change24") or 0),

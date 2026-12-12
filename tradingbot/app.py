@@ -18,6 +18,7 @@ import pandas as pd
 
 from . import achievements as A
 from . import copytrade, feeds
+from . import journal as J
 from . import settings as S
 from .indicators import bot_activity, market_regime
 
@@ -50,6 +51,10 @@ class App:
         self.scanner = Scanner()
         self.scan_every = 30 * 60
         self.doing = "Starting up..."
+        try:
+            J.backfill_from_log(ROOT / "paper" / "default_log.csv", self.paper.st["fixed"]["max_money"])
+        except Exception as exc:  # noqa: BLE001
+            print(f"(journal backfill: {exc})")
         self.paper = PaperAccount("default", offline=offline)
         self.live = LiveTrader(notify=self.notify)
         self.copier = copytrade.Copier(self.live)
@@ -68,6 +73,10 @@ class App:
             self.notes[0].update(time=t, count=self.notes[0].get("count", 1) + 1)
             return
         self.notes.appendleft({"time": t, "ts": now.isoformat(), "text": msg})
+        try:
+            J.add_event(msg, kind="achievement" if msg.startswith("Achievement") else "note")
+        except Exception:
+            pass
         print(f"[{t} UTC] {msg}")
         try:
             self.paper.tg.send(msg)
@@ -98,6 +107,7 @@ class App:
                     self.fails, self.retry_at = 0, 0.0
                     self.data = {"state": "ok", "text": "Live prices",
                                  "updated": pd.Timestamp.now(tz="UTC").isoformat()}
+                    self.write_journal()
                 except Exception as exc:
                     self.fails += 1
                     wait = min(600, 30 * 2 ** (self.fails - 1))  # 30s, 1m, 2m, 4m ... 10m
@@ -122,6 +132,46 @@ class App:
             except Exception as exc:  # noqa: BLE001
                 print(f"(scanner: {exc})")
             time.sleep(self.scan_every)
+
+    def write_journal(self):
+        try:
+            p = self.paper.status or {}
+            live = self.live.status()
+            el = live.get("equity_log") or []
+            picks = [{"symbol": c["symbol"], "verdict": c.get("verdict")}
+                     for c in self.scanner.search(view="buy")["coins"][:5]] if self.scanner.coins else []
+            J.record({"paper_balance": p.get("balance"),
+                      "real_balance": el[-1][1] if live.get("enabled") and el else None,
+                      "positions": {x["coin"]: {k: x.get(k) for k in ("side", "entry", "stop", "label")}
+                                    for x in p.get("positions", [])},
+                      "prices": {c: m.get("price") for c, m in self.market.items()},
+                      "market": self.market,
+                      "settings": {k: v for k, v in S.load().items()
+                                   if k in ("mode", "coins", "max_money", "daily_max_loss", "profit_target", "paused")},
+                      "picks": picks})
+        except Exception as exc:  # noqa: BLE001 - the diary must never stop the bot
+            print(f"(journal: {exc})")
+
+    def home(self) -> dict:
+        s = S.load()
+        p = self.paper.status or {}
+        acct = p.get("account", {})
+        live = self.live.status()
+        el = live.get("equity_log") or []
+        real = None
+        if live.get("enabled") and el:
+            first = el[0][1]
+            ds = self.live.st.get("day_start") or el[-1][1]
+            real = {"balance": el[-1][1], "total": el[-1][1] - first, "total_pct": el[-1][1] / first - 1 if first else 0,
+                    "today_pct": el[-1][1] / ds - 1 if ds else 0, "today": el[-1][1] - ds}
+        paper = None
+        if p.get("balance") is not None:
+            sm = p.get("start_money") or s["max_money"]
+            tp = acct.get("today_pct") or 0
+            paper = {"balance": p["balance"], "total": p["balance"] - sm, "total_pct": p["balance"] / sm - 1,
+                     "today_pct": tp, "today": p["balance"] - p["balance"] / (1 + tp)}
+        return {"mode": "real" if live.get("enabled") else "paper", "testnet": bool(s["live_testnet"]),
+                "paper": paper, "real": real, "week": J.list_days(limit=7)}
 
     def activity(self) -> dict:
         """What the bot is doing right now, in plain words."""
@@ -277,7 +327,7 @@ class App:
                 "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else ""},
                 "copy": {a: {k: v for k, v in c.items() if k != "seen"} for a, c in copytrade.load().items()},
                 "research": self.research_state, "data": self.data,
-                "activity": self.activity(), "feeds": feeds.snapshot(),
+                "activity": self.activity(), "feeds": feeds.snapshot(), "home": self.home(),
                 "server_time": time.time(),
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
@@ -354,6 +404,11 @@ def make_handler(app: App, token: str):
                         return self._send(200, {"coin": app.scanner.coin(q["symbol"])})
                     except Exception as exc:  # noqa: BLE001
                         return self._send(200, {"error": f"Couldn't get daily prices for {q.get('symbol')}: {str(exc)[:120]}"})
+                if u.path == "/api/journal":
+                    return self._send(200, {"days": J.list_days()})
+                if u.path == "/api/day":
+                    d = J.load_day(q.get("date", "")) or J.new_day(q.get("date", ""))
+                    return self._send(200, {"day": d, "outline": J.outline(d)})
                 if u.path == "/api/crowd":
                     from .traders import crowd_view, top_traders
                     return self._send(200, {"crowd": crowd_view(top_traders(), S.load()["coins"])})
