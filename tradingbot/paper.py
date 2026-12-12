@@ -90,9 +90,14 @@ class PaperAccount:
         per_coin = (money - basket_money) / len(coins)
         out, equities, trades, alerts = [], {}, [], []
         self._last_signals, self._frames = {}, {}
+        skipped, sources = [], {}
         for coin in coins:
             sym = coin.upper() + "USDT"
-            df = current_market(sym, self.exchange, self.offline)
+            try:
+                df = current_market(sym, self.exchange, self.offline)
+            except Exception as exc:  # one coin failing must not stop the others
+                skipped.append(f"{coin} ({str(exc)[:80]})")
+                continue
             st_ = start
             if self.offline and start > df.index[-1]:
                 st_ = df.index[-1] - pd.Timedelta(days=30)  # demo: replay last month
@@ -102,6 +107,7 @@ class PaperAccount:
             sig, parts = ensemble_signal(df, cur_prof, st_)
             self._last_signals[coin] = float(sig.iloc[-1])
             self._frames[coin] = df
+            sources[coin] = df.attrs.get("source", "")
             sig = sig.where(df.index >= st_, 0.0)
             sig = _apply_pauses(sig, paused)
             res = simulate(df, sig, base_prof, schedule=sched)
@@ -114,12 +120,18 @@ class PaperAccount:
                            "The bot re-enters when the team signals a fresh trade.)")
             trades.append((coin, df, res, eq.iloc[-1]))
             alerts += self._new_events(coin, res, live)
-        total = sum(e.iloc[-1] for e in equities.values()) + basket_money
+        if not equities:
+            raise RuntimeError(skipped[0].split(" (", 1)[1].rstrip(")") if skipped else "no coins")
+        cash = per_coin * len(skipped)  # money for coins without prices stays as cash
+        total = sum(e.iloc[-1] for e in equities.values()) + basket_money + cash
         risks = [open_trade_risk(c, df, r, m, total, cur_prof) for c, df, r, m in trades]
         if basket_money:
             out.append(f"Basket (memecoins/small coins): {basket_money:,.0f} USDT reserved. "
                        "Run  python -m tradingbot basket  to see its signals (experimental).")
             equities["basket_cash"] = pd.Series(basket_money, index=next(iter(equities.values())).index)
+        if cash:
+            out.append(f"No prices yet for: {', '.join(skipped)}. Their {cash:,.0f} USDT stays as cash.")
+            equities["cash"] = pd.Series(cash, index=next(iter(equities.values())).index)
         out.append("")
         out.append("TRADE RISK")
         out += [r.text() for r in risks]
@@ -135,8 +147,10 @@ class PaperAccount:
                        "paused": bool(paused[-1][1]), "limit_days": limit_days,
                        "positions": [r.__dict__ for r in risks if r.side != "none"],
                        "account": account_numbers(equities, risks, cur_prof, money),
-                       "updated": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
-                       "signals": {c: float(v) for c, v in self._last_signals.items()}}
+                       "updated": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"),
+                       "signals": {c: float(v) for c, v in self._last_signals.items()},
+                       "skipped": skipped, "sources": sources,
+                       "last_candle": max(df.index[-1] for df in self._frames.values()).isoformat()}
         log = PAPER_DIR / f"{self.name}_log.csv"
         pd.DataFrame([{"time": pd.Timestamp.now(tz="UTC").isoformat(), "balance": round(total, 2)}]).to_csv(
             log, mode="a", header=not log.exists(), index=False)

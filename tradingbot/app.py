@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlparse
 import pandas as pd
 
 from . import achievements as A
-from . import copytrade
+from . import copytrade, feeds
 from . import settings as S
 from .indicators import bot_activity, market_regime
 
@@ -46,6 +46,10 @@ class App:
             S.save(S.defaults())
         self.offline = offline
         self.notes = deque(maxlen=60)
+        from .scanner import Scanner
+        self.scanner = Scanner()
+        self.scan_every = 30 * 60
+        self.doing = "Starting up..."
         self.paper = PaperAccount("default", offline=offline)
         self.live = LiveTrader(notify=self.notify)
         self.copier = copytrade.Copier(self.live)
@@ -83,6 +87,7 @@ class App:
             bar = pd.Timestamp.now(tz="UTC").floor("4h")
             due = bar != self.last_bar and time.time() >= self.retry_at
             if due or changed or force:
+                self.doing = "Getting the latest prices for " + ", ".join(S.load()["coins"]) + "..."
                 try:
                     self.paper.update()
                     self.live.on_candle()
@@ -103,9 +108,57 @@ class App:
             self.refresh_achievements()
 
     def loop(self):
+        if not self.offline:
+            threading.Thread(target=self.scan_loop, daemon=True).start()
         while True:
             self.tick()
             time.sleep(20)
+
+    def scan_loop(self):
+        time.sleep(15)  # let the bot's own prices load first
+        while True:
+            try:
+                self.scanner.run()
+            except Exception as exc:  # noqa: BLE001
+                print(f"(scanner: {exc})")
+            time.sleep(self.scan_every)
+
+    def activity(self) -> dict:
+        """What the bot is doing right now, in plain words."""
+        s = S.load()
+        p = self.paper.status or {}
+        coins = s["coins"]
+        names = ", ".join(coins[:-1]) + (" and " if len(coins) > 1 else "") + coins[-1]
+        if s["paused"]:
+            return {"state": "stopped", "title": "Stopped",
+                    "lines": ["Press Start to begin paper trading " + names + "."]}
+        if self.data["state"] == "loading" and p.get("balance") is None:
+            return {"state": "busy", "title": "Starting", "lines": [self.doing]}
+        if self.data["state"] == "error" and p.get("balance") is None:
+            return {"state": "error", "title": "Waiting for prices", "lines": [self.data["text"]]}
+        lines = []
+        held = {x["coin"]: x for x in p.get("positions", [])}
+        for c in coins:
+            if c in held:
+                x = held[c]
+                lines.append(f"Holding a {x['side'].upper()} on {c} ({x['label']} risk), stop loss at {x['stop']:,.4g}."
+                             if x.get("stop") else f"Holding a {x['side'].upper()} on {c}.")
+            elif c in (p.get("signals") or {}):
+                v = p["signals"][c]
+                lines.append(f"Watching {c}: " + (
+                    f"the trend team leans up ({v:+.2f}). It buys at a 4-hour candle close when its rules allow." if v > 0
+                    else (f"the trend team leans down ({v:+.2f}). " +
+                          ("Safe mode doesn't short, so it stays out." if s["mode"] == "safe" else
+                           "It can short at a candle close when its rules allow.")) if v < 0
+                    else "no clear trend, so it stays out."))
+        for c in p.get("skipped", []):
+            lines.append(f"No prices for {c}.")
+        if self.scanner.state == "running":
+            lines.append("Scanning the market: " + self.scanner.progress)
+        live = self.live.status()
+        lines.append("Real money: " + ("ON (" + ("testnet practice" if live.get("testnet") else "REAL") + ")"
+                                       if live.get("enabled") else "off."))
+        return {"state": "running", "title": "Running", "lines": lines}
 
     def refresh_market(self):
         out = {}
@@ -223,7 +276,11 @@ class App:
                 "calendar": self.calendar(), "achievements": self.achievements,
                 "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else ""},
                 "copy": {a: {k: v for k, v in c.items() if k != "seen"} for a, c in copytrade.load().items()},
-                "research": self.research_state, "data": self.data, "confirm_word": CONFIRM_WORD,
+                "research": self.research_state, "data": self.data,
+                "activity": self.activity(), "feeds": feeds.snapshot(),
+                "server_time": time.time(),
+                "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
+                         "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
                 "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
 
     def calendar(self):
@@ -289,6 +346,14 @@ def make_handler(app: App, token: str):
                     s = S.load()
                     prev = copytrade.preview(prof, float(q.get("alloc", 10)), s, S.profile_from(s))
                     return self._send(200, {"profile": prof, "preview": prev})
+                if u.path == "/api/scan":
+                    return self._send(200, app.scanner.search(q.get("q", ""), q.get("view", "all"),
+                                                              q.get("sort", "score")))
+                if u.path == "/api/coin":
+                    try:
+                        return self._send(200, {"coin": app.scanner.coin(q["symbol"])})
+                    except Exception as exc:  # noqa: BLE001
+                        return self._send(200, {"error": f"Couldn't get daily prices for {q.get('symbol')}: {str(exc)[:120]}"})
                 if u.path == "/api/crowd":
                     from .traders import crowd_view, top_traders
                     return self._send(200, {"crowd": crowd_view(top_traders(), S.load()["coins"])})
@@ -321,6 +386,11 @@ def make_handler(app: App, token: str):
                 if b.get("on"):
                     return app.live_switch(True, str(b.get("confirm", "")).strip().upper() == CONFIRM_WORD)
                 return app.live_switch(False, False, close=bool(b.get("close")))
+            if p == "/api/scan":
+                if app.scanner.state == "running":
+                    return "Already scanning."
+                threading.Thread(target=lambda: app.scanner.run(), daemon=True).start()
+                return "Scanning the market (about a minute)."
             if p == "/api/retry":
                 app.retry_at, app.last_bar = 0.0, None
                 app.data = {"state": "loading", "text": "Trying again..."}

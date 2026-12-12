@@ -13,6 +13,7 @@ import json
 import time
 from collections import Counter
 
+from . import feeds
 from .net import fetch_json
 
 import numpy as np
@@ -25,11 +26,21 @@ PROFILE_URL = "https://app.hyperliquid.xyz/explorer/address/{}"
 _cache: dict = {}
 
 
+def _fetch_hl(url, body=None):
+    try:
+        data = fetch_json(url, body, timeout=60)
+    except Exception as exc:
+        feeds.record("hyperliquid", False, f"{type(exc).__name__}: {exc}")
+        raise
+    feeds.record("hyperliquid", True, "leaderboard" if body is None else body.get("type", ""))
+    return data
+
+
 def _get(url, ttl=300):
     hit = _cache.get(url)
     if hit and time.time() - hit[0] < ttl:
         return hit[1]
-    data = fetch_json(url, timeout=60)
+    data = _fetch_hl(url)
     _cache[url] = (time.time(), data)
     return data
 
@@ -39,7 +50,7 @@ def _post(body: dict, ttl=30):
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < ttl:
         return hit[1]
-    data = fetch_json(INFO_URL, body, timeout=30)
+    data = _fetch_hl(INFO_URL, body)
     _cache[key] = (time.time(), data)
     return data
 

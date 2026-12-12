@@ -13,6 +13,7 @@ import time
 
 import pandas as pd
 
+from . import feeds
 from .data import DATA_DIR, attach_funding
 from .engine import RiskProfile
 from .indicators import market_regime
@@ -64,10 +65,13 @@ def _from_sources(symbol, since, prefer=None):
         try:
             df = recent_candles(symbol, since, name)
             if not df.empty:
+                feeds.record(name, True, f"{symbol.replace('USDT', '')} 4-hour candles")
+                df.attrs["source"] = name
                 return df
             errors.append(f"{name}: no candles")
         except Exception as exc:  # noqa: BLE001 - try the next exchange
             errors.append(f"{name}: {type(exc).__name__} {str(exc)[:80]}")
+            feeds.record(name, False, f"{type(exc).__name__}: {str(exc)[:120]}")
     print("Price sources failed: " + " | ".join(errors))
     raise RuntimeError("Couldn't reach Binance, Bybit or OKX. Check your internet connection.")
 
@@ -105,6 +109,7 @@ def price_history(symbol: str, prefer: str | None = None) -> pd.DataFrame:
         if have.empty:
             raise
         fresh = pd.DataFrame()  # offline for now: keep working with what we have
+    source = fresh.attrs.get("source", "saved data") if not fresh.empty else "saved data"
     if not fresh.empty:
         api = pd.concat([pd.read_csv(cache, index_col=0, parse_dates=True), fresh]) if cache.exists() else fresh
         api = api[~api.index.duplicated(keep="last")].sort_index()
@@ -113,7 +118,9 @@ def price_history(symbol: str, prefer: str | None = None) -> pd.DataFrame:
         have = pd.concat([have, fresh]) if not have.empty else fresh
         have = have[~have.index.duplicated(keep="last")].sort_index()
     now = pd.Timestamp.now(tz="UTC")
-    return have[have.index + BAR <= now]  # drop the unfinished candle
+    out = have[have.index + BAR <= now]  # drop the unfinished candle
+    out.attrs["source"] = source
+    return out
 
 
 def current_market(symbol: str, exchange: str = "binance", offline: bool = False) -> pd.DataFrame:
@@ -123,10 +130,12 @@ def current_market(symbol: str, exchange: str = "binance", offline: bool = False
         return load_market(symbol, INTERVAL)
     t0 = time.time()
     df = price_history(symbol, prefer=exchange)
-    if len(df) < 6 * 300:
-        raise RuntimeError(f"Only {len(df)} candles for {symbol}: not enough history yet.")
+    source = df.attrs.get("source", "")
+    if len(df) < 6 * 200:
+        raise RuntimeError(f"Only {len(df)} candles for {symbol}: not enough history yet (needs about 200 days).")
     df = attach_funding(df, _funding(symbol, df.index))
     df.attrs["load_seconds"] = round(time.time() - t0, 1)
+    df.attrs["source"] = source
     return df
 
 

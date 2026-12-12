@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080b">
 <title>Trading Bot</title>
 <style>
 @property --c{syntax:'<color>';inherits:true;initial-value:#f2a600}
@@ -192,6 +193,56 @@ svg text{fill:var(--ink2);font-size:10px}
 .kv span{display:block;color:var(--ink2);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
 .kv b{font-size:15px}
 code{background:var(--soft);padding:1px 6px;border-radius:6px}
+/* OLED: true black, no glows, so pixels switch off */
+body.theme-oled{--bg:#000;--bg2:#000;--card:#000;--card-solid:#000;--ink:#e8e8e8;--ink2:#7a7a7a;--line:#161616;--line2:#262626;--soft:#0a0a0a;--shadow:none}
+body.theme-oled::before{display:none}
+body.theme-oled section,body.theme-oled header{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.theme-oled header{background:#000}
+body.theme-oled section:hover{box-shadow:none}
+body.theme-oled .dot{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 10%,transparent)}
+body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-shadow:none;border-color:#2a2a2a}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+.startbtn{--c:var(--accent);position:relative;width:132px;height:132px;border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000));
+  box-shadow:0 18px 40px -14px var(--c),inset 0 1px 0 rgba(255,255,255,.35);display:grid;place-items:center;transition:transform .3s var(--ease),box-shadow .4s,--c .6s}
+.startbtn:hover{transform:scale(1.04);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000))}
+.startbtn:active{transform:scale(.97)}
+.startbtn .lbl{font-size:20px;font-weight:750;letter-spacing:-.3px;line-height:1.1;text-align:center}
+.startbtn .lbl small{display:block;font-size:11px;font-weight:600;opacity:.85;letter-spacing:.4px;text-transform:uppercase;margin-top:3px}
+.startbtn::before,.startbtn::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--c);opacity:0}
+.startbtn.running{--c:var(--good)}
+.startbtn.running::before{animation:ring 2.4s var(--ease) infinite}
+.startbtn.running::after{animation:ring 2.4s var(--ease) 1.2s infinite}
+.startbtn.busy{--c:var(--amber)} .startbtn.busy::before{animation:ring 1.4s var(--ease) infinite}
+.startbtn.error{--c:var(--bad)}
+.startbtn.stopped{animation:nudge 3s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:0 18px 50px -8px var(--c),inset 0 1px 0 rgba(255,255,255,.35)}}
+.hero h3{margin:0 0 6px;font-size:26px;letter-spacing:-.6px}
+.hero ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.hero li{display:flex;gap:8px;align-items:flex-start;animation:fadein .5s var(--ease) both}
+.hero li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:8px}
+.clock{text-align:right;display:grid;gap:4px}
+.clock .mid{font-variant-numeric:tabular-nums}
+@media (max-width:900px){.hero{grid-template-columns:1fr;justify-items:start}.clock{text-align:left}}
+/* freshness + source line on every panel */
+.src{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line2);font-size:11px;color:var(--ink2);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.src .live{width:6px;height:6px;border-radius:50%;background:var(--good);display:inline-block;margin-right:4px;transition:background .3s}
+.src .live.old,.fdot.old{background:var(--amber)} .src .live.dead,.fdot.dead{background:var(--bad)}
+.fdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 10px currentColor}
+.src b{color:var(--ink);font-weight:600}
+.flash{animation:flash .9s var(--ease)}
+@keyframes flash{0%{background:color-mix(in srgb,var(--accent) 25%,transparent)}100%{background:transparent}}
+.score{display:inline-flex;align-items:center;gap:8px}
+.score .sb{width:64px;height:6px;border-radius:9px;background:var(--soft);border:1px solid var(--line);position:relative;overflow:hidden}
+.score .sb i{position:absolute;top:0;bottom:0;left:50%;border-radius:9px}
+.coinname{display:flex;align-items:center;gap:9px}
+.coinname img{width:20px;height:20px;border-radius:50%}
+.coinname .ph{width:20px;height:20px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:9px;font-weight:700;color:var(--ink2)}
+.search{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search input[type=search]{flex:1;min-width:220px;padding:11px 14px 11px 38px;border-radius:12px;font-size:15px;
+  background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238e94a0' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") 13px center no-repeat}
+.vote{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 @media (max-width:700px){main{padding:8px 14px 40px;grid-template-columns:1fr}header{padding:14px}.field{grid-template-columns:1fr}.field .help{grid-column:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}section{opacity:1;transform:none}}
 </style>
@@ -202,11 +253,20 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
   <div class="spacer"></div>
   <span class="pill load" id="dataPill" title=""><i></i><span>Connecting</span></span>
   <span class="badge" id="liveBadge">LIVE OFF</span>
-  <button id="pauseBtn">Pause</button>
   <button onclick="openDrawer()">✨ Customize</button>
 </header>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
 <main id="grid">
+
+<section data-panel="bot" class="wide">
+  <h2>Your bot</h2>
+  <div class="hero">
+    <button class="startbtn busy" id="startBtn"><span class="lbl" id="startLbl">…</span></button>
+    <div><h3 id="botTitle">Starting</h3><ul id="botLines"><li>Connecting to your bot...</li></ul></div>
+    <div class="clock"><span class="small muted">Next check</span><span class="mid" id="nextAt">--:--</span><span class="small muted" id="nextIn"></span></div>
+  </div>
+  <div class="src" data-src="prices"></div>
+</section>
 
 <section data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
   <h2>Getting started</h2>
@@ -226,6 +286,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
     <div class="light"><div class="dot amber" id="dotLive"></div><div><b>Real money today</b><div class="big" id="todayLive">Off</div></div></div>
     <div class="light"><div class="dot amber" id="dotMarket"></div><div><b>Market conditions</b><div id="marketText" class="muted"><span class="skel">&nbsp;</span></div></div></div>
   </div>
+  <div class="src" data-src="prices"></div>
 </section>
 
 <section data-panel="balance">
@@ -234,6 +295,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
   <div class="row"><span id="balChange" class="muted small"></span></div>
   <div class="chartbox" id="chartbox"><svg id="chart" viewBox="0 0 400 150" width="100%" height="150" preserveAspectRatio="none"></svg><div class="tip" id="tip"></div></div>
   <div id="liveBal" class="muted small"></div>
+  <div class="src" data-src="prices"></div>
 </section>
 
 <section data-panel="risk">
@@ -243,12 +305,14 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
   <div id="targetBox" style="display:none;margin-top:10px"><span class="small muted">Profit target reached</span> <b id="tgtPct">0%</b><div class="bar full"><div id="tgtBar" style="width:0"></div></div></div>
   <div class="kv"><div><span>Money in trades</span><b class="num" id="inTrades">0.00</b></div><div><span>If every stop hits</span><b class="num" id="atRisk">0.00</b></div><div><span>Daily max loss</span><b id="dlim">-</b></div></div>
   <div class="small muted" id="histRisk" style="margin-top:12px"></div>
+  <div class="src" data-src="prices"></div>
 </section>
 
 <section data-panel="trades" class="wide">
   <h2>Open trades <span class="hint">with risk ratings</span></h2>
   <div class="tablewrap"><table><thead><tr><th>Where</th><th>Coin</th><th>Side</th><th>Size</th><th>Leverage</th><th>Entry</th><th>Now</th><th>Stop loss</th><th>If stop hits</th><th>Risk</th></tr></thead>
   <tbody id="tradesBody"></tbody></table></div>
+  <div class="src" data-src="prices"></div>
 </section>
 
 <section data-panel="controls">
@@ -276,6 +340,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
   <div class="tabs"><button class="sel" data-cal="paper">Paper</button><button data-cal="live">Real</button></div>
   <div class="cal" id="cal"></div>
   <div class="small muted" id="calInfo" style="margin-top:6px"></div>
+  <div class="src" data-src="account"></div>
 </section>
 
 <section data-panel="achievements" class="wide">
@@ -289,12 +354,14 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
     <select id="g_cat"><option value="paper">Paper</option><option value="real">Real</option></select>
     <button class="primary" onclick="addGoal()">Add goal</button>
   </div>
+  <div class="src" data-src="account"></div>
 </section>
 
 <section data-panel="market" class="wide">
   <h2>Market right now <span class="hint">what the bot sees</span></h2>
   <div class="tablewrap"><table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Volatility</th><th>Volume</th><th>Bot's team vote</th><th>Top traders</th><th>Caution</th></tr></thead>
   <tbody id="marketBody"></tbody></table></div>
+  <div class="src" data-src="prices"></div>
 </section>
 
 <section data-panel="traders" class="wide">
@@ -305,6 +372,28 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
   <div class="tablewrap"><table><thead><tr><th>#</th><th>Trader</th><th>Account</th><th>Return</th><th>Profit</th><th>All-time profit</th><th>Copying</th></tr></thead>
   <tbody id="tradersBody"></tbody></table></div>
   <div class="small muted">Leaderboards show who did well recently. Many leaders took big risks and later lost a lot, so check drawdown and risk before copying.</div>
+  <div class="src" data-src="traders"></div>
+</section>
+
+<section data-panel="scanner" class="wide">
+  <h2>Coin scanner <span class="hint">thousands of coins from 8 exchanges + CoinGecko. Click a coin for details</span></h2>
+  <div class="search">
+    <input type="search" id="q" placeholder="Search any coin: name or symbol (e.g. solana, PEPE, link)" autocomplete="off">
+    <div class="seg" id="viewSeg"><button class="sel" data-v="buy">Worth a look</button><button data-v="bybit">On Bybit</button><button data-v="all">All coins</button></div>
+    <select id="sortSel"><option value="score">Best trend first</option><option value="volume">Most traded</option><option value="change">Biggest 24h gain</option><option value="cap">Biggest market cap</option></select>
+    <button onclick="scanNow(this)">↻ Scan now</button>
+  </div>
+  <div class="small muted" id="scanInfo" style="margin:10px 0 2px"></div>
+  <div class="tablewrap"><table><thead><tr><th>Coin</th><th>Price</th><th>24h</th><th>7 days</th><th>Traded 24h</th><th>Market cap</th><th>Trend</th><th>Risk</th><th>Where</th></tr></thead>
+  <tbody id="scanBody"></tbody></table></div>
+  <div class="small muted" style="margin-top:10px">The trend score is 5 simple trend checks on daily prices (the same idea as the bot's trend team). It's a signal, not a promise. In our tests trend rules worked on big coins but were unreliable on small and meme coins after fees. The bot only trades coins listed on Bybit.</div>
+  <div class="src" data-src="scan"></div>
+</section>
+
+<section data-panel="sources" class="wide">
+  <h2>Data sources <span class="hint">where every number comes from</span></h2>
+  <div id="feedList"></div>
+  <div class="src" data-src="sync"></div>
 </section>
 
 <section data-panel="notes">
@@ -346,7 +435,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
 <div class="drawer" id="drawer">
   <div class="row"><h2 style="margin:0;font-size:16px">Make it yours</h2><div class="spacer"></div><button onclick="closeDrawer()">Close</button></div>
   <div class="field"><label>Your name</label><input id="u_name">
-    <label>Theme</label><select id="u_theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+    <label>Theme</label><select id="u_theme"><option value="dark">Dark</option><option value="oled">Ultra dark (OLED black)</option><option value="light">Light</option></select>
     <label>Accent color</label><div><div class="swatches" id="swatches"></div><input type="color" id="u_accent"></div>
     <label>Good day color</label><input type="color" id="u_good">
     <label>Okay day color</label><input type="color" id="u_amber">
@@ -368,7 +457,7 @@ const fmt=(x,d=2)=>x==null||isNaN(x)?"-":Number(x).toLocaleString(undefined,{min
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -392,7 +481,8 @@ function nextCandle(){const now=new Date();const n=new Date(now);n.setUTCMinutes
 
 function applyUI(ui){
   if(localStorage.getItem("hideWelcome"))ui.hidden=[...new Set([...(ui.hidden||[]),"welcome"])];
-  document.body.classList.toggle("theme-light",ui.theme==="light");
+  document.body.classList.toggle("theme-light",ui.theme==="light");document.body.classList.toggle("theme-oled",ui.theme==="oled");
+  document.querySelector('meta[name=theme-color]')?.setAttribute("content",ui.theme==="oled"?"#000":ui.theme==="light"?"#f3f4f7":"#07080b");
   const r=document.documentElement.style;r.setProperty("--accent",ui.accent);r.setProperty("--good",ui.good);r.setProperty("--bad",ui.bad);r.setProperty("--amber",ui.amber);
   const grid=$("grid"),secs=[...grid.children];
   const order=(ui.order&&ui.order.length?ui.order:[]).concat(secs.map(s=>s.dataset.panel).filter(p=>!(ui.order||[]).includes(p)));
@@ -418,7 +508,7 @@ function render(){
   const nc=nextCandle();$("nextBar").textContent=`next 4-hour candle in ${nc.text}`;$("wNext").textContent=nc.text;$("wMoney").textContent=fmt(s.max_money,0);
   const live=S.live||{};
   const lb=$("liveBadge");lb.textContent=live.enabled?(live.testnet?"LIVE: TESTNET":"LIVE: REAL MONEY"):"LIVE OFF";lb.className="badge"+(live.enabled?(live.testnet?" test":" on"):"");
-  $("pauseBtn").textContent=s.paused?"Resume":"Pause";
+  renderBot();renderFeeds();renderSrc();
   // today lights
   lightSet($("dotPaper"),p.balance==null?"amber":S.today.paper.light);
   if(p.balance!=null){const tp=S.today.paper.pct||0;countTo($("todayPaper"),tp,v=>pct(v));$("todayPaper").className="big num "+(tp>0.00005?"pos":tp<-0.00005?"neg":"")}
@@ -523,8 +613,75 @@ function renderSettings(){
   $("x_exchange").value=s.live_exchange;$("x_testnet").value=String(s.live_testnet);$("x_close").value=String(s.live_close_on_off);
 }
 
+// ----- bot hero
+function renderBot(){const a=S.activity||{state:"busy",title:"Starting",lines:[]};
+  const b=$("startBtn");b.className="startbtn "+a.state;
+  $("startLbl").innerHTML=a.state==="stopped"?"Start<small>paper trading</small>":a.state==="running"?"Running<small>tap to stop</small>":a.state==="error"?"Waiting<small>tap to stop</small>":"Starting<small>one moment</small>";
+  $("botTitle").textContent=a.title;
+  setHTML($("botLines"),a.lines.map(l=>`<li>${esc(l)}</li>`).join(""),false)}
+// ----- freshness: exact time + "x ago", updated every second
+let syncedAt=0,serverSkew=0,tradersAt=null;
+function ago(ts){if(!ts)return "never";const s=Math.max(0,Math.round((Date.now()-ts)/1000));return s<5?"just now":s<60?s+"s ago":s<3600?Math.floor(s/60)+"m "+(s%60)+"s ago":Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m ago"}
+function exact(ts){return ts?new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"-"}
+const FEEDNAME=k=>({binance:"Binance",bybit:"Bybit",okx:"OKX",kucoin:"KuCoin",gate:"Gate",kraken:"Kraken",coinbase:"Coinbase",mexc:"MEXC",coingecko:"CoinGecko",hyperliquid:"Hyperliquid","saved data":"saved prices on this computer"}[k]||k);
+function srcInfo(key){const p=S.paper||{};
+  if(key==="prices"){const srcs=[...new Set(Object.values(p.sources||{}).filter(Boolean))].map(FEEDNAME);
+    const lc=p.last_candle?new Date(new Date(p.last_candle).getTime()+4*3600e3):null;
+    return {ts:p.updated?Date.parse(p.updated):null,what:"Prices",source:srcs.join(", ")||"-",extra:lc?`latest 4-hour candle closed ${lc.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`:""}}
+  if(key==="account")return {ts:p.updated?Date.parse(p.updated):null,what:"Account",source:"your paper account on this computer"+(S.live&&S.live.enabled?" + Bybit":"")};
+  if(key==="traders"){const f=(S.feeds||[]).find(x=>x.key==="hyperliquid");return {ts:f&&f.last_ok?f.last_ok*1000:null,what:"Traders",source:"Hyperliquid public API",extra:"server refreshes every 5 min"}}
+  if(key==="scan"){const ok=(S.feeds||[]).filter(f=>["binance","bybit","okx","kucoin","gate","kraken","coinbase","mexc","coingecko"].includes(f.key)&&f.status==="ok").map(f=>f.name);
+    return {ts:S.scan&&S.scan.updated?Date.parse(S.scan.updated):null,what:"Scan",source:ok.join(", ")||"-",extra:"full re-scan every 30 min"}}
+  if(key==="sync")return {ts:syncedAt,what:"Dashboard synced with the bot",source:"your computer (127.0.0.1)",extra:"every 5 seconds"};
+  return {}}
+function renderSrc(){document.querySelectorAll(".src[data-src]").forEach(el=>{const i=srcInfo(el.dataset.src);
+  const html=`<span><span class="live" data-age="${i.ts||""}"></span>${i.what} updated <b>${exact(i.ts)}</b> · <span data-ago="${i.ts||""}">${ago(i.ts)}</span></span><span>Source: <b>${esc(i.source)}</b></span>${i.extra?`<span>${esc(i.extra)}</span>`:""}`;
+  if(el._h!==html){const changed=el._h&&el._ts!==i.ts;el._h=html;el._ts=i.ts;el.innerHTML=html;if(changed){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}})}
+function tickClock(){document.querySelectorAll("[data-ago]").forEach(e=>{const t=+e.dataset.ago;e.textContent=ago(t||null)});
+  document.querySelectorAll(".live[data-age]").forEach(e=>{const t=+e.dataset.age;const s=t?(Date.now()-t)/1000:1e9;e.className="live"+(s<5*3600?"":s<9*3600?" old":" dead")});
+  const nc=nextCandle();$("nextAt").textContent=nc.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  const sec=Math.max(0,Math.round((nc.at-new Date())/1000));$("nextIn").textContent=`in ${Math.floor(sec/3600)}h ${String(Math.floor(sec%3600/60)).padStart(2,"0")}m ${String(sec%60).padStart(2,"0")}s`;
+  $("nextBar").textContent=`next 4-hour candle in ${nc.text}`}
+setInterval(tickClock,1000);
+function renderFeeds(){const f=S.feeds||[];
+  setHTML($("feedList"),f.length?`<table><thead><tr><th></th><th>Source</th><th>Used for</th><th>Last success</th><th>Status</th></tr></thead><tbody>${f.map(x=>`<tr title="${esc(x.error||x.detail)}"><td><span class="fdot ${x.status==="ok"?"":x.status==="error"?"dead":"old"}"></span></td><td><a href="${x.url}" target="_blank" rel="noopener">${esc(x.name)}</a></td><td class="small">${esc(x.what)}${x.error?`<div class="neg small">Last try failed: ${esc(x.error.slice(0,90))}</div>`:""}</td><td class="small num">${exact(x.last_ok?x.last_ok*1000:null)}<br><span class="muted" data-ago="${x.last_ok?x.last_ok*1000:""}">${ago(x.last_ok?x.last_ok*1000:null)}</span></td><td class="small">${x.status==="ok"?'<span class="chip LOW">Working</span>':x.status==="error"?'<span class="chip HIGH">Not reachable</span>':'<span class="chip MEDIUM">Waiting</span>'}</td></tr>`).join("")}</tbody></table>`:emptyRow(5,"🔌","Sources appear here after the first download."),false)}
+// ----- scanner
+let scanView="buy",scanRows=[],scanTimer=null;
+async function loadScan(){const q=$("q").value;let r;try{r=await get(`/api/scan?q=${encodeURIComponent(q)}&view=${scanView}&sort=${$("sortSel").value}`)}catch(e){return}
+  scanRows=r.coins;
+  $("scanInfo").textContent=r.all?`Showing ${Math.min(r.total,r.coins.length)} of ${r.total.toLocaleString()} matching coins (${r.all.toLocaleString()} scanned).`+(r.state==="running"?" Scanning now: "+r.progress:""):(r.state==="running"?"First scan running: "+r.progress:r.state==="failed"?"Scan failed: "+r.progress+" Try Scan now.":"The first scan starts a few seconds after the bot starts.");
+  setHTML($("scanBody"),r.coins.map((c,i)=>{const sc=c.score;const w=sc==null?0:Math.abs(sc)*50;
+    const bar=sc==null?`<span class="muted small">${c.on_bybit?"click to score":"not scored"}</span>`:`<span class="score"><span class="sb"><i style="${sc>=0?"left:50%":"right:50%;left:auto"};width:${w}%;background:${sc>=0.2?"var(--good)":sc<=-0.2?"var(--bad)":"var(--amber)"}"></i></span><span class="small">${esc(c.verdict)}</span></span>`;
+    const ex=Object.keys(c.exchanges||{});
+    return `<tr class="click" onclick="openCoin('${esc(c.symbol)}')"><td><div class="coinname">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}<div><b>${esc(c.symbol)}</b> <span class="muted small">${esc(c.name&&c.name!==c.symbol?c.name:"")}</span>${c.rank?`<span class="muted small"> · #${c.rank}</span>`:""}${c.market_cap&&c.market_cap<1e9?' <span class="chip MEDIUM" title="Under $1B market cap: trend signals were unreliable on small coins in our tests">small</span>':""}</div></div></td>
+    <td class="num">${price(c.price)}</td><td class="num ${c.change24>=0?"pos":"neg"}">${pct(c.change24,1)}</td><td class="num ${(c.change7d||0)>=0?"pos":"neg"}">${c.change7d!=null?pct(c.change7d,1):"<span class='muted'>n/a</span>"}</td>
+    <td class="num">$${big(c.volume_usd)}</td><td class="num">${c.market_cap?"$"+big(c.market_cap):"<span class='muted'>n/a</span>"}</td><td>${bar}</td>
+    <td>${c.risk&&c.risk!=="UNKNOWN"?`<span class="chip ${c.risk.split(" ")[0]}">${c.risk}</span>`:"<span class='muted small'>n/a</span>"}</td>
+    <td class="small">${c.on_bybit?'<span class="chip LOW">Bybit ✓</span> ':""}<span class="muted">${ex.length} exchange${ex.length===1?"":"s"}</span></td></tr>`}).join("")||emptyRow(9,"🔎",r.all?"No coins match. Try another name, or switch to All coins.":"Scanning the market... results appear here in about a minute."))}
+const big=x=>x==null?"-":x>=1e9?(x/1e9).toFixed(2)+"B":x>=1e6?(x/1e6).toFixed(1)+"M":x>=1e3?(x/1e3).toFixed(0)+"K":Math.round(x);
+$("q").oninput=()=>{clearTimeout(scanTimer);scanTimer=setTimeout(loadScan,220)};
+$("sortSel").onchange=loadScan;
+document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#viewSeg button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");scanView=b.dataset.v;loadScan()});
+async function scanNow(btn){const r=await busy(btn,()=>post("/api/scan",{}));toast(r.message);setTimeout(loadScan,1500)}
+function spark(v){if(!v||v.length<2)return "";const mn=Math.min(...v),mx=Math.max(...v),W=600,H=120;const x=i=>i*W/(v.length-1),y=t=>H-4-(mx===mn?.5:(t-mn)/(mx-mn))*(H-8);
+  const d=v.map((t,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(t).toFixed(1)).join("");const up=v.at(-1)>=v[0];
+  return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><path d="${d} L${W},${H} L0,${H}Z" fill="${up?"var(--good)":"var(--bad)"}" opacity=".12"/><path class="line draw" d="${d}" style="stroke:${up?"var(--good)":"var(--bad)"};stroke-dasharray:3000;stroke-dashoffset:3000" vector-effect="non-scaling-stroke"/></svg></div>`}
+async function openCoin(sym){modal(`<h2>${esc(sym)}</h2><p class="muted">Getting 220 days of daily prices...</p>`);
+  const r=await get("/api/coin?symbol="+encodeURIComponent(sym));if(r.error){modal(`<h2>${esc(sym)}</h2><p>${esc(r.error)}</p><button onclick="closeModal()">Close</button>`);return}
+  const c=r.coin,mine=S.settings.coins.includes(c.symbol);const ex=Object.entries(c.exchanges||{}).sort((a,b)=>b[1].volume_usd-a[1].volume_usd);
+  modal(`<div class="coinname">${c.image?`<img src="${esc(c.image)}" style="width:32px;height:32px">`:""}<h2 style="margin:0">${esc(c.name||c.symbol)} <span class="muted">${esc(c.symbol)}</span></h2></div>
+  <div class="kv"><div><span>Price</span><b>${price(c.price)}</b></div><div><span>24h</span><b class="${(c.change24||0)>=0?"pos":"neg"}">${pct(c.change24,1)}</b></div><div><span>30 days</span><b class="${(c.ret30||0)>=0?"pos":"neg"}">${pct(c.ret30,1)}</b></div><div><span>From 90-day high</span><b>${pct(c.from_high,0)}</b></div><div><span>Yearly swings</span><b>${c.vol_year!=null?Math.round(c.vol_year*100)+"%":"-"}</b></div><div><span>Market cap</span><b>${c.market_cap?"$"+big(c.market_cap):"n/a"}</b></div></div>
+  ${spark(c.spark)}<div class="small muted">Last 90 days, daily closes from ${esc(FEEDNAME(c.score_source||""))}${c.scored_at?" · scored "+exact(Date.parse(c.scored_at)):""}</div>
+  <h3>Trend check: <span class="${c.score>=0.2?"pos":c.score<=-0.2?"neg":""}">${esc(c.verdict)}</span> <span class="chip ${(c.risk||"MEDIUM").split(" ")[0]}">${esc(c.risk||"")} risk</span></h3>
+  ${Object.entries(c.votes||{}).map(([k,v])=>`<div class="vote"><span>${esc(k)}</span><b class="${v>0?"pos":v<0?"neg":"muted"}">${v>0?"Yes ▲":v<0?"No ▼":"Middle"}</b></div>`).join("")}
+  ${c.note?`<p class="small">${esc(c.note)}</p>`:""}
+  <h3>Where it trades</h3><div class="small">${ex.length?ex.map(([k,e])=>`<div class="vote"><span>${esc(FEEDNAME(k))} <span class="muted">${esc(e.pair)}</span></span><span class="num">${price(e.price)} · $${big(e.volume_usd)} /24h</span></div>`).join(""):"<span class='muted'>No exchange price found.</span>"}</div>
+  <div class="row" style="margin-top:16px">${c.on_bybit?(mine?`<span class="chip LOW">Already in your coins</span>`:`<button class="primary" onclick="addCoin('${esc(c.symbol)}')">＋ Add ${esc(c.symbol)} to my coins</button>`):`<span class="small muted">Not on Bybit, so the bot can't trade it.</span>`}<div class="spacer"></div><button onclick="closeModal()">Close</button></div>
+  <p class="small muted">This is a trend signal, not financial advice or a promise. Prices and volumes come from the exchanges listed; names and market cap from CoinGecko.</p>`)}
+async function addCoin(sym){if(!confirm(`Add ${sym}? Paper trading restarts with your current settings and ${fmt(S.settings.max_money,0)} pretend USDT (current paper results are cleared).`))return;const cs=S.settings.coins.concat(sym);const r=await post("/api/settings",{coins:cs});
+  if(r.ok){await post("/api/paper_reset",{});toast(`${sym} added. Paper trading restarted with ${cs.join(", ")}.`,"good")}else toast(r.message);closeModal();refresh()}
 let lost=false;
-async function refresh(){try{S=await get("/api/status");if(lost){lost=false;toast("Reconnected to the bot.","good")}render()}catch(e){if(!lost&&S){lost=true;toast("Lost connection to the bot. Is its window still open?","bad")}$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
+async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(lost){lost=false;toast("Reconnected to the bot.","good")}render()}catch(e){if(!lost&&S){lost=true;toast("Lost connection to the bot. Is its window still open?","bad")}$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
 async function retryNow(btn){await busy(btn,()=>post("/api/retry",{}));toast("Trying again...");setTimeout(refresh,1500)}
 
 // actions
@@ -538,7 +695,10 @@ async function saveTelegram(){const r=await post("/api/telegram",{token:$("t_tok
 async function preset(action){let name=$("presetSel").value;if(action==="save"){name=prompt("Name for this preset (e.g. 'Chill weekend')");if(!name)return}if(!name)return;const r=await post("/api/presets",{action,name});toast(r.message);refresh()}
 async function addGoal(){const r=await post("/api/goals",{action:"add",goal:{name:$("g_name").value,type:$("g_type").value,target:$("g_target").value,category:$("g_cat").value}});toast(r.message);refresh()}
 async function delGoal(i){await post("/api/goals",{action:"delete",index:i});refresh()}
-$("pauseBtn").onclick=async()=>{const r=await post(S.settings.paused?"/api/resume":"/api/pause",{});toast(r.message);refresh()};
+$("startBtn").onclick=async()=>{if(!S)return;const stop=!S.settings.paused;
+  if(stop&&!confirm("Stop the bot? It closes its paper trades and stops trading until you press Start again."))return;
+  $("startBtn").className="startbtn busy";$("startLbl").innerHTML="…";
+  const r=await post(stop?"/api/pause":"/api/resume",{});toast(stop?"Bot stopped. Press Start to begin again.":"Bot started. It checks the market every 4 hours.","good");refresh()};
 $("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Turn off real-money trading?</h2><p>The bot stops opening new trades.</p>
   <label><input type="checkbox" id="m_close"> Also close all open trades now</label><div class="row" style="margin-top:14px"><button class="danger" onclick="liveOff()">Turn OFF</button><button onclick="closeModal()">Cancel</button></div>`)}
   else{const s=S.settings;modal(`<h2>Turn on ${s.live_testnet?"TESTNET (practice money)":"<span class='neg'>REAL-MONEY</span>"} trading?</h2>
@@ -608,7 +768,7 @@ document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.
 window.addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>4),{passive:true});
 // sections animate in once; after that, hovering is the only motion
 setTimeout(()=>document.querySelectorAll("section").forEach(s=>{s.style.animation="none";s.style.opacity=1;s.style.transform="none"}),1600);
-refresh().then(()=>loadTraders());setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
+refresh().then(()=>{loadTraders();loadScan();tickClock()});setInterval(()=>{if(!document.hidden&&!$("q").value)loadScan()},30000);setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
 </script>
 </body>
 </html>

@@ -33,4 +33,17 @@ try:
 except Exception as exc:  # noqa: BLE001
     print(f"hyperliquid: FAILED {type(exc).__name__}: {str(exc)[:200]}")
 
-sys.exit(0 if ok_prices and ok_hl else 1)
+ok_scan = False
+try:
+    from tradingbot import feeds, scanner
+    sc = scanner.Scanner()
+    sc.run(score_top=5)
+    for f in feeds.snapshot():
+        print(f"feed {f['name']}: {f['status']} {f['detail'] or f['error']}")
+    top = sc.search(view="buy")["coins"][:5]
+    print("scanner:", sc.progress, "| worth a look:", [(c["symbol"], c["verdict"]) for c in top])
+    ok_scan = len(sc.coins) > 300
+except Exception as exc:  # noqa: BLE001
+    print(f"scanner: FAILED {type(exc).__name__}: {str(exc)[:200]}")
+
+sys.exit(0 if ok_prices and ok_hl and ok_scan else 1)
