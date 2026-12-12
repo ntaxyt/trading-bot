@@ -28,12 +28,12 @@ body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg);
 body::before{content:"";position:fixed;inset:-20vh -10vw auto;height:80vh;z-index:-1;pointer-events:none;
   background:radial-gradient(40vw 30vh at 15% 20%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),
              radial-gradient(35vw 30vh at 85% 0%,color-mix(in srgb,var(--good) 12%,transparent),transparent 70%);
-  filter:blur(20px);opacity:.9;animation:drift 22s ease-in-out infinite alternate}
+  opacity:.9;animation:drift 22s ease-in-out infinite alternate;will-change:transform;contain:strict}
 @keyframes drift{to{transform:translate3d(3vw,4vh,0) scale(1.05)}}
 /* ambient aurora: a slow second light that takes the day's mood */
 body::after{content:"";position:fixed;right:-15vw;bottom:-25vh;width:60vw;height:60vh;z-index:-1;pointer-events:none;border-radius:50%;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--mood,var(--accent)) 16%,transparent),transparent);
-  filter:blur(40px);animation:drift2 30s ease-in-out infinite alternate;transition:background 2s}
+  animation:drift2 30s ease-in-out infinite alternate;will-change:transform;contain:strict;transition:background 2s}
 @keyframes drift2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-8vw,-6vh,0) scale(1.12)}100%{transform:translate3d(-14vw,2vh,0) scale(.95)}}
 body.day-up{--mood:var(--good)}body.day-down{--mood:var(--bad)}
 /* soft spotlight that follows the pointer across panels */
@@ -84,7 +84,6 @@ input[type=color]{padding:2px;width:42px;height:32px;cursor:pointer}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;grid-auto-flow:row dense;padding:8px 28px 56px;max-width:1600px;margin:0 auto}
 section{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;min-width:0;box-shadow:var(--shadow);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   transition:border-color .3s,box-shadow .35s var(--ease),transform .35s var(--ease)}
 section:hover{border-color:var(--line2);box-shadow:var(--shadow),0 18px 40px -22px color-mix(in srgb,var(--accent) 45%,transparent)}
 section.dragover{border-color:var(--accent);transform:scale(.99)}
@@ -293,6 +292,9 @@ body.phone .phonebadge{display:inline-flex}
 .ww span{font-size:11px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.4px}.ww b{font-size:15px}.ww small{color:var(--ink2);font-size:12px}
 .ww .coins{grid-column:1/-1}.ww .cl{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .ww .cl div{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.updpill{display:none;font-size:12px;font-weight:650;padding:6px 12px;border-radius:99px;border:0;background:var(--fill);color:var(--on-fill);cursor:pointer;animation:fadein .5s var(--ease)}
+.updpill.show{display:inline-flex}
+body.scrolling section::after{opacity:0!important}body.scrolling section,body.scrolling .tcard,body.scrolling .hstats div{pointer-events:none}
 .ver{font-size:11px;color:var(--ink2);opacity:.6;padding:2px 12px 0}
 .linkbtn:hover{color:var(--ink);background:var(--soft)}
 .runchip{display:none;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer}
@@ -426,6 +428,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <button class="iconbtn menubtn" onclick="document.body.classList.toggle('side-open')" title="Menu">☰</button>
   <div class="pagetitle" id="pageTitle">Home</div>
   <div class="spacer"></div>
+  <button class="updpill" id="updPill" onclick="showUpdate()" title="A new version of the bot is ready">Update available</button>
   <span class="phonebadge" title="You're viewing the bot from your phone">iPhone</span>
   <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title=""><i></i><span>Connecting</span></span>
@@ -648,7 +651,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
 
 <section data-page="settings" data-panel="settings" class="wide">
   <h2>Settings</h2>
-  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone</button><button data-set="tools">Tests &amp; tools</button></div>
+  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone</button><button data-set="updates">Updates</button><button data-set="tools">Tests &amp; tools</button></div>
   <div id="set_all"></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
@@ -668,6 +671,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
     <button class="primary" onclick="saveTelegram()">Save Telegram</button> <span class="small muted" id="tgState"></span>
   </div>
   <div id="set_phone" style="display:none"><div id="phoneBox"><p class="muted small">Loading…</p></div></div>
+  <div id="set_updates" style="display:none"><div id="updBox"></div></div>
   <div id="set_tools" style="display:none">
     <div class="row"><button onclick="post('/api/research',{}).then(r=>toast(r.message))">Run all tests (backtests)</button>
       <a class="btn" href="/report" target="_blank">Open results report</a></div>
@@ -746,7 +750,7 @@ function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcom
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
 
 function lightSet(el,c){el.className="dot "+c}
-function render(){try{renderWW()}catch(e){console.error(e)}
+function render(){try{renderWW();renderUpd()}catch(e){console.error(e)}
   const s=S.settings, p=S.paper||{}, a=p.account||{};
   if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
   $("greet").textContent=greet(s.your_name);
@@ -1040,6 +1044,24 @@ function renderWW(){if(!S)return;const s=S.settings,live=S.live||{},real=!!live.
    <div><span>Prices from</span><b>${esc(((S.paper&&S.paper.sources)?[...new Set(Object.values(S.paper.sources).filter(Boolean))].join(", "):"")||"Binance, Bybit or OKX")}</b><small>4-hour candles</small></div>
    <div class="coins"><span>Coins it trades (${(s.coins||[]).length})</span><div class="cl">${coins||"<small>None chosen</small>"}</div></div>`;
   document.querySelectorAll(".ww").forEach(el=>{if(el._h!==html){el._h=html;el.innerHTML=html}})}
+// ================= updates
+function renderUpd(){const u=S&&S.update;if(!u)return;$("updPill").classList.toggle("show",!!u.available);if($("set_updates").style.display!=="none")renderUpdBox()}
+function renderUpdBox(){const u=(S&&S.update)||{};const box=$("updBox");const h=`<p style="margin-top:0">You have version <b>${esc(u.current)}</b>. ${u.available?`Version <b>${esc(u.latest)}</b> is ready.`:u.latest?"That's the latest.":""}</p>
+  <p class="small muted">The bot checks for updates every few hours. Updating keeps your settings, keys, journal, balances and phone access, saves a backup of the old version, and restarts the bot by itself.</p>
+  <div class="row">${u.available?`<button class="primary" onclick="doUpdate(this)">Update now</button>`:""}<button onclick="updAct('check')">Check now</button></div>
+  ${u.error?`<p class="small neg">${esc(u.error)}</p>`:""}
+  ${PHONE?"":`<details style="margin-top:14px"${u.error&&!u.token_set?" open":""}><summary class="small">Private repository? Add a read-only GitHub key</summary>
+   <ol class="steps"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub > New fine-grained token</a>.</li>
+   <li>Name: "Trading bot updates". Repository access: <b>Only select repositories</b> > trading-bot.</li>
+   <li>Permissions > Repository > <b>Contents: Read-only</b>. Nothing else. Click Generate and copy it.</li></ol>
+   <div class="row"><input id="u_tok" type="password" placeholder="github_pat_..." style="flex:1;min-width:200px"><button onclick="updAct('token',{token:$('u_tok').value})">Save key</button></div>
+   <p class="small muted">${u.token_set?"A key is saved on this computer.":"The key stays on this computer."}</p></details>`}`;
+  if(box._h!==h){box._h=h;box.innerHTML=h}}
+async function updAct(action,extra){const b=Object.assign({action},extra||{});if(!await secure(b))return;const r=await post("/api/update",b);toast(r.message,r.ok?"info":"bad");refresh()}
+function showUpdate(){const u=S.update;modal(`<h2>Version ${esc(u.latest)} is ready</h2><p>You have ${esc(u.current)}. Updating takes about 10 seconds. Your settings, keys, journal and balances stay exactly as they are, and the bot restarts by itself.</p>
+  <div class="row" style="margin-top:14px"><button class="primary" onclick="doUpdate(this)">Update now</button><button onclick="closeModal()">Later</button></div>`)}
+async function doUpdate(btn){const b={action:"install"};if(!await secure(b))return;btn&&btn.classList.add("busy");const r=await post("/api/update",b);toast(r.message,r.ok?"good":"bad");
+  if(r.ok){closeModal();let n=0;const t=setInterval(async()=>{n++;try{const s=await (await fetch("/api/hello")).json();if(s.version!==PAGE_VERSION){clearInterval(t);location.reload()}}catch(e){}if(n>60)clearInterval(t)},2000)}else btn&&btn.classList.remove("busy")}
 // ================= live trades
 let TB=null;
 function tchart(t,h=86,big=false){const c=t.chart;if(!c||!c.p||c.p.length<2)return `<svg viewBox="0 0 300 ${h}"></svg>`;
@@ -1199,7 +1221,7 @@ async function stopCopy(a){const r=await post("/api/copy",{address:a,enabled:fal
 // tabs
 document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-cal]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");calTab=b.dataset.cal;renderCalendar()});
 document.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-ach]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");achTab=b.dataset.ach;$("achList")._h="";renderAch();$("achList").classList.remove("fade");void $("achList").offsetWidth;$("achList").classList.add("fade")});
-document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","phone","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none");if(b.dataset.set==="phone")loadPhone()});
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");["all","exchange","telegram","phone","updates","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none");if(b.dataset.set==="phone")loadPhone();if(b.dataset.set==="updates")renderUpdBox()});
 
 // customize
 function openDrawer(){fillDrawer();$("drawer").classList.add("show");$("scrim").classList.add("show")}
@@ -1224,7 +1246,9 @@ document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.
 
 window.addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>4),{passive:true});
 // sections animate in once; after that, hovering is the only motion
-document.addEventListener("pointermove",e=>{const sec=e.target.closest&&e.target.closest("section");if(!sec)return;const r=sec.getBoundingClientRect();sec.style.setProperty("--mx",(e.clientX-r.left)+"px");sec.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
+let pmRaf=0,pmE=null;document.addEventListener("pointermove",e=>{pmE=e;if(pmRaf)return;pmRaf=requestAnimationFrame(()=>{pmRaf=0;const ev=pmE;const sec=ev.target.closest&&ev.target.closest("section");if(!sec)return;const r=sec.getBoundingClientRect();sec.style.setProperty("--mx",(ev.clientX-r.left)+"px");sec.style.setProperty("--my",(ev.clientY-r.top)+"px")})},{passive:true});
+// while scrolling: pause hover effects so the page only moves, never repaints
+let scT=0;window.addEventListener("scroll",()=>{if(!document.body.classList.contains("scrolling"))document.body.classList.add("scrolling");clearTimeout(scT);scT=setTimeout(()=>document.body.classList.remove("scrolling"),140)},{passive:true});
 tickHome();refresh().then(()=>{showPage(page,"");loadTraders();loadScan();tickClock();if(!localStorage.getItem("seenKeys")&&matchMedia("(hover:hover)").matches){localStorage.setItem("seenKeys","1");setTimeout(()=>toast(`Tip: press ? for keyboard shortcuts. ${MOD} K searches coins.`,"info"),2500)}});
 window.addEventListener("resize",()=>{moveInd($("nav"));moveInd($("modeSw"))});setInterval(()=>{if(!document.hidden&&!$("q").value)loadScan()},30000);setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
 </script>

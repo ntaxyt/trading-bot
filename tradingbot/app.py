@@ -26,6 +26,7 @@ from . import achievements as A
 from . import copytrade, feeds
 from . import journal as J
 from . import remote as R
+from . import updater as U
 from . import settings as S
 from .indicators import bot_activity, market_regime
 
@@ -344,7 +345,7 @@ class App:
         safe["telegram_set"] = bool(s["telegram_token"])
         safe["telegram_chat_id"] = s["telegram_chat_id"]
         return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
-                "ui": load_ui(), "version": __version__,
+                "ui": load_ui(), "version": __version__, "update": U.status(),
                 "presets": sorted(_read_json(PRESETS_FILE, {})),
                 "paper": self.paper.status, "live": live,
                 "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
@@ -563,6 +564,24 @@ def make_handler(app: App, token: str):
                 if b.get("chat_id") is not None:
                     S.set_value("telegram_chat_id", str(b["chat_id"]))
                 return "Telegram settings saved."
+            if p == "/api/update":
+                a = b.get("action")
+                if a == "token":
+                    if R.is_phone_request(self.headers):
+                        raise ValueError("For safety, change this on your computer.")
+                    U.set_token(b.get("token"))
+                    st = U.check(force=True)
+                    return st["error"] or ("Update available: version " + st["latest"] if st["available"]
+                                           else "Key saved. You're on the latest version.")
+                if a == "check":
+                    st = U.check(force=True)
+                    return st["error"] or ("Version " + st["latest"] + " is ready." if st["available"]
+                                           else "You're on the latest version.")
+                if a == "install":
+                    new = U.update_now()
+                    threading.Timer(1.5, U.restart).start()
+                    return f"Updated to version {new}. Restarting the bot (about 10 seconds)..."
+                raise ValueError("Unknown action.")
             if p == "/api/remote":
                 a = b.get("action")
                 if a == "enable":
@@ -751,6 +770,12 @@ def serve(offline=False, open_browser=True, port=PORT):
             if open_browser:
                 webbrowser.open(url)
             return
+    def _update_checks():
+        time.sleep(20)
+        while True:
+            _quiet(U.check, True)
+            time.sleep(3 * 3600)
+    threading.Thread(target=_update_checks, daemon=True).start()
     if R.enabled():
         threading.Thread(target=lambda: _quiet(R.start_serve, port), daemon=True).start()
     app = App(offline=offline)

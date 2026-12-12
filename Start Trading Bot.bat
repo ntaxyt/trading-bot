@@ -27,6 +27,8 @@ if not exist ".venv\Scripts\python.exe" (
   %PY% -m venv .venv || goto :fail
 )
 
+set "TRADINGBOT_LAUNCHER=loop"
+:run
 rem Install or update the bot's tools when needed.
 set "NEED=0"
 if not exist ".venv\.installed" set "NEED=1"
@@ -42,6 +44,10 @@ if "%NEED%"=="1" (
 echo.
 echo The dashboard opens in your browser. Keep this window open while the bot runs.
 ".venv\Scripts\python.exe" -m tradingbot start
+if "%ERRORLEVEL%"=="42" (
+  echo Updated. Restarting the bot...
+  goto :run
+)
 echo.
 echo The bot has stopped.
 pause

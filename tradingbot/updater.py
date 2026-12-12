@@ -1,0 +1,180 @@
+"""One-click updates from GitHub.
+
+* Checks the bot's GitHub branch for a newer version (on start and every few hours).
+* "Update now" downloads that version, keeps a backup of the current code in
+  .backup/, copies the new code over the old, and restarts the bot.
+* Your own files are never touched: settings, keys (.env), journal, paper and
+  real-money state, prices, presets, achievements, phone access. Those aren't
+  in the download at all, and they're also on a do-not-touch list below.
+* A private repository needs a read-only GitHub key, saved in update.json.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+from . import __version__
+from .net import fetch
+
+ROOT = Path(__file__).resolve().parent.parent
+FILE = ROOT / "update.json"
+REPO = "ntaxyt/trading-bot"
+BRANCHES = ["claude/project-thread-1lseuq", "main"]
+RESTART_CODE = 42
+KEEP = {".env", "settings.toml", "ui.json", "presets.json", "achievements.json", "copy_traders.json",
+        "remote.json", "update.json", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git"}
+
+
+def vtuple(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def load() -> dict:
+    try:
+        return json.loads(FILE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def save(d: dict):
+    FILE.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    try:
+        os.chmod(FILE, 0o600)
+    except OSError:
+        pass
+
+
+def set_token(token: str):
+    token = str(token or "").strip()
+    if token and not re.fullmatch(r"(github_pat_|ghp_)[A-Za-z0-9_]{20,}", token):
+        raise ValueError("That doesn't look like a GitHub key. It starts with github_pat_ .")
+    d = load()
+    d["token"] = token
+    save(d)
+
+
+def _headers():
+    t = load().get("token")
+    h = {"Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if t:
+        h["Authorization"] = f"Bearer {t}"
+    return h
+
+
+def _get(url, timeout=30) -> bytes:
+    return fetch(url, headers=_headers(), timeout=timeout)
+
+
+def remote_version(branch: str) -> str:
+    raw = _get(f"https://api.github.com/repos/{REPO}/contents/tradingbot/__init__.py?ref={branch}", 20)
+    m = re.search(rb'__version__\s*=\s*"([^"]+)"', raw)
+    if not m:
+        raise RuntimeError("No version number found in the download.")
+    return m.group(1).decode()
+
+
+_state = {"checked": 0.0, "latest": None, "branch": None, "error": "", "busy": False}
+
+
+def check(force=False) -> dict:
+    if not force and time.time() - _state["checked"] < 3 * 3600:
+        return status()
+    _state["checked"] = time.time()
+    err = ""
+    for br in load().get("branches") or BRANCHES:
+        try:
+            _state.update(latest=remote_version(br), branch=br, error="")
+            return status()
+        except Exception as exc:  # noqa: BLE001
+            err = str(exc)
+    if "404" in err or "401" in err or "403" in err:
+        err = ("Couldn't see the bot's GitHub page. The repository is private, so the app needs a "
+               "read-only GitHub key (Settings > Updates).") if not load().get("token") else \
+              "GitHub refused the key. Make a new one in Settings > Updates."
+    _state["error"] = err[:200]
+    return status()
+
+
+def status() -> dict:
+    latest = _state["latest"]
+    return {"current": __version__, "latest": latest, "branch": _state["branch"], "error": _state["error"],
+            "available": bool(latest and vtuple(latest) > vtuple(__version__)), "busy": _state["busy"],
+            "token_set": bool(load().get("token")), "checked": _state["checked"]}
+
+
+def _download(branch: str) -> bytes:
+    return _get(f"https://api.github.com/repos/{REPO}/zipball/{branch}", 120)
+
+
+def install(zip_bytes: bytes, root: Path = ROOT) -> str:
+    """Copy the new code over the old one. Returns the new version. Keeps a backup."""
+    z = zipfile.ZipFile(io.BytesIO(zip_bytes))
+    names = z.namelist()
+    top = names[0].split("/")[0] + "/"
+    init = top + "tradingbot/__init__.py"
+    if init not in names:
+        raise RuntimeError("The download doesn't look like the trading bot.")
+    new_ver = re.search(r'__version__\s*=\s*"([^"]+)"', z.read(init).decode()).group(1)
+    # backup of the current code (not your data)
+    bak = root / ".backup" / time.strftime(f"%Y%m%d-%H%M%S-v{__version__}")
+    bak.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        rel = name[len(top):]
+        if not rel or rel.endswith("/"):
+            continue
+        first = rel.split("/")[0]
+        if first in KEEP or ".." in Path(rel).parts:
+            continue
+        dest = root / rel
+        if dest.exists():
+            (bak / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(dest, bak / rel)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(dest.name + ".new")
+        tmp.write_bytes(z.read(name))
+        info = z.getinfo(name)
+        mode = (info.external_attr >> 16) & 0o777
+        if mode:
+            os.chmod(tmp, mode)
+        elif rel.endswith(".command"):
+            os.chmod(tmp, 0o755)
+        os.replace(tmp, dest)  # new file, so a running launcher script keeps reading the old one
+    olds = sorted((root / ".backup").iterdir())
+    for o in olds[:-5]:  # keep the last 5 backups
+        shutil.rmtree(o, ignore_errors=True)
+    return new_ver
+
+
+def update_now() -> str:
+    st = check(force=True)
+    if not st["available"]:
+        raise ValueError(st["error"] or "You already have the latest version.")
+    _state["busy"] = True
+    try:
+        return install(_download(st["branch"]))
+    finally:
+        _state["busy"] = False
+
+
+def restart():
+    """Start the new version. New launchers restart us when we exit with RESTART_CODE."""
+    if os.environ.get("TRADINGBOT_LAUNCHER") == "loop":
+        os._exit(RESTART_CODE)
+    # Started by an older launcher: open the new launcher in a fresh window, then leave.
+    import subprocess
+    try:
+        if sys.platform == "darwin":
+            subprocess.Popen(["open", str(ROOT / "Start Trading Bot.command")])
+        elif sys.platform.startswith("win"):
+            subprocess.Popen(["cmd", "/c", "start", "", str(ROOT / "Start Trading Bot.bat")], cwd=str(ROOT))
+        else:
+            os.execv(sys.executable, [sys.executable, "-m", "tradingbot", "start"])
+    finally:
+        os._exit(0)

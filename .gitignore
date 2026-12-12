@@ -14,3 +14,5 @@ copy_traders.json
 .venv/
 journal/
 remote.json
+update.json
+.backup/

@@ -42,7 +42,7 @@ _fails: list[float] = []
 # Changing these needs the computer: they are about access itself.
 COMPUTER_ONLY = {"/api/keys", "/api/telegram", "/api/remote"}
 # These need Face ID or the PIN when they come from the phone.
-NEEDS_FACE_ID = {"/api/live", "/api/paper_reset"}
+NEEDS_FACE_ID = {"/api/live", "/api/paper_reset", "/api/update"}
 
 
 # ---------------------------------------------------------------- storage
