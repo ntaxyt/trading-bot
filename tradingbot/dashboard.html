@@ -295,6 +295,15 @@ body.phone .phonebadge{display:inline-flex}
 .updpill{display:none;font-size:12px;font-weight:650;padding:6px 12px;border-radius:99px;border:0;background:var(--fill);color:var(--on-fill);cursor:pointer;animation:fadein .5s var(--ease)}
 .updpill.show{display:inline-flex}
 body.scrolling section::after{opacity:0!important}body.scrolling section,body.scrolling .tcard,body.scrolling .hstats div{pointer-events:none}
+.picker{display:grid;gap:10px}.picker input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap}.ptabs button{font-size:12px;padding:5px 11px}.ptabs button.sel{background:var(--fill);color:var(--on-fill);border-color:transparent}
+.pklist{max-height:min(56vh,520px);overflow:auto;display:grid;gap:4px;margin:0 -6px;padding:0 6px}
+.prow{display:grid;grid-template-columns:28px 1fr auto auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid transparent}
+.prow:hover{background:var(--soft);border-color:var(--line)}
+.prow img,.prow .ph{width:24px;height:24px;border-radius:50%}.prow .ph{display:grid;place-items:center;font-size:9px;background:var(--soft);color:var(--ink2)}
+.prow .nm b{font-size:14px}.prow .nm span{font-size:12px;color:var(--ink2)}
+.star{all:unset;cursor:pointer;font-size:18px;color:var(--ink2);padding:2px 4px;transition:transform .2s var(--ease)}.star.on{color:var(--amber)}.star:hover{transform:scale(1.2)}
+.inbot{font-size:10px;font-weight:700;letter-spacing:.3px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
 .ver{font-size:11px;color:var(--ink2);opacity:.6;padding:2px 12px 0}
 .linkbtn:hover{color:var(--ink);background:var(--soft)}
 .runchip{display:none;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer}
@@ -564,7 +573,7 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="row" style="margin-top:12px"><b>Risk mode</b></div>
   <div class="seg" id="modeSeg"></div>
   <div class="small muted" id="modeHelp"></div>
-  <div class="row" style="margin-top:12px"><b>Coins</b> <span class="muted small">click to add/remove</span></div>
+  <div class="row" style="margin-top:12px"><b>Coins</b> <span class="muted small">click to add/remove</span><div class="spacer"></div><button class="small" onclick="openPicker()">Search coins ▾</button></div>
   <div class="coins" id="coinChips"></div>
   <div class="field"><label>Max money</label><input id="f_max_money" type="number" min="10">
     <label>Daily max loss %</label><input id="f_daily_max_loss" type="number" step="0.5" min="0.5" max="50">
@@ -918,7 +927,7 @@ async function loadScan(){const q=$("q").value;let r;try{r=await get(`/api/scan?
   setHTML($("scanBody"),r.coins.map((c,i)=>{const sc=c.score;const w=sc==null?0:Math.abs(sc)*50;
     const bar=sc==null?`<span class="muted small">${c.on_bybit?"click to score":"not scored"}</span>`:`<span class="score"><span class="sb"><i style="${sc>=0?"left:50%":"right:50%;left:auto"};width:${w}%;background:${sc>=0.2?"var(--good)":sc<=-0.2?"var(--bad)":"var(--amber)"}"></i></span><span class="small">${esc(c.verdict)}</span></span>`;
     const ex=Object.keys(c.exchanges||{});
-    return `<tr class="click" onclick="openCoin('${esc(c.symbol)}')"><td><div class="coinname">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}<div><b>${esc(c.symbol)}</b> <span class="muted small">${esc(c.name&&c.name!==c.symbol?c.name:"")}</span>${c.rank?`<span class="muted small"> · #${c.rank}</span>`:""}${c.market_cap&&c.market_cap<1e9?' <span class="chip MEDIUM" title="Under $1B market cap: trend signals were unreliable on small coins in our tests">Small</span>':""}</div></div></td>
+    return `<tr class="click" onclick="openCoin('${esc(c.symbol)}')"><td><div class="coinname">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}<div><b>${esc(c.symbol)}</b> ${botBadge(c.symbol)} <span class="muted small">${esc(c.name&&c.name!==c.symbol?c.name:"")}</span>${c.rank?`<span class="muted small"> · #${c.rank}</span>`:""}${c.market_cap&&c.market_cap<1e9?' <span class="chip MEDIUM" title="Under $1B market cap: trend signals were unreliable on small coins in our tests">Small</span>':""}</div></div></td>
     <td class="num">${price(c.price)}</td><td class="num ${c.change24>=0?"pos":"neg"}">${pct(c.change24,1)}</td><td class="num ${(c.change7d||0)>=0?"pos":"neg"}">${c.change7d!=null?pct(c.change7d,1):"<span class='muted'>n/a</span>"}</td>
     <td class="num">$${big(c.volume_usd)}</td><td class="num">${c.market_cap?"$"+big(c.market_cap):"<span class='muted'>n/a</span>"}</td><td>${bar}</td>
     <td>${c.risk&&c.risk!=="UNKNOWN"?`<span class="chip ${c.risk.split(" ")[0]}">${c.risk}</span>`:"<span class='muted small'>n/a</span>"}</td>
@@ -934,7 +943,8 @@ function spark(v){if(!v||v.length<2)return "";const mn=Math.min(...v),mx=Math.ma
 async function openCoin(sym){modal(`<h2>${esc(sym)}</h2><p class="muted">Getting 220 days of daily prices...</p>`);
   const r=await get("/api/coin?symbol="+encodeURIComponent(sym));if(r.error){modal(`<h2>${esc(sym)}</h2><p>${esc(r.error)}</p><button onclick="closeModal()">Close</button>`);return}
   const c=r.coin,mine=S.settings.coins.includes(c.symbol);const ex=Object.entries(c.exchanges||{}).sort((a,b)=>b[1].volume_usd-a[1].volume_usd);
-  modal(`<div class="coinname">${c.image?`<img src="${esc(c.image)}" style="width:32px;height:32px">`:""}<h2 style="margin:0">${esc(c.name||c.symbol)} <span class="muted">${esc(c.symbol)}</span></h2></div>
+  modal(`<div class="coinname">${c.image?`<img src="${esc(c.image)}" style="width:32px;height:32px">`:""}<h2 style="margin:0">${esc(c.name||c.symbol)} <span class="muted">${esc(c.symbol)}</span></h2><button class="star ${(S.ui.favorites||[]).includes(c.symbol)?"on":""}" title="Favourite" onclick="toggleFav('${esc(c.symbol)}',this)">★</button><button class="small" onclick="addToList('${esc(c.symbol)}')">＋ List</button></div>
+  ${botTrades()[c.symbol]?`<p>${botBadge(c.symbol)} <span class="small">The bot has an open ${botTrades()[c.symbol].where.toLowerCase()} trade in ${esc(c.symbol)}: ${botTrades()[c.symbol].side} from ${price(botTrades()[c.symbol].entry)}. <a href="#" onclick="closeModal();showPage('trades');return false">See it</a></span></p>`:""}
   <div class="kv"><div><span>Price</span><b>${price(c.price)}</b></div><div><span>24h</span><b class="${(c.change24||0)>=0?"pos":"neg"}">${pct(c.change24,1)}</b></div><div><span>30 days</span><b class="${(c.ret30||0)>=0?"pos":"neg"}">${pct(c.ret30,1)}</b></div><div><span>From 90-day high</span><b>${pct(c.from_high,0)}</b></div><div><span>Yearly swings</span><b>${c.vol_year!=null?Math.round(c.vol_year*100)+"%":"-"}</b></div><div><span>Market cap</span><b>${c.market_cap?"$"+big(c.market_cap):"n/a"}</b></div></div>
   ${spark(c.spark)}<div class="small muted">Last 90 days, daily closes from ${esc(FEEDNAME(c.score_source||""))}${c.scored_at?" · scored "+exact(Date.parse(c.scored_at)):""}</div>
   <h3>Trend check: <span class="${c.score>=0.2?"pos":c.score<=-0.2?"neg":""}">${esc(c.verdict)}</span> <span class="chip ${(c.risk||"MEDIUM").split(" ")[0]}">${esc(c.risk||"")} risk</span></h3>
@@ -1062,6 +1072,37 @@ function showUpdate(){const u=S.update;modal(`<h2>Version ${esc(u.latest)} is re
   <div class="row" style="margin-top:14px"><button class="primary" onclick="doUpdate(this)">Update now</button><button onclick="closeModal()">Later</button></div>`)}
 async function doUpdate(btn){const b={action:"install"};if(!await secure(b))return;btn&&btn.classList.add("busy");const r=await post("/api/update",b);toast(r.message,r.ok?"good":"bad");
   if(r.ok){closeModal();let n=0;const t=setInterval(async()=>{n++;try{const s=await (await fetch("/api/hello")).json();if(s.version!==PAGE_VERSION){clearInterval(t);location.reload()}}catch(e){}if(n>60)clearInterval(t)},2000)}else btn&&btn.classList.remove("busy")}
+// ================= coin picker, favourites and watchlists
+let pickTab="all",pickT=0;
+function botTrades(){const out={};((S&&S.paper&&S.paper.positions)||[]).forEach(p=>out[p.coin]={where:"Paper",side:p.side,entry:p.entry,price:p.price});
+  ((S&&S.live&&S.live.positions)||[]).forEach(p=>out[p.coin]={where:"Real",side:p.qty>0?"long":"short",entry:p.entry,price:p.price});return out}
+function botBadge(sym){const t=botTrades()[sym];if(!t)return "";const pl=t.entry?(t.side==="long"?1:-1)*(t.price/t.entry-1):null;
+  return `<span class="inbot" title="${t.where}: ${t.side} from ${price(t.entry)}">BOT ${t.side.toUpperCase()}${pl!=null?" "+pct(pl,1):""}</span>`}
+async function saveLists(){await post("/api/ui",{favorites:S.ui.favorites,lists:S.ui.lists||{}})}
+function toggleFav(sym,btn){const f=S.ui.favorites||[];S.ui.favorites=f.includes(sym)?f.filter(x=>x!==sym):f.concat(sym);saveLists();if(btn)btn.classList.toggle("on");render()}
+function addToList(sym){const lists=S.ui.lists||(S.ui.lists={});const names=Object.keys(lists);
+  const name=prompt(`Save ${sym} to which list?${names.length?" Yours: "+names.join(", "):""}`,names[0]||"Watch later");if(!name)return;
+  const n=name.trim().slice(0,30);lists[n]=[...new Set([...(lists[n]||[]),sym])];saveLists();toast(`${sym} saved to "${n}".`,"good");if($("pickList"))pickSearch()}
+function removeFromList(n,sym){const l=S.ui.lists[n]||[];S.ui.lists[n]=l.filter(x=>x!==sym);if(!S.ui.lists[n].length)delete S.ui.lists[n];saveLists();pickSearch()}
+function openPicker(){modal(`<h2>Find a coin</h2><div class="picker"><input type="search" id="pickQ" placeholder="Search any coin: name or symbol" autocomplete="off" oninput="clearTimeout(pickT);pickT=setTimeout(pickSearch,180)">
+  <div class="ptabs" id="pickTabs"></div><div class="pklist" id="pickList"></div>
+  <p class="small muted" style="margin:0">★ favourites show up in your Controls. Lists are for coins to look at later. "Trade" adds a coin to the bot (Bybit coins only).</p>
+  <div class="row"><div class="spacer"></div><button onclick="closeModal()">Done</button></div></div>`);setTimeout(()=>$("pickQ")&&$("pickQ").focus(),250);pickSearch()}
+function setPickTab(i){pickTab=PICKTABS[i]||"all";pickSearch()}
+let PICKTABS=[];
+async function pickSearch(){const q=($("pickQ")||{}).value||"";const lists=S.ui.lists||{};
+  const tabs=[["all","All coins"],["fav","★ Favourites"],["bot","Bot's coins"],...Object.keys(lists).map(n=>["list:"+n,n])];PICKTABS=tabs.map(t=>t[0]);
+  $("pickTabs").innerHTML=tabs.map(([k,l],i)=>`<button class="${pickTab===k?"sel":""}" onclick="setPickTab(${i})">${esc(l)}</button>`).join("");
+  let want=null;if(pickTab==="fav")want=S.ui.favorites||[];else if(pickTab==="bot")want=S.settings.coins;else if(pickTab.startsWith("list:"))want=lists[pickTab.slice(5)]||[];
+  let rows=[];try{const r=await get(`/api/scan?view=all&sort=volume&q=${encodeURIComponent(q)}`);rows=r.coins||[]}catch(e){}
+  if(want){const by=Object.fromEntries(rows.map(c=>[c.symbol,c]));rows=want.filter(s=>!q||s.includes(q.toUpperCase())).map(s=>by[s]||{symbol:s})}else rows=rows.slice(0,60);
+  const favs=S.ui.favorites||[];const lname=pickTab.startsWith("list:")?pickTab.slice(5):null;window._pickL=lname;
+  $("pickList").innerHTML=rows.map(c=>{const ch=c.change24;const inb=S.settings.coins.includes(c.symbol);const sy=esc(c.symbol);
+   return `<div class="prow">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}
+   <div class="nm" onclick="openCoin('${sy}')" style="cursor:pointer"><b>${sy}</b> <span>${esc(c.name||"")}</span> ${botBadge(c.symbol)}<div class="small num">${c.price!=null?price(c.price):"–"} <span class="${ch>0?"pos":ch<0?"neg":"muted"}">${ch!=null?pct(ch,1):""}</span>${c.volume_usd?` <span class="muted">· $${big(c.volume_usd)} /24h</span>`:""}</div></div>
+   <button class="star ${favs.includes(c.symbol)?"on":""}" title="Favourite" onclick="toggleFav('${sy}',this)">★</button>
+   ${lname?`<button class="small" onclick="removeFromList(window._pickL,'${sy}')">Remove</button>`:`<button class="small" title="Save to a list for later" onclick="addToList('${sy}')">＋ List</button>`}
+   ${inb?`<span class="chip LOW">Trading</span>`:c.on_bybit===false?`<span class="small muted">Not on Bybit</span>`:`<button class="small" onclick="addCoin('${sy}').then(pickSearch)">Trade</button>`}</div>`}).join("")||`<div class="empty small muted">${want?"Nothing here yet.":"No coins found. The scanner may still be loading."}</div>`}
 // ================= live trades
 let TB=null;
 function tchart(t,h=86,big=false){const c=t.chart;if(!c||!c.p||c.p.length<2)return `<svg viewBox="0 0 300 ${h}"></svg>`;
