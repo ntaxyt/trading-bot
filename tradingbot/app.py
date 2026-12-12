@@ -27,6 +27,7 @@ from . import copytrade, feeds
 from . import journal as J
 from . import remote as R
 from . import updater as U
+from . import manual as M
 from . import settings as S
 from .indicators import bot_activity, market_regime
 
@@ -145,6 +146,61 @@ class App:
                     self.notify(f"Couldn't update prices: {str(exc)[:200]}")
                     traceback.print_exc()
             self.refresh_achievements()
+        self.manual_tick()
+
+    def manual_tick(self):
+        """Your own paper trades: stop losses and the value history (every 5 minutes)."""
+        if self.offline or time.time() - getattr(self, "_manual_at", 0) < 300:
+            return
+        self._manual_at = time.time()
+        try:
+            for msg in M.check_paper_stops():
+                self.notify(msg)
+            if M.load_paper()["holdings"] or M.load_paper()["trades"]:
+                M.log_paper_value()
+        except Exception as exc:  # noqa: BLE001
+            print(f"(your paper wallet: {exc})")
+
+    def eur_rate(self) -> float | None:
+        """How many euros one USDT is worth (CoinGecko, cached 15 minutes)."""
+        if time.time() - getattr(self, "_eur_at", 0) < 900:
+            return self._eur
+        self._eur_at = time.time()
+        try:
+            from .net import fetch_json
+            self._eur = float(fetch_json("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=eur",
+                                         timeout=10)["tether"]["eur"])
+        except Exception:  # noqa: BLE001
+            self._eur = getattr(self, "_eur", None)
+        return self._eur
+
+    def sleeves(self, mode: str) -> dict:
+        """Bot / You / Copy, side by side."""
+        from . import trades as TR
+        names = {a[:8]: (c.get("name") or a[:8]) for a, c in copytrade.load().items()}
+        if mode == "real":
+            try:
+                pos = self.live.status().get("positions", [])
+            except Exception:  # noqa: BLE001
+                pos = []
+            book = TR.from_orders(self.live.dir / "orders.csv", getattr(self.paper, "_frames", {}), pos, names)
+        else:
+            book = list(getattr(self.paper, "trade_book", []))
+            try:
+                book += M.paper_trades()
+            except Exception:  # noqa: BLE001
+                book += M.paper_trades(price_fn=lambda c: (_ for _ in ()).throw(ValueError()))
+        TR.attach_charts(book, getattr(self.paper, "_frames", {}) or {})
+        out = {}
+        for t in book:
+            out.setdefault(t.get("sleeve", "bot"), []).append(t)
+        res = {}
+        for k, ts in out.items():
+            label = "Bot" if k == "bot" else "You" if k == "you" else "Copy: " + names.get(k[5:], k[5:])
+            res[k] = {"label": label, "stats": TR.summary(ts), "curve": M.cumulative(ts)}
+        for k in ("bot", "you"):
+            res.setdefault(k, {"label": "Bot" if k == "bot" else "You", "stats": TR.summary([]), "curve": []})
+        return {"sleeves": res, "book": TR.bundle(book)}
 
     def loop(self):
         if not self.offline:
@@ -436,6 +492,83 @@ def make_handler(app: App, token: str):
                 from . import trades as TR
                 return self._send(200, P.build(getattr(app, "achievements", None),
                                                TR.summary(getattr(app.paper, "trade_book", []))))
+            if u.path == "/api/deposit":
+                return self._send(200, getattr(app, "_last_deposit", {}))
+            if u.path == "/api/wallet":
+                mode = q.get("mode", "paper")
+                rate = app.eur_rate()
+                if mode == "real":
+                    lt = app.live
+                    s = lt.settings()
+                    if not (s["live_enabled"] and lt.broker):
+                        return self._send(200, {"mode": "real", "ready": False, "eur": rate,
+                                                "exchange": s["live_exchange"], "testnet": s["live_testnet"]})
+                    try:
+                        rows = lt.broker.balances()
+                    except Exception as exc:  # noqa: BLE001
+                        return self._send(200, {"mode": "real", "ready": True, "error": str(exc)[:200], "eur": rate})
+                    return self._send(200, {"mode": "real", "ready": True, "rows": rows, "eur": rate,
+                                            "exchange": s["live_exchange"], "testnet": s["live_testnet"],
+                                            "total": sum(r["usdt"] for r in rows)})
+                w = M.load_paper()
+                hold = []
+                for coin, h in w["holdings"].items():
+                    try:
+                        px = M.live_price(coin)
+                    except Exception:  # noqa: BLE001
+                        px = h["entry"]
+                    hold.append({"coin": coin, "qty": h["qty"], "price": px, "usdt": h["qty"] * px,
+                                 "entry": h["entry"], "stop": h.get("stop", 0)})
+                bot_bal = (app.paper.status or {}).get("balance")
+                return self._send(200, {"mode": "paper", "eur": rate, "you": {"cash": w["cash"], "start": w["start"],
+                                        "holdings": hold, "total": w["cash"] + sum(h["usdt"] for h in hold)},
+                                        "bot": {"total": bot_bal, "start": (app.paper.status or {}).get("start_money")}})
+            if u.path == "/api/tips":
+                coin = q.get("coin", "").upper()
+                mode = q.get("mode", "paper")
+                usdt = float(q.get("usdt") or 0)
+                stop = float(q.get("stop") or 0) or None
+                try:
+                    if mode == "real" and app.live.broker:
+                        value = app.live.broker.equity(S.load()["coins"])
+                        trades = [t for t in app.sleeves("real")["book"]["closed"] if t.get("sleeve") == "you"]
+                    else:
+                        w = M.load_paper()
+                        value = M.paper_value(w)
+                        trades = M.paper_trades()
+                except Exception:  # noqa: BLE001
+                    value, trades = 0.0, []
+                today = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
+                mine = [t for t in trades if t.get("sleeve", "you") == "you"]
+                n_today = sum(1 for t in mine if str(t.get("opened", "")).startswith(today))
+                losses = [t for t in mine if not t.get("open") and t.get("closed") and t["pnl"] < 0]
+                last_loss = None
+                if losses:
+                    last = max(losses, key=lambda t: t["closed"])
+                    last_loss = (pd.Timestamp.now(tz="UTC") - pd.Timestamp(last["closed"])).total_seconds() / 60
+                sc = app.scanner.coins.get(coin, {}) if hasattr(app.scanner, "coins") else {}
+                lean = (app.paper.status or {}).get("signals", {}).get(coin)
+                if lean is None:
+                    lean = sc.get("score")
+                acct = (app.paper.status or {}).get("account") or {}
+                return self._send(200, {"tips": M.tips(coin, usdt, value, stop_pct=stop, change24=sc.get("change24"),
+                                                       bot_lean=lean, trades_today=n_today, last_loss_minutes=last_loss,
+                                                       loss_used_pct=100 * float(acct.get("limit_used") or 0)),
+                                        "glossary": M.GLOSSARY, "wallet": value})
+            if u.path == "/api/sleeves":
+                return self._send(200, app.sleeves(q.get("mode", "paper")))
+            if u.path == "/api/copying":
+                from . import trades as TR
+                cfg = copytrade.load()
+                sl = app.sleeves("real")["sleeves"]
+                rows = []
+                for addr, c in cfg.items():
+                    k = "copy:" + addr[:8]
+                    rows.append({"address": addr, "name": c.get("name") or addr[:8], "enabled": c.get("enabled"),
+                                 "allocation_pct": c.get("allocation_pct", 10),
+                                 "budget": S.load()["max_money"] * c.get("allocation_pct", 10) / 100,
+                                 **(sl.get(k) or {"stats": TR.summary([]), "curve": []})})
+                return self._send(200, {"traders": rows, "live": bool(S.load()["live_enabled"])})
             if u.path == "/api/trades":
                 from . import trades as TR
                 if q.get("mode") == "real":
@@ -510,7 +643,8 @@ def make_handler(app: App, token: str):
                 if self._phone():
                     if p in R.COMPUTER_ONLY:
                         raise ValueError("For safety, change this on your computer.")
-                    if p in R.NEEDS_FACE_ID and (p != "/api/live" or body.get("on")):
+                    if (p in R.NEEDS_FACE_ID and (p != "/api/live" or body.get("on"))) or \
+                            (p == "/api/manual" and body.get("mode") == "real" and body.get("action") == "buy"):
                         R.authorize(body, self.headers)
                 if p == "/api/faceid/register":
                     if not self._phone():
@@ -588,6 +722,41 @@ def make_handler(app: App, token: str):
                     threading.Timer(1.5, U.restart).start()
                     return f"Updated to version {new}. Restarting the bot (about 10 seconds)..."
                 raise ValueError("Unknown action.")
+            if p == "/api/manual":
+                a, mode, coin = b.get("action"), b.get("mode", "paper"), str(b.get("coin", "")).upper().strip()
+                if not coin.isalnum() or len(coin) > 15:
+                    raise ValueError("Pick a coin first.")
+                stop = float(b.get("stop_pct") or 0) or None
+                if stop is not None and not 0.5 <= stop <= 50:
+                    raise ValueError("Set the stop loss between 0.5% and 50% below the price.")
+                if mode == "real":
+                    with app.lock:
+                        if a == "buy":
+                            return M.real_buy(app.live, coin, float(b.get("usdt") or 0), stop)
+                        if a == "sell":
+                            return M.real_sell(app.live, coin, float(b.get("fraction") or 1))
+                else:
+                    if a == "buy":
+                        return M.paper_buy(coin, float(b.get("usdt") or 0), stop)
+                    if a == "sell":
+                        t = M.paper_sell(coin, float(b.get("fraction") or 1))
+                        return f"Sold {coin}: {t['pnl']:+,.2f} USDT ({t['pnl_pct']:+.1%})."
+                    if a == "reset":
+                        M.save_paper(M.load_paper(Path("/nonexistent/x.json")))
+                        return "Your paper wallet starts again with 1,000 pretend USDT."
+                raise ValueError("Unknown action.")
+            if p == "/api/deposit":
+                lt = app.live
+                if not lt.broker:
+                    raise ValueError("Switch to Real and add your exchange key first.")
+                coin = str(b.get("coin", "USDT")).upper()
+                try:
+                    d = lt.broker.deposit_address(coin, b.get("network") or None)
+                except Exception as exc:  # noqa: BLE001
+                    raise ValueError("Your exchange didn't share a deposit address through the API "
+                                     f"({str(exc)[:120]}). Use the Bybit app: Assets > Deposit.") from None
+                app._last_deposit = {**d, "qr": R.qr_svg(d["address"]) if d.get("address") else ""}
+                return "ok"
             if p == "/api/remote":
                 a = b.get("action")
                 if a == "enable":

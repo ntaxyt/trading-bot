@@ -76,61 +76,108 @@ def from_sim(coin: str, df: pd.DataFrame, res, eq: pd.Series, start) -> list[dic
             "size": round(float(abs(expo[j]) * (eqf.iloc[j] if pd.notna(eqf.iloc[j]) else 0)), 2),
             "pnl": round(pnl, 2), "pnl_pct": round(pnl / before, 5) if before else 0.0,
             "move_pct": round(float(s * ((exit_px if not is_open else df["close"].iloc[-1]) / entry - 1)), 5) if entry else 0.0,
-            "why": f"The trend team voted {'long' if s > 0 else 'short'} at the 4-hour close.",
+            "why": f"The trend team voted {'long' if s > 0 else 'short'} at the 4-hour close.", "sleeve": "bot",
             "exit_reason": reason, "chart": _chart(df, i, k, res.stop),
         })
         i = k if not is_open and side[k] == -s else k + 1
     return trades
 
 
-def from_orders(orders_csv: Path, frames: dict, positions: list[dict]) -> list[dict]:
-    """Real-money trades from the exchange orders the bot sent."""
+def _sleeve(reason: str):
+    """Which money an order belongs to, and what it did."""
+    r = (reason or "").strip()
+    if r.startswith("manual"):
+        return "you", ("exit" if r == "manual-exit" else "enter")
+    if r.startswith("copy-exit"):
+        return "copy:" + r.split(" ", 1)[-1], "exit"
+    if r.startswith("copy"):
+        return "copy:" + r.split(" ", 1)[-1], "add"
+    return "bot", r
+
+
+def from_orders(orders_csv: Path, frames: dict, positions: list[dict], copy_names: dict | None = None) -> list[dict]:
+    """Real-money trades from the exchange orders the bot sent, tagged Bot / You / Copy."""
     rows = []
     if orders_csv.exists():
         with open(orders_csv, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
     trades, cur = [], {}
+
+    def open_trade(sleeve, coin, q, px, t):
+        who = "You bought it yourself." if sleeve == "you" else (
+            f"Copied from {(copy_names or {}).get(sleeve[5:], sleeve[5:])}." if sleeve.startswith("copy:") else
+            f"The trend team voted {'long' if q > 0 else 'short'} at the 4-hour close.")
+        return {"id": f"{sleeve}-{coin}-{t:%Y%m%d%H%M%S}", "coin": coin, "sleeve": sleeve,
+                "side": "long" if q > 0 else "short", "open": True, "opened": t.isoformat(), "closed": None,
+                "entry": px, "exit": None, "price": px, "stop": 0.0, "qty": q, "size": round(abs(q) * px, 2),
+                "leverage": None, "pnl": 0.0, "pnl_pct": 0.0, "move_pct": 0.0, "why": who, "exit_reason": "Still open"}
+
+    def close_trade(o, px, t, reason):
+        pnl = o["qty"] * (px - o["entry"])
+        o.update(open=False, closed=t.isoformat(), exit=px, price=px, pnl=round(pnl, 2),
+                 pnl_pct=round(pnl / (abs(o["qty"]) * o["entry"]), 5) if o["entry"] else 0.0,
+                 move_pct=round(float(np.sign(o["qty"]) * (px / o["entry"] - 1)), 5), exit_reason=reason)
+        trades.append(o)
+
     for r in rows:
         coin, qty, px, t = r["coin"], float(r["qty"]), float(r["price"]), pd.Timestamp(r["time_utc"])
-        o = cur.get(coin)
-        if r["reason"] in ("exit", "flip") and o:
-            pnl = o["qty"] * (px - o["entry"])
-            o.update(open=False, closed=t.isoformat(), exit=px, price=px, pnl=round(pnl, 2),
-                     pnl_pct=round(pnl / (abs(o["qty"]) * o["entry"]), 5) if o["entry"] else 0.0,
-                     move_pct=round(float(np.sign(o["qty"]) * (px / o["entry"] - 1)), 5),
-                     exit_reason="Trend flipped" if r["reason"] == "flip" else "Trend team voted to exit")
-            trades.append(o)
-            cur.pop(coin)
-        elif r["reason"] in ("enter", "flip") or (r["reason"] == "resize" and not o):
-            q = qty if r["reason"] != "flip" else qty
-            cur[coin] = {"id": f"{coin}-{t:%Y%m%d%H%M%S}", "coin": coin, "side": "long" if q > 0 else "short",
-                         "open": True, "opened": t.isoformat(), "closed": None, "entry": px, "exit": None,
-                         "price": px, "stop": 0.0, "qty": q, "size": round(abs(q) * px, 2), "leverage": None,
-                         "pnl": 0.0, "pnl_pct": 0.0, "move_pct": 0.0,
-                         "why": f"The trend team voted {'long' if q > 0 else 'short'} at the 4-hour close.",
-                         "exit_reason": "Still open"}
-        elif r["reason"] == "resize" and o:
-            o["qty"] += qty
+        sleeve, act = _sleeve(r["reason"])
+        key = (sleeve, coin)
+        o = cur.get(key)
+        if act in ("exit", "flip") and o:
+            close_trade(o, px, t, {"flip": "Trend flipped", "exit": "Trend team voted to exit" if sleeve == "bot"
+                                   else ("You sold" if sleeve == "you" else "The trader closed it")}[act])
+            cur.pop(key)
+            if act == "flip":
+                cur[key] = open_trade(sleeve, coin, qty, px, t)
+        elif o and act in ("resize", "add", "enter"):
+            if o["qty"] * qty < 0 and abs(qty) >= abs(o["qty"]) * 0.999:  # copied trader closed / flipped
+                close_trade(o, px, t, "The trader closed it")
+                cur.pop(key)
+                left = o["qty"] + qty
+                if abs(left) > 1e-12:
+                    cur[key] = open_trade(sleeve, coin, left, px, t)
+            else:
+                tot = o["qty"] + qty
+                if abs(tot) > 1e-12 and o["qty"] * qty > 0:
+                    o["entry"] = (o["entry"] * o["qty"] + px * qty) / tot
+                o["qty"] = tot
+                o["size"] = round(abs(tot) * o["entry"], 2)
+        elif act in ("enter", "add", "flip", "resize"):
+            cur[key] = open_trade(sleeve, coin, qty, px, t)
     live = {p["coin"]: p for p in positions}
-    for coin, o in cur.items():
+    for (sleeve, coin), o in cur.items():
         p = live.get(coin)
         if not p:  # closed on the exchange (stop loss) without an exit order from the bot
             o.update(open=False, exit_reason="Stop loss hit (on the exchange)", closed=None)
             trades.append(o)
             continue
         px = float(p.get("price") or o["entry"])
-        pnl = float(p["qty"]) * (px - float(p.get("entry") or o["entry"]))
+        pnl = o["qty"] * (px - o["entry"])
         o.update(price=px, stop=float(p.get("stop") or 0), pnl=round(pnl, 2),
-                 pnl_pct=round(pnl / (abs(p["qty"]) * o["entry"]), 5) if o["entry"] else 0.0,
-                 move_pct=round(float(np.sign(p["qty"]) * (px / o["entry"] - 1)), 5) if o["entry"] else 0.0)
+                 pnl_pct=round(pnl / (abs(o["qty"]) * o["entry"]), 5) if o["entry"] else 0.0,
+                 move_pct=round(float(np.sign(o["qty"]) * (px / o["entry"] - 1)), 5) if o["entry"] else 0.0)
         trades.append(o)
+    attach_charts(trades, frames)
+    return trades
+
+
+def attach_charts(trades: list[dict], frames: dict) -> list[dict]:
+    """Give each trade without a chart a small price line from the cached candles."""
     for t in trades:
+        if t.get("chart"):
+            continue
         df = frames.get(t["coin"])
-        if df is not None and len(df):
-            i0 = int(df.index.searchsorted(pd.Timestamp(t["opened"])))
-            i1 = len(df) - 1 if t["open"] or not t["closed"] else int(df.index.searchsorted(pd.Timestamp(t["closed"])))
-            i0 = min(i0, len(df) - 1)
+        if df is None or not len(df):
+            continue
+        try:
+            ts = lambda x: pd.Timestamp(x).tz_localize(None) if pd.Timestamp(x).tzinfo else pd.Timestamp(x)
+            idx = df.index.tz_localize(None) if getattr(df.index, "tz", None) is not None else df.index
+            i0 = min(int(idx.searchsorted(ts(t["opened"]))), len(df) - 1)
+            i1 = len(df) - 1 if t["open"] or not t["closed"] else int(idx.searchsorted(ts(t["closed"])))
             t["chart"] = _chart(df, i0, max(i0, min(i1, len(df) - 1)))
+        except Exception:  # noqa: BLE001
+            pass
     return trades
 
 

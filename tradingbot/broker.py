@@ -94,6 +94,30 @@ class BybitBroker(Broker):
     def round_qty(self, coin, qty):
         return float(self.ex.amount_to_precision(self.sym(coin), abs(qty))) * (1 if qty > 0 else -1)
 
+    def balances(self) -> list[dict]:
+        """Every coin in the account with its amount and USDT value (read-only)."""
+        bal = self.ex.fetch_balance()
+        out = []
+        for coin, qty in (bal.get("total") or {}).items():
+            qty = float(qty or 0)
+            if qty <= 0:
+                continue
+            if coin in ("USDT", "USDC"):
+                px = 1.0
+            else:
+                try:
+                    px = float(self.ex.fetch_ticker(f"{coin}/USDT")["last"])
+                except Exception:
+                    px = 0.0
+            out.append({"coin": coin, "qty": qty, "free": float((bal.get("free") or {}).get(coin) or 0),
+                        "price": px, "usdt": qty * px})
+        return sorted(out, key=lambda r: -r["usdt"])
+
+    def deposit_address(self, coin, network=None) -> dict:
+        params = {"network": network} if network else {}
+        a = self.ex.fetch_deposit_address(coin, params)
+        return {"coin": coin, "address": a.get("address"), "tag": a.get("tag"), "network": a.get("network") or network}
+
     def min_qty(self, coin):
         m = self.ex.markets[self.sym(coin)]
         return float((m.get("limits", {}).get("amount", {}) or {}).get("min") or 0.0)
@@ -164,6 +188,16 @@ class FakeBroker(Broker):
 
     def cancel_all(self, coin):
         self.stops.pop(coin, None)
+
+    def balances(self):
+        out = [{"coin": "USDT", "qty": self.cash, "free": self.cash, "price": 1.0, "usdt": self.cash}]
+        for c, q in self.pos.items():
+            if q:
+                out.append({"coin": c, "qty": q, "free": q, "price": self.prices[c], "usdt": q * self.prices[c]})
+        return out
+
+    def deposit_address(self, coin, network=None):
+        return {"coin": coin, "address": "TEST-" + coin + "-ADDRESS", "tag": None, "network": network or coin}
 
     def move_price(self, coin, new_price):
         """Test helper: move the price and trigger the stop like the exchange would."""
