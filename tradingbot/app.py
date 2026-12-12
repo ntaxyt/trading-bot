@@ -4,6 +4,11 @@ http://127.0.0.1:8765 (only reachable from your own computer)."""
 from __future__ import annotations
 
 import json
+import os
+import signal
+import subprocess
+import sys
+import urllib.request
 import secrets as pysecrets
 import threading
 import time
@@ -16,6 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pandas as pd
 
+from . import __version__
 from . import achievements as A
 from . import copytrade, feeds
 from . import journal as J
@@ -27,9 +33,20 @@ UI_FILE = ROOT / "ui.json"
 PRESETS_FILE = ROOT / "presets.json"
 DASHBOARD_HTML = Path(__file__).resolve().parent / "dashboard.html"
 PORT = 8765
-UI_DEFAULTS = {"theme": "dark", "accent": "#257de0", "good": "#0aac23", "bad": "#dc3c3d",
+UI_DEFAULTS = {"theme": "dark", "accent": "#a1a1aa", "good": "#0aac23", "bad": "#dc3c3d",
                "amber": "#f2a600", "order": [], "hidden": [], "favorites": ["BTC", "ETH", "SOL"]}
 CONFIRM_WORD = "YES"
+
+
+OLD_DEFAULT_ACCENT = "#257de0"
+
+
+def load_ui() -> dict:
+    """Saved look, with the new graphite accent unless you picked a colour yourself."""
+    saved = _read_json(UI_FILE, {})
+    if saved.get("accent") == OLD_DEFAULT_ACCENT and not saved.get("accent_picked"):
+        saved.pop("accent")
+    return {**UI_DEFAULTS, **saved}
 
 
 def _read_json(p, default):
@@ -317,7 +334,7 @@ class App:
         safe["telegram_set"] = bool(s["telegram_token"])
         safe["telegram_chat_id"] = s["telegram_chat_id"]
         return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
-                "ui": {**UI_DEFAULTS, **_read_json(UI_FILE, {})},
+                "ui": load_ui(), "version": __version__,
                 "presets": sorted(_read_json(PRESETS_FILE, {})),
                 "paper": self.paper.status, "live": live,
                 "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
@@ -375,8 +392,12 @@ def make_handler(app: App, token: str):
                 return self._send(403, {"error": "local only"})
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if u.path == "/api/hello":  # lets a newer launcher recognise and replace this server
+                return self._send(200, {"app": "trading-bot", "version": __version__, "pid": os.getpid(),
+                                        "folder": str(ROOT)})
             if u.path == "/":
-                html = DASHBOARD_HTML.read_text(encoding="utf-8").replace("__TOKEN__", token)
+                html = (DASHBOARD_HTML.read_text(encoding="utf-8").replace("__TOKEN__", token)
+                        .replace("__VERSION__", __version__))
                 return self._send(200, html, "text/html")
             if u.path == "/report":
                 f = ROOT / "reports" / "report.html"
@@ -477,7 +498,9 @@ def make_handler(app: App, token: str):
                     S.set_value("telegram_chat_id", str(b["chat_id"]))
                 return "Telegram settings saved."
             if p == "/api/ui":
-                cur = {**UI_DEFAULTS, **_read_json(UI_FILE, {})}
+                cur = {**_read_json(UI_FILE, {})}
+                if "accent" in b and b["accent"] != load_ui()["accent"]:
+                    cur["accent_picked"] = True
                 cur.update({k: v for k, v in b.items() if k in UI_DEFAULTS})
                 UI_FILE.write_text(json.dumps(cur, indent=1), encoding="utf-8")
                 return "Saved."
@@ -553,16 +576,93 @@ def make_handler(app: App, token: str):
     return H
 
 
+def _port_free(port) -> bool:
+    try:
+        probe = ThreadingHTTPServer(("127.0.0.1", port), BaseHTTPRequestHandler)
+        probe.server_close()
+        return True
+    except OSError:
+        return False
+
+
+def _listening_pid(port) -> int | None:
+    """Find which process listens on the dashboard port (macOS/Linux: lsof, Windows: netstat)."""
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=10).stdout
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 5 and parts[1].endswith(f":{port}") and parts[3].upper() == "LISTENING":
+                    return int(parts[4])
+        else:
+            out = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
+                                 capture_output=True, text=True, timeout=10).stdout.split()
+            return int(out[0]) if out else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return None
+
+
+def _get(url, timeout=3):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never via a proxy
+    with opener.open(url, timeout=timeout) as r:
+        return r.status, r.read()
+
+
+def replace_old_server(port=PORT) -> bool:
+    """If an OLDER copy of the bot (or one from another folder) holds the port, stop it.
+
+    Returns True when the port is free afterwards, so this copy can start.
+    Never touches anything that isn't the trading bot's own dashboard."""
+    base = f"http://127.0.0.1:{port}"
+    info = None
+    try:
+        code, body = _get(base + "/api/hello")
+        if code == 200:
+            info = json.loads(body)
+    except Exception:  # noqa: BLE001  (old versions answer 404 here)
+        pass
+    if info is None:
+        try:
+            _, body = _get(base + "/")
+            if b"Trading Bot" not in body and b"trading bot" not in body.lower():
+                return False  # some other program: leave it alone
+        except Exception:  # noqa: BLE001
+            return False
+    elif info.get("app") != "trading-bot":
+        return False
+    elif info.get("version") == __version__ and info.get("folder") == str(ROOT):
+        return False  # this same copy is already running: just open it
+    pid = (info or {}).get("pid") or _listening_pid(port)
+    if not pid or pid == os.getpid():
+        print("An older copy of the bot is still running. Close its window, then start again.")
+        return False
+    old = f"version {info['version']}" if info and info.get("version") else "an older version"
+    print(f"Found {old} of the bot still running. Closing it and starting version {__version__}...")
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except OSError:
+        print("Couldn't close the old copy. Close its window, then start again.")
+        return False
+    for _ in range(40):
+        time.sleep(0.25)
+        if _port_free(port):
+            return True
+    print("The old copy didn't close. Close its window, then start again.")
+    return False
+
+
 def serve(offline=False, open_browser=True, port=PORT):
     url = f"http://127.0.0.1:{port}/"
     try:
         probe = ThreadingHTTPServer(("127.0.0.1", port), BaseHTTPRequestHandler)
         probe.server_close()
     except OSError:
-        print(f"The bot is already running. Opening the dashboard: {url}")
-        if open_browser:
-            webbrowser.open(url)
-        return
+        if not replace_old_server(port):
+            print(f"The bot is already running (version {__version__}). Opening the dashboard: {url}")
+            if open_browser:
+                webbrowser.open(url)
+            return
     app = App(offline=offline)
     token = pysecrets.token_urlsafe(16)
     threading.Thread(target=app.loop, daemon=True).start()
