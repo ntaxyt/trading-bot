@@ -431,6 +431,11 @@ def make_handler(app: App, token: str):
                 st["tailscale"] = R.tailscale_state()
                 st["qr"] = R.qr_svg(st["url"]) if st["url"] else ""
                 return self._send(200, st)
+            if u.path == "/api/profile":
+                from . import profile as P
+                from . import trades as TR
+                return self._send(200, P.build(getattr(app, "achievements", None),
+                                               TR.summary(getattr(app.paper, "trade_book", []))))
             if u.path == "/api/trades":
                 from . import trades as TR
                 if q.get("mode") == "real":
