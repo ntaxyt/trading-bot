@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23257de0'/%3E%3Cstop offset='1' stop-color='%230aac23'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 20l5-5 4 4 7-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Trading Bot</title>
 <style>
 @property --c{syntax:'<color>';inherits:true;initial-value:#f2a600}
@@ -16,13 +17,29 @@ body.theme-light{--bg:#f3f4f7;--bg2:#eceef3;--card:rgba(255,255,255,.82);--card-
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg);
-  font:14px/1.5 "Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.005em;
   -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
 body::before{content:"";position:fixed;inset:-20vh -10vw auto;height:80vh;z-index:-1;pointer-events:none;
   background:radial-gradient(40vw 30vh at 15% 20%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),
              radial-gradient(35vw 30vh at 85% 0%,color-mix(in srgb,var(--good) 12%,transparent),transparent 70%);
   filter:blur(20px);opacity:.9;animation:drift 22s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(3vw,4vh,0) scale(1.05)}}
+/* ambient aurora: a slow second light that takes the day's mood */
+body::after{content:"";position:fixed;right:-15vw;bottom:-25vh;width:60vw;height:60vh;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--mood,var(--accent)) 16%,transparent),transparent);
+  filter:blur(40px);animation:drift2 30s ease-in-out infinite alternate;transition:background 2s}
+@keyframes drift2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-8vw,-6vh,0) scale(1.12)}100%{transform:translate3d(-14vw,2vh,0) scale(.95)}}
+body.day-up{--mood:var(--good)}body.day-down{--mood:var(--bad)}
+/* soft spotlight that follows the pointer across panels */
+section::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 7%,transparent),transparent 60%)}
+section:hover::after{opacity:1}
+/* tactile feedback */
+button,.navlink,.hstats div,.week > *{transition:transform .18s var(--ease,ease),box-shadow .25s,background .25s,border-color .25s}
+button:active:not(:disabled){transform:scale(.96)}
+.hstats div:hover,.week > *:hover{transform:translateY(-2px);box-shadow:0 10px 28px -14px rgba(0,0,0,.55)}
+.num.bump{animation:bump .6s var(--ease,ease)}@keyframes bump{30%{transform:scale(1.04)}}
+.hstats b,.week b{display:inline-block}
 ::selection{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 a{color:var(--accent)}
 header{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:12px;padding:16px 28px;flex-wrap:wrap;
@@ -67,7 +84,7 @@ section:hover{border-color:var(--line2);box-shadow:var(--shadow),0 18px 40px -22
 section.dragover{border-color:var(--accent);transform:scale(.99)}
 @keyframes rise{to{opacity:1;transform:none}}
 section.wide{grid-column:1/-1}
-section h2{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--ink2);font-weight:650;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+section h2{font-size:17px;letter-spacing:-.25px;color:var(--ink);font-weight:650;margin:0 0 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 section h2 .hint{display:inline-block;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink2);opacity:.75;font-size:12px}
 h3{font-size:14px;margin:18px 0 8px}
 section h2 .hint::first-letter{text-transform:uppercase}
@@ -197,7 +214,9 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px}
 /* sidebar menu */
 .side{position:fixed;top:0;left:0;bottom:0;width:224px;z-index:16;padding:18px 12px;display:flex;flex-direction:column;gap:18px;
   background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--line);transition:transform .45s var(--ease)}
-.side .brand{padding:4px 10px}
+.side .brand{padding:4px 8px;cursor:pointer;gap:11px}
+.brand .bt{display:grid;line-height:1.2}.brand .bt b{font-size:14px;font-weight:650;letter-spacing:-.2px}.brand .bt span{font-size:11px;color:var(--ink2);font-weight:500}
+.side .logo{width:30px;height:30px;border-radius:9px}
 .side .nav{display:flex;flex-direction:column;gap:2px;padding:0;background:transparent;border:0}
 .side .nav button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border-radius:11px;font-size:14px;font-weight:560;color:var(--ink2);text-align:left}
 .side .nav button .ic{width:20px;text-align:center;filter:grayscale(.4);transition:filter .3s,transform .3s var(--ease)}
@@ -222,9 +241,38 @@ header,main,.banner{margin-left:224px}
 @media (max-width:1000px){.side{transform:translateX(-105%)}body.side-open .side{transform:none}header,main,.banner{margin-left:0}.banner{margin-left:28px}.menubtn{display:inline-flex}
   body.side-open .scrim2{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.35)}}
 body.theme-oled .side{background:#000}
+/* polish */
+.side .nav button .ic{width:18px;height:18px;flex:none;opacity:.75;filter:none}
+.side .nav button.sel .ic,.side .nav button:hover .ic{opacity:1;color:var(--accent);transform:none}
+.navlabel{font-size:11px;font-weight:650;color:var(--ink2);opacity:.7;padding:14px 12px 4px;letter-spacing:.2px}
+.sidefoot{display:grid;gap:8px;padding:0}
+.runcard{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);cursor:pointer;transition:border-color .25s,background .25s}
+.runcard:hover{border-color:var(--line2)}
+.runcard .rt{flex:1;min-width:0;display:grid;line-height:1.25}
+.runcard b{font-size:13px}
+.runcard span{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbtn{padding:4px 10px;font-size:12px;border-radius:999px}
+.rdot{--c:var(--ink2);width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;position:relative}
+.rdot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);opacity:0}
+.is-running .rdot{--c:var(--good)} .is-running .rdot::after{animation:ping 2s var(--ease) infinite}
+.is-busy .rdot{--c:var(--amber)} .is-busy .rdot::after{animation:ping 1.2s var(--ease) infinite}
+.is-error .rdot{--c:var(--bad)} .is-stopped .rdot{--c:var(--ink2)}
+.linkbtn{background:transparent;border:0;color:var(--ink2);font-size:12px;padding:6px 12px;justify-content:flex-start}
+.linkbtn:hover{color:var(--ink);background:var(--soft)}
+.runchip{display:none;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer}
+header{min-height:64px}
+.iconbtn{width:36px;height:36px;padding:0;justify-content:center;border-radius:10px}
+.pill{height:30px}
+section{padding:22px 24px}
+.empty .e{font-size:22px;opacity:.8}
+@media (max-width:1000px){.runchip{display:inline-flex}}
+@media (max-width:640px){header{padding:10px 14px;gap:8px;flex-wrap:nowrap}header > .iconbtn:not(.menubtn),#dataPill{display:none}.pagetitle{font-size:17px}#dataPill span,.modesw{font-size:11px}#dataPill span{display:none}
+  .hgreet{font-size:28px}.hclock .t{font-size:30px}.hstats b{font-size:24px}.hero{gap:16px}.startbtn{width:112px;height:112px}
+  .week{grid-template-columns:repeat(4,1fr)}main{padding:6px 12px 40px;gap:12px}section{padding:16px;border-radius:16px}
+  .search input[type=search]{min-width:0;width:100%}.dayrow{grid-template-columns:1fr auto}.dayrow > div:nth-child(3){grid-column:1/-1}}
 /* header nav, mode switch */
 .brand{display:flex;align-items:center;gap:9px;font-weight:750;letter-spacing:-.3px;font-size:15px}
-.logo{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--accent),var(--good),var(--accent));box-shadow:0 4px 14px -4px var(--accent)}
+.logo{width:24px;height:24px;border-radius:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 20l5-5 4 4 7-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,linear-gradient(135deg,var(--accent),var(--good));box-shadow:0 4px 14px -4px var(--accent)}
 .nav,.modesw{position:relative;display:inline-flex;padding:3px;gap:2px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 .nav button,.modesw button{position:relative;z-index:1;border:0;background:transparent;border-radius:9px;padding:6px 13px;color:var(--ink2);font-weight:600;font-size:13px}
 .nav button:hover,.modesw button:hover{color:var(--ink);background:transparent}
@@ -337,24 +385,32 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
   <div class="spacer"></div>
   <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title=""><i></i><span>Connecting</span></span>
-  <button class="iconbtn" onclick="openDrawer()" title="Customize (C)">✨</button>
-  <button class="iconbtn" onclick="showKeys()" title="Keyboard shortcuts (?)">⌘</button>
+  <span class="runchip" id="runChip" onclick="showPage('home')"><i class="rdot"></i><span>Running</span></span>
+  <button class="iconbtn" onclick="openDrawer()" title="Customize (C)" aria-label="Customize"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.3 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg></button>
+  <button class="iconbtn" onclick="showKeys()" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg></button>
 </header>
 <div class="modebar" id="modeBar"></div>
 <aside class="side" id="side">
-  <div class="brand"><span class="logo"></span>Trading Bot</div>
+  <div class="brand" onclick="showPage('home')" title="Home"><span class="logo"></span><div class="bt"><b id="brandName">Hello</b><span id="brandDate"></span></div></div>
   <nav class="nav" id="nav"><span class="ind" id="navInd"></span>
-    <button data-page="home"><span class="ic">🏠</span><span class="tx">Home</span><span class="k">1</span></button>
-    <button data-page="account"><span class="ic">💼</span><span class="tx">My account</span><span class="k">2</span></button>
-    <button data-page="status"><span class="ic">🤖</span><span class="tx">Bot status</span><span class="k">3</span></button>
-    <button data-page="trades"><span class="ic">📈</span><span class="tx">Active trades</span><span class="k">4</span></button>
-    <button data-page="scanner"><span class="ic">🔎</span><span class="tx">Coin scanner</span><span class="k">5</span></button>
-    <button data-page="journal"><span class="ic">📔</span><span class="tx">Day journal</span><span class="k">6</span></button>
-    <button data-page="traders"><span class="ic">🏆</span><span class="tx">Top traders</span><span class="k">7</span></button>
-    <button data-page="achievements"><span class="ic">🎖️</span><span class="tx">Achievements</span><span class="k">8</span></button>
-    <button data-page="settings"><span class="ic">⚙️</span><span class="tx">Settings</span><span class="k">9</span></button>
+    <button data-page="home"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="tx">Home</span><span class="k">1</span></button>
+    <button data-page="account"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5zM3 8h18M16.5 14h.01"/></svg><span class="tx">My account</span><span class="k">2</span></button>
+    <button data-page="status"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="tx">Bot status</span><span class="k">3</span></button>
+    <button data-page="trades"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15l3.5-3.5 3 3L20 9"/></svg><span class="tx">Active trades</span><span class="k">4</span></button>
+    <div class="navlabel">Markets</div>
+    <button data-page="scanner"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.6-4.6"/></svg><span class="tx">Coin scanner</span><span class="k">5</span></button>
+    <button data-page="traders"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20.5a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M21.5 20.5a6.5 6.5 0 0 0-4-6"/></svg><span class="tx">Top traders</span><span class="k">7</span></button>
+    <div class="navlabel">You</div>
+    <button data-page="journal"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1zM5 18a2.5 2.5 0 0 1 2.5-2.5H19M9 8h6"/></svg><span class="tx">Day journal</span><span class="k">6</span></button>
+    <button data-page="achievements"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 16.5V21M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1.5A3.5 3.5 0 0 0 7 11M17 6h2.5v1.5A3.5 3.5 0 0 1 17 11"/></svg><span class="tx">Achievements</span><span class="k">8</span></button>
+    <button data-page="settings"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span class="tx">Settings</span><span class="k">9</span></button>
   </nav>
-  <div class="sidefoot small muted"><span class="kbd">?</span> Shortcuts</div>
+  <div class="sidefoot">
+    <div class="runcard" id="runCard" onclick="showPage('home')" title="Your bot. Click to open Home">
+      <i class="rdot" id="runDot"></i><div class="rt"><b id="runTitle">Connecting</b><span id="runSub">One moment</span></div>
+      <button class="rbtn" id="runAct" onclick="event.stopPropagation();$('startBtn').click()">Stop</button></div>
+    <button class="linkbtn" onclick="showKeys()"><span class="kbd">?</span> Keyboard shortcuts</button>
+  </div>
 </aside>
 <div class="scrim2" onclick="document.body.classList.remove('side-open')"></div>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
@@ -606,7 +662,7 @@ function toast(t,kind){if(!t)return;kind=kind||(/achievement|unlocked/i.test(t)?
 const ease=t=>1-Math.pow(1-t,3);
 function countTo(el,target,fmtFn,ms=900){if(target==null||isNaN(target)){return}
   const from=el._v==null?target*(el._seen?1:0.0):el._v;el._seen=true;
-  if(el._v===target&&el.textContent)return;el._v=target;const t0=performance.now();cancelAnimationFrame(el._raf);
+  if(el._v===target&&el.textContent)return;if(el._v!=null){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}el._v=target;const t0=performance.now();cancelAnimationFrame(el._raf);
   const step=now=>{const k=Math.min(1,(now-t0)/ms);el.textContent=fmtFn(from+(target-from)*ease(k));if(k<1)el._raf=requestAnimationFrame(step)};el._raf=requestAnimationFrame(step)}
 function setHTML(el,html,animate=true){if(el._h===html)return false;el._h=html;el.innerHTML=html;if(animate){el.querySelectorAll("tr").forEach((r,i)=>{r.classList.add("in");r.style.setProperty("--d",i)})}return true}
 function emptyRow(cols,icon,text){return `<tr><td colspan="${cols}"><div class="empty"><span class="e">${icon}</span>${text}</div></td></tr>`}
@@ -752,6 +808,13 @@ function renderBot(){const a=S.activity||{state:"busy",title:"Starting",lines:[]
   const b=$("startBtn");b.className="startbtn "+a.state;
   $("startLbl").innerHTML=a.state==="stopped"?"Start<small>paper trading</small>":a.state==="running"?"Running<small>tap to stop</small>":a.state==="error"?"Waiting<small>tap to stop</small>":"Starting<small>one moment</small>";
   $("botTitle").textContent=a.title;
+  const st={running:"is-running",busy:"is-busy",error:"is-error",stopped:"is-stopped"}[a.state]||"is-busy";
+  $("runCard").className="runcard "+st;$("runChip").className="runchip "+st;
+  const mode=(S.home||{}).mode==="real"?((S.home||{}).testnet?"Testnet":"Real money"):"Paper";
+  $("runTitle").textContent=a.state==="running"?"Running":a.state==="stopped"?"Stopped":a.state==="error"?"Waiting for prices":"Starting";
+  $("runChip").querySelector("span").textContent=$("runTitle").textContent;
+  $("runAct").textContent=a.state==="stopped"?"Start":"Stop";$("runAct").className="rbtn"+(a.state==="stopped"?" primary":"");
+  runState=a.state;runMode=mode;
   setHTML($("botLines"),a.lines.map(l=>`<li>${esc(l)}</li>`).join(""),false)}
 // ----- freshness: exact time + "x ago", updated every second
 let syncedAt=0,serverSkew=0,tradersAt=null;
@@ -771,7 +834,9 @@ function srcInfo(key){const p=S.paper||{};
 function renderSrc(){document.querySelectorAll(".src[data-src]").forEach(el=>{const i=srcInfo(el.dataset.src);
   const html=`<span><span class="live" data-age="${i.ts||""}"></span>${i.ts?`${i.what} updated <b>${exact(i.ts)}</b> · <span data-ago="${i.ts}">${ago(i.ts)}</span>`:`${i.what}: not loaded yet`}</span><span>Source: <b>${esc(i.source)}</b></span>${i.extra?`<span>${esc(i.extra)}</span>`:""}`;
   if(el._h!==html){const changed=el._h&&el._ts!==i.ts;el._h=html;el._ts=i.ts;el.innerHTML=html;if(changed){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}})}
-function tickClock(){document.querySelectorAll("[data-ago]").forEach(e=>{const t=+e.dataset.ago;e.textContent=ago(t||null)});
+let runState="busy",runMode="Paper";
+function tickClock(){const nc0=nextCandle();if($("runSub"))$("runSub").textContent=runState==="running"?`${runMode} · next ${nc0.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`:runState==="stopped"?`${runMode} · press Start`:"One moment";
+  document.title=`${{running:"● ",stopped:"○ ",error:"! "}[runState]||""}${PAGE_NAMES[page]||"Home"} · Trading Bot`;document.querySelectorAll("[data-ago]").forEach(e=>{const t=+e.dataset.ago;e.textContent=ago(t||null)});
   document.querySelectorAll(".live[data-age]").forEach(e=>{const t=+e.dataset.age;const s=t?(Date.now()-t)/1000:1e9;e.className="live"+(s<5*3600?"":s<9*3600?" old":" dead")});
   const nc=nextCandle();$("nextAt").textContent=nc.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
   const sec=Math.max(0,Math.round((nc.at-new Date())/1000));$("nextIn").textContent=`in ${Math.floor(sec/3600)}h ${String(Math.floor(sec%3600/60)).padStart(2,"0")}m ${String(sec%60).padStart(2,"0")}s`;
@@ -820,7 +885,7 @@ const PAGE_NAMES={home:"Home",account:"My account",status:"Bot status",trades:"A
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
-  $("pageTitle").textContent=PAGE_NAMES[p];document.title=PAGE_NAMES[p]+" · Trading Bot";document.body.classList.remove("side-open");
+  $("pageTitle").textContent=PAGE_NAMES[p];document.body.classList.remove("side-open");
   updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
   window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
 function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
@@ -854,7 +919,8 @@ document.querySelectorAll("#modeSw button").forEach(b=>b.onclick=()=>{b.blur();i
 let lastHome="";
 function renderHome(){const h=S.home||{},real=h.mode==="real",acc=real?h.real:h.paper;
   $("hMode").textContent=real?(h.testnet?"Real mode · Bybit testnet (practice)":"Real money · Bybit"):"Paper money (pretend)";
-  if(acc){countTo($("hToday"),acc.today_pct,v=>pct(v));$("hToday").className="num "+(acc.today_pct>0.00005?"pos":acc.today_pct<-0.00005?"neg":"");
+  if(acc){document.body.classList.toggle("day-up",acc.today_pct>0.00005);document.body.classList.toggle("day-down",acc.today_pct<-0.00005);
+    countTo($("hToday"),acc.today_pct,v=>pct(v));$("hToday").className="num "+(acc.today_pct>0.00005?"pos":acc.today_pct<-0.00005?"neg":"");
     $("hTodayAmt").textContent=(acc.today>=0?"+":"")+fmt(acc.today)+" USDT";
     countTo($("hTotal"),acc.total_pct,v=>pct(v));$("hTotal").className="num "+(acc.total_pct>0.00005?"pos":acc.total_pct<-0.00005?"neg":"");
     $("hTotalAmt").textContent=(acc.total>=0?"+":"")+fmt(acc.total)+" USDT";countTo($("hBal"),acc.balance,v=>fmt(v))}
@@ -871,7 +937,8 @@ function tickHome(){const n=new Date();$("hDate").textContent=n.toLocaleDateStri
   $("hClock").textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
   $("hTz").textContent=tz&&tz!=="UTC"&&tz!=="Etc/UTC"?`${tz.replace(/_/g," ")} · UTC ${n.toISOString().slice(11,16)}`:"UTC";
-  if(S)$("greet").textContent=greet(S.settings.your_name)}
+  if(S){$("greet").textContent=greet(S.settings.your_name);$("brandName").textContent=S.settings.your_name||"Welcome"}
+  $("brandDate").textContent=n.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})+" · "+n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
 setInterval(tickHome,1000);
 // ================= Journal
 async function loadJournal(){let r;try{r=await get("/api/journal")}catch(e){return}const S2=S||{home:{}};const real=(S2.home||{}).mode==="real";
@@ -996,7 +1063,8 @@ document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.
 
 window.addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>4),{passive:true});
 // sections animate in once; after that, hovering is the only motion
-tickHome();refresh().then(()=>{showPage(page,"");loadTraders();loadScan();tickClock();if(!localStorage.getItem("seenKeys")){localStorage.setItem("seenKeys","1");setTimeout(()=>toast(`Tip: press ? for keyboard shortcuts. ${MOD} K searches coins.`,"info"),2500)}});
+document.addEventListener("pointermove",e=>{const sec=e.target.closest&&e.target.closest("section");if(!sec)return;const r=sec.getBoundingClientRect();sec.style.setProperty("--mx",(e.clientX-r.left)+"px");sec.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
+tickHome();refresh().then(()=>{showPage(page,"");loadTraders();loadScan();tickClock();if(!localStorage.getItem("seenKeys")&&matchMedia("(hover:hover)").matches){localStorage.setItem("seenKeys","1");setTimeout(()=>toast(`Tip: press ? for keyboard shortcuts. ${MOD} K searches coins.`,"info"),2500)}});
 window.addEventListener("resize",()=>{moveInd($("nav"));moveInd($("modeSw"))});setInterval(()=>{if(!document.hidden&&!$("q").value)loadScan()},30000);setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
 </script>
 </body>
