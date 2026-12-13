@@ -38,7 +38,7 @@ DASHBOARD_HTML = Path(__file__).resolve().parent / "dashboard.html"
 PORT = 8765
 UI_DEFAULTS = {"theme": "dark", "accent": "#a1a1aa", "good": "#0aac23", "bad": "#dc3c3d",
                "amber": "#f2a600", "order": [], "hidden": [], "favorites": ["BTC", "ETH", "SOL"],
-               "lists": {}, "tips": True, "glass": True, "glass_tint": 25, "glass_clear": 55, "show_sources": False}
+               "lists": {}, "tips": True, "glass": True, "glass_tint": 25, "glass_clear": 55, "show_sources": False, "net_meter": True}
 CONFIRM_WORD = "YES"
 
 
@@ -536,6 +536,9 @@ def make_handler(app: App, token: str):
                 return self._send(200, {"keep": KA.status(), "on": bool(s.get("keep_awake", True)),
                                         "watchdog": KA.watch_status(), "url_set": bool(s.get("watchdog_url")),
                                         "platform": "mac" if _sys.platform == "darwin" else "windows" if os.name == "nt" else "other"})
+            if u.path == "/api/net":
+                from . import netmeter as NM
+                return self._send(200, NM.snapshot())
             if u.path == "/api/push":
                 from . import push as PUSH
                 d = PUSH.load()
@@ -834,6 +837,11 @@ def make_handler(app: App, token: str):
                                      f"({str(exc)[:120]}). Use the Bybit app: Assets > Deposit.") from None
                 app._last_deposit = {**d, "qr": R.qr_svg(d["address"]) if d.get("address") else ""}
                 return "ok"
+            if p == "/api/net":
+                from . import netmeter as NM
+                if not NM.start_test():
+                    return "A speed test is already running. Results in a few seconds."
+                return "Speed test started. It takes about 15 seconds."
             if p == "/api/awake":
                 from . import keepawake as KA
                 a = b.get("action")

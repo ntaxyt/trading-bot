@@ -463,6 +463,21 @@ body:not(.show-src) .src{border-top:0;padding-top:0;margin-top:10px;opacity:.8}b
 .botpop{position:fixed;z-index:19;width:360px;max-width:calc(100vw - 20px);background:var(--card-solid);border:1px solid var(--line2);border-radius:20px;padding:18px;
   box-shadow:0 30px 80px -20px rgba(0,0,0,.6);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .25s var(--ease),transform .35s var(--ease)}
 .botpop.show{opacity:1;transform:none;pointer-events:auto}
+.netchip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.netchip svg{display:block}.netchip .nsp{opacity:.85}.netchip .nsd{color:var(--ink2);font-weight:500}
+.netchip.good{--nc:var(--good)}.netchip.warn{--nc:var(--amber)}.netchip.bad{--nc:var(--bad)}.netchip{--nc:var(--ink2)}
+.netchip .nms{color:var(--nc)}
+body.no-net .netchip{display:none}
+@media (max-width:760px){header .modetag{display:none}.netchip{padding:5px 9px;gap:5px}.netchip .nsd{display:none}.netchip svg{width:26px}}
+@media (max-width:400px){.netchip svg{display:none}}
+.netpop .nbig{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}.netpop .nbig b{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--nc)}
+.netpop{--nc:var(--ink)}.netpop.good{--nc:var(--good)}.netpop.warn{--nc:var(--amber)}.netpop.bad{--nc:var(--bad)}
+.netpop .ngraph{width:100%;height:64px;display:block;margin:4px 0 10px}
+.netpop .ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.netpop .ngrid div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.netpop .ngrid span{display:block;font-size:11px;color:var(--ink2)}.netpop .ngrid b{font-size:17px;font-variant-numeric:tabular-nums}
+.netpop .ngrid b small{font-size:11px;font-weight:500;color:var(--ink2);margin-left:2px}
+.netpop .nfoot{display:flex;align-items:center;gap:10px;margin-top:12px}.netpop .nfoot .muted{font-size:12px;flex:1}
 .botpop .bh{display:flex;align-items:center;gap:10px}.botpop .bh b{font-size:17px}.botpop .bh .muted{margin-left:auto;font-size:12px}
 .botpop .bs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .botpop .bs div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 10px}.botpop .bs span{display:block;font-size:11px;color:var(--ink2)}.botpop .bs b{font-size:15px}
@@ -472,7 +487,7 @@ body:not(.show-src) .src{border-top:0;padding-top:0;margin-top:10px;opacity:.8}b
 .botpop .bconf{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);background:color-mix(in srgb,var(--amber) 9%,transparent);font-size:13px}
 .botpop .bdone{margin-top:10px;padding:9px 12px;border-radius:12px;font-size:13px;border:1px solid color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent)}
 .botpop .bdone.no{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 9%,transparent)}
-body.glass .botpop{background:linear-gradient(160deg,var(--g-hi),transparent 38%),var(--g-bg);border-color:var(--g-edge);backdrop-filter:blur(var(--g-blur)) saturate(1.8);-webkit-backdrop-filter:blur(var(--g-blur)) saturate(1.8)}
+body.glass .botpop,body.glass .netpop{background:linear-gradient(160deg,var(--g-hi),transparent 38%),var(--g-bg);border-color:var(--g-edge);backdrop-filter:blur(var(--g-blur)) saturate(1.8);-webkit-backdrop-filter:blur(var(--g-blur)) saturate(1.8)}
 .runchip{display:inline-flex}
 .qscrim{position:fixed;inset:0;z-index:17;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s}
 .qscrim.show{opacity:1;pointer-events:auto}
@@ -576,6 +591,7 @@ body.glass.theme-oled::before{display:block}
   <span class="phonebadge" title="You're viewing the bot from your phone">iPhone</span>
   <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title="" data-go="settings:sources"><i></i><span>Connecting</span></span>
+  <span class="netchip" id="netChip" onclick="netPop(event)" title="Internet on the bot's computer: ping, download and upload"><svg id="netSpark" width="44" height="16" viewBox="0 0 44 16"></svg><span class="nms" id="netMs">– ms</span><span class="nsd" id="netSd"></span></span>
   <span class="runchip" id="runChip" onclick="botPop(event)" title="Quick look at your bot"><i class="rdot"></i><span>Running</span></span>
   <button class="iconbtn" onclick="openDrawer()" title="Customize (C)" aria-label="Customize"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.3 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg></button>
   <button class="iconbtn" onclick="showKeys()" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg></button>
@@ -890,6 +906,7 @@ body.glass.theme-oled::before{display:block}
     <label>Bad day color</label><input type="color" id="u_bad">
     <label>Favorite coins</label><input id="u_fav" placeholder="BTC ETH SOL DOGE">
     <label>Trading tips</label><select id="u_tips"><option value="1">On: tips when I trade</option><option value="0">Off</option></select>
+    <label>Network meter (top bar)</label><select id="u_net"><option value="1">Show ping and speed</option><option value="0">Hide</option></select>
     <label>Data sources</label><select id="u_src"><option value="0">Only in Settings › Data sources</option><option value="1">Also under every panel</option></select>
     <label>Liquid Glass</label><select id="u_glass" onchange="glassPreview()"><option value="1">On</option><option value="0">Off</option></select>
     <label>Glass tint</label><div class="glassrow"><input type="range" id="u_gtint" min="0" max="100" oninput="glassPreview()"><output id="o_gtint"></output></div>
@@ -909,6 +926,7 @@ body.glass.theme-oled::before{display:block}
 </nav>
 <div class="offbanner" id="offBanner"></div>
 <div class="botpop" id="botPop" onclick="event.stopPropagation()"></div>
+<div class="botpop netpop" id="netPop" onclick="event.stopPropagation()"></div>
 <div class="qscrim" id="qScrim" onclick="closeSheet()"></div>
 <aside class="qsheet" id="qSheet" aria-label="Quick view"><div class="qhead"><b id="qTitle"></b><span class="spacer"></span><button class="ghost small" onclick="sheetFull()">Open full page ›</button><button onclick="closeSheet()">Done</button></div><div class="qbody" id="qBody"></div></aside>
 <div class="modal" id="modal"><div id="modalBody"></div></div>
@@ -952,7 +970,7 @@ function applyUI(ui){
   document.body.classList.toggle("theme-light",ui.theme==="light");document.body.classList.toggle("theme-oled",ui.theme==="oled");
   document.querySelector('meta[name=theme-color]')?.setAttribute("content",ui.theme==="oled"?"#000":ui.theme==="light"?"#f3f4f7":"#07080b");
   const r=document.documentElement.style;r.setProperty("--accent",ui.accent);r.setProperty("--good",ui.good);r.setProperty("--bad",ui.bad);r.setProperty("--amber",ui.amber);
-  applyGlass(ui);document.body.classList.toggle("show-src",!!ui.show_sources);
+  applyGlass(ui);document.body.classList.toggle("show-src",!!ui.show_sources);document.body.classList.toggle("no-net",ui.net_meter===false);
   const grid=$("grid"),secs=[...grid.children];
   const order=(ui.order&&ui.order.length?ui.order:[]).concat(secs.map(s=>s.dataset.panel).filter(p=>!(ui.order||[]).includes(p)));
   order.forEach(p=>{const s=grid.querySelector(`[data-panel="${p}"]`);if(s)grid.appendChild(s)});
@@ -1641,9 +1659,55 @@ function closeSheet(quick){if(!sheetHeld)return;const {sec,mark}=sheetHeld;mark.
   $("qSheet").classList.remove("show");$("qScrim").classList.remove("show");updateVisibility();if(!quick)sessSave({sheet:null})}
 function sheetFull(){const t=sheetHeld&&sheetHeld.target;closeSheet();if(t)go(t,true)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetHeld)closeSheet()});
+// ================= network meter
+let NET=null,netWant=false,netOpen=false;
+const netCls=ms=>ms==null?"bad":ms<80?"good":ms<200?"warn":"bad";
+const mb=v=>v==null?"–":v>=100?Math.round(v):v.toFixed(1);
+function sparkPath(pts,w,h,pad){const v=pts.map(p=>p[1]);const ok=v.filter(x=>x!=null);if(ok.length<2)return {d:"",lo:null,hi:null};
+  let lo=Math.min(...ok),hi=Math.max(...ok);if(hi-lo<10){const m=(hi+lo)/2;lo=m-5;hi=m+5}const n=v.length;let d="",pen=false;
+  v.forEach((x,i)=>{if(x==null){pen=false;return}const X=(pad+(w-2*pad)*i/Math.max(1,n-1)).toFixed(1),Y=(h-pad-(h-2*pad)*(x-lo)/(hi-lo)).toFixed(1);d+=(pen?"L":"M")+X+" "+Y;pen=true});
+  return {d,lo:Math.min(...ok),hi:Math.max(...ok)}}
+async function netPoll(){if(document.hidden||document.body.classList.contains("no-net")&&!netOpen)return;
+  try{const was=NET&&NET.testing;NET=await get("/api/net");
+    if(was&&!NET.testing&&netWant){netWant=false;const sp=NET.speed||{};
+      if(sp.error)toast("Speed test failed: "+sp.error,"bad");else toast(`Speed test done: ↓ ${mb(sp.down)} Mbps, ↑ ${mb(sp.up)} Mbps`,"good")}}
+  catch(e){NET=null}paintNet()}
+function paintNet(){const c=$("netChip");if(!c)return;const n=NET;const ms=n&&n.ping;const k=n?netCls(ms):"";
+  c.className="netchip "+k;$("netMs").textContent=!n?"– ms":ms==null?"offline":Math.round(ms)+" ms";
+  const sp=n&&n.speed;$("netSd").textContent=sp&&!sp.error&&!PHONE?`↓${mb(sp.down)} ↑${mb(sp.up)}`:"";
+  const g=n?sparkPath(n.pings.slice(-30),44,16,2):{d:""};$("netSpark").innerHTML=g.d?`<path d="${g.d}" fill="none" stroke="var(--nc)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`:"";
+  if(netOpen)renderNetPop()}
+function netPop(e){if(e){e.stopPropagation();e.preventDefault()}const p=$("netPop");if(netOpen){closeNetPop();return}closeBotPop();
+  const r=(e&&e.currentTarget||$("netChip")).getBoundingClientRect();const w=Math.min(360,innerWidth-20);
+  p.style.left=Math.min(Math.max(10,r.left),innerWidth-w-10)+"px";p.style.bottom="";p.style.top=(r.bottom+8)+"px";
+  netOpen=true;renderNetPop();p.classList.add("show");netPoll()}
+function closeNetPop(){netOpen=false;$("netPop").classList.remove("show")}
+document.addEventListener("click",e=>{const p=$("netPop");if(netOpen&&!p.contains(e.target))closeNetPop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&netOpen)closeNetPop()});
+function renderNetPop(){const p=$("netPop"),n=NET;if(!p)return;
+  if(!n){p.className="botpop netpop show";p.innerHTML=`<div class="bh"><b>Internet</b></div><p class="muted" style="margin-top:10px">Measuring… If this stays empty, the dashboard can't reach the bot.</p>`;return}
+  const ms=n.ping,sp=n.speed||null,k=netCls(ms);p.className="botpop netpop show "+k;
+  const W=320,H=64,g=sparkPath(n.pings,W,H,4);
+  const area=g.d?`<path d="${g.d}" fill="none" stroke="var(--nc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`:"";
+  const word=ms==null?"No connection":k==="good"?"Fast":k==="warn"?"Okay":"Slow";
+  const last=sp?(sp.error?"Last test failed: "+esc(sp.error):"Tested "+ago(sp.at*1000)):"Not tested yet";
+  p.innerHTML=`<div class="bh"><b>Internet</b><span class="muted">${PHONE?"on your Mac (the bot)":"on this computer"}</span></div>
+  <div class="nbig"><b>${ms==null?"–":Math.round(ms)}</b><span>ms ping · ${word}</span></div>
+  <svg class="ngraph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Ping over the last 3 minutes">${area}</svg>
+  <div class="ngrid">
+    <div><span>Download</span><b>${n.testing?"…":mb(sp&&sp.down)}<small>Mbps</small></b></div>
+    <div><span>Upload</span><b>${n.testing?"…":mb(sp&&sp.up)}<small>Mbps</small></b></div>
+    <div><span>Jitter · loss</span><b>${n.jitter==null?"–":Math.round(n.jitter)}<small>ms</small> ${n.loss}<small>%</small></b></div>
+  </div>
+  <div class="nfoot"><span class="muted">${n.testing?"Testing speed… about 15 seconds":last+". Retests every "+Math.round(n.auto_every/60)+" min while the app is open (about 30 MB)."}</span>
+  <button class="primary${n.testing?" busy":""}" ${n.testing?"disabled":""} onclick="netTest(this)">${n.testing?"Testing…":"Test speed"}</button></div>`}
+async function netTest(btn){const r=await busy(btn,()=>post("/api/net",{action:"test"}));
+  if(r&&r.ok===false){toast((r.message||"Couldn't start the speed test"),"bad");return}
+  netWant=true;toast(r&&r.message||"Speed test started.");await netPoll()}
+setInterval(netPoll,3000);setTimeout(netPoll,400);
 // ================= quick bot widget (click "Running")
 let popAsk=null,popDone=null;
-function botPop(e){if(e){e.stopPropagation();e.preventDefault()}const p=$("botPop");if(p.classList.contains("show")){closeBotPop();return}
+function botPop(e){if(e){e.stopPropagation();e.preventDefault()}if(netOpen)closeNetPop();const p=$("botPop");if(p.classList.contains("show")){closeBotPop();return}
   popAsk=null;popDone=null;const el=e&&e.currentTarget||$("runChip");const r=el.getBoundingClientRect();
   const w=Math.min(360,innerWidth-20);let left=Math.min(Math.max(10,r.left),innerWidth-w-10);
   p.style.left=left+"px";if(r.top>innerHeight/2){p.style.top="";p.style.bottom=(innerHeight-r.top+8)+"px"}else{p.style.bottom="";p.style.top=(r.bottom+8)+"px"}
@@ -1712,7 +1776,7 @@ function openDrawer(){fillDrawer();$("drawer").classList.add("show");$("scrim").
 function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList.remove("show")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
 const SWATCH=["#a1a1aa","#257de0","#7c5cff","#e0567d","#00b3a4","#f08c2e","#16a34a","#e5e7eb"];
-function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");$("u_tips").value=u.tips===false?"0":"1";$("u_glass").value=u.glass===false?"0":"1";$("u_src").value=u.show_sources?"1":"0";$("u_gtint").value=u.glass_tint??25;$("u_gclear").value=u.glass_clear??55;$("o_gtint").textContent=$("u_gtint").value+"%";$("o_gclear").textContent=$("u_gclear").value+"%";
+function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");$("u_tips").value=u.tips===false?"0":"1";$("u_glass").value=u.glass===false?"0":"1";$("u_src").value=u.show_sources?"1":"0";$("u_net").value=u.net_meter===false?"0":"1";$("u_gtint").value=u.glass_tint??25;$("u_gclear").value=u.glass_clear??55;$("o_gtint").textContent=$("u_gtint").value+"%";$("o_gclear").textContent=$("u_gclear").value+"%";
   $("swatches").innerHTML=SWATCH.map(c=>`<span style="background:${c};${c===u.accent?"border-color:var(--ink)":""}" onclick="pickAccent('${c}')"></span>`).join("");renderPlist()}
 function pickAccent(c){$("u_accent").value=c;S.ui.accent=c;applyUI(S.ui);fillDrawer()}
 function currentOrder(){return [...$("grid").children].map(s=>s.dataset.panel)}
@@ -1720,7 +1784,7 @@ function renderPlist(){const hid=S.ui.hidden||[];$("plist").innerHTML=currentOrd
 async function saveLayout(){S.ui.order=currentOrder();await post("/api/ui",{order:S.ui.order,hidden:S.ui.hidden})}
 function movePanel(i,d){const o=currentOrder();const j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.ui.order=o;applyUI(S.ui);renderPlist();saveLayout()}
 function togglePanel(p,show){S.ui.hidden=(S.ui.hidden||[]).filter(x=>x!==p);if(!show)S.ui.hidden.push(p);applyUI(S.ui);saveLayout()}
-async function saveUI(){const u={theme:$("u_theme").value,accent:$("u_accent").value,good:$("u_good").value,bad:$("u_bad").value,amber:$("u_amber").value,favorites:$("u_fav").value.toUpperCase().split(/[ ,]+/).filter(Boolean),tips:$("u_tips").value==="1",glass:$("u_glass").value==="1",show_sources:$("u_src").value==="1",glass_tint:+$("u_gtint").value,glass_clear:+$("u_gclear").value};
+async function saveUI(){const u={theme:$("u_theme").value,accent:$("u_accent").value,good:$("u_good").value,bad:$("u_bad").value,amber:$("u_amber").value,favorites:$("u_fav").value.toUpperCase().split(/[ ,]+/).filter(Boolean),tips:$("u_tips").value==="1",glass:$("u_glass").value==="1",show_sources:$("u_src").value==="1",net_meter:$("u_net").value==="1",glass_tint:+$("u_gtint").value,glass_clear:+$("u_gclear").value};
   Object.assign(S.ui,u);applyUI(S.ui);await post("/api/ui",u);if($("u_name").value!==S.settings.your_name)await post("/api/settings",{your_name:$("u_name").value});toast("Looking good.");refresh()}
 // drag panels by their title
 document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.classList.add("drag");h.draggable=true;
