@@ -207,9 +207,13 @@ def qr_svg(text: str) -> str:
         return ""
     import io
     buf = io.BytesIO()
-    segno.make(text, error="m").save(buf, kind="svg", scale=6, border=2, dark="#111", light="#fff",
-                                    xmldecl=False, svgns=True)
-    return buf.getvalue().decode()
+    q = segno.make_qr(text, error="m")   # always a normal QR (iPhone cameras can't read Micro QR)
+    q.save(buf, kind="svg", scale=1, border=2, dark="#111", light="#fff", xmldecl=False, svgns=True)
+    svg = buf.getvalue().decode()
+    # Scale to whatever box it's shown in (without a viewBox the code got cut off on the right and bottom).
+    n = q.symbol_size(scale=1, border=2)[0]
+    svg = re.sub(r'<svg([^>]*?) width="\d+" height="\d+"', rf'<svg\1 viewBox="0 0 {n} {n}" shape-rendering="crispEdges"', svg, count=1)
+    return svg
 
 
 def status() -> dict:

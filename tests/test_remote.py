@@ -136,3 +136,10 @@ def test_other_tailscale_user_rejected(server):
     port, _ = server
     R.save({"enabled": True, "hostname": HOST, "login": "someone-else@example.com"})
     assert _req(port, "/", phone=True)[0] == 403
+
+
+def test_qr_svg_scales_to_its_box():
+    from tradingbot import remote as R
+    svg = R.qr_svg("https://nikolaoss-macbook-pro.tail783ce6.ts.net/")
+    head = svg[:svg.index(">")]
+    assert 'viewBox="0 0 37 37"' in head and "width=" not in head
