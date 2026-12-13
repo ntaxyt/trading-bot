@@ -171,7 +171,7 @@ body.glass .tabs button.sel{background:color-mix(in srgb,var(--g-hi) 120%,var(--
 .modal h2{margin:0 0 8px;font-size:20px;letter-spacing:-.3px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:14;opacity:0;pointer-events:none;transition:opacity .35s}
 .scrim.show{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:10px;right:10px;bottom:10px;width:380px;max-width:94%;background:var(--card-solid);border:1px solid var(--line2);border-radius:22px;padding:22px;transform:translateX(calc(100% + 24px));transition:transform .5s var(--ease);z-index:15;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.drawer{position:fixed;top:10px;right:10px;bottom:10px;width:430px;max-width:94%;background:var(--card-solid);border:1px solid var(--line2);border-radius:22px;padding:22px;transform:translateX(calc(100% + 24px));transition:transform .5s var(--ease);z-index:15;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
 .drawer.show{transform:none}.drawer .field{grid-template-columns:120px 1fr}.drawer .field input:not([type=color]),.drawer select{width:100%}
 .plist div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .plist span{flex:1}
@@ -554,7 +554,9 @@ body:not(.mode-real) .only-real,body.mode-real .only-paper{display:none!importan
 .battbar{display:none;grid-column:1/-1;align-items:center;gap:10px;margin:0;padding:10px 14px;border-radius:14px;font-size:13px;
   background:color-mix(in srgb,var(--amber) 13%,var(--card-solid));border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
 .battbar.show{display:flex}.battbar.low{background:color-mix(in srgb,var(--bad) 16%,var(--card-solid));border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
-.battbar .bt{flex:1}.battbar b{margin-right:4px}.battbar button{padding:5px 10px;font-size:12px}
+.battbar .bt{flex:1}.battbar .bt>b:first-child{margin-right:4px}
+@media (max-width:760px){.battbar{padding:8px 10px;gap:8px;font-size:12.5px;border-radius:12px}.battbar .long{display:none}.battbar button{padding:4px 9px}}
+@media (min-width:761px){.battbar .short{display:none}}.battbar button{padding:5px 10px;font-size:12px}
 .aochip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer;white-space:nowrap;color:var(--ink2)}
 .aochip.on{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
 @media (max-width:760px){.aochip{display:none}}
@@ -594,6 +596,39 @@ body.glass.theme-oled::before{display:block}
 .glassrow{display:flex;align-items:center;gap:10px}.glassrow input[type=range]{flex:1;accent-color:var(--accent);padding:0;background:none;border:0;box-shadow:none}
 .glassrow output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}
 @media (prefers-reduced-transparency:reduce){body.glass :is(main>section,.side,header,.drawer,.modal>div,.toast){background:var(--card-solid)}}
+/* ===== v1.21 appearance picker ===== */
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.themes button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px 9px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink2)}
+.themes button.sel{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 55%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+.themes .tp{width:100%;aspect-ratio:1.45;border-radius:9px;position:relative;overflow:hidden;border:1px solid rgba(127,127,127,.25)}
+.themes .tp::before{content:"";position:absolute;left:8%;top:12%;width:34%;height:76%;border-radius:5px;background:var(--tp-side)}
+.themes .tp::after{content:"";position:absolute;left:48%;top:12%;right:8%;height:34%;border-radius:5px;background:var(--tp-card)}
+.themes .tp i{position:absolute;left:48%;right:8%;bottom:12%;height:30%;border-radius:5px;background:var(--tp-card)}
+.themes .tp svg{position:absolute;right:6%;top:50%;width:0;height:0}
+.tp-light{background:#f2f2f5;--tp-side:#e3e3e8;--tp-card:#fff}
+.tp-dark{background:#0f1012;--tp-side:#1c1d20;--tp-card:#26272b}
+.tp-oled{background:#000;--tp-side:#101010;--tp-card:#161616}
+.tp-auto{background:linear-gradient(135deg,#f2f2f5 50%,#0f1012 50%);--tp-side:rgba(127,127,127,.35);--tp-card:rgba(127,127,127,.45)}
+.themes .tl{display:flex;align-items:center;gap:4px}.themes .tl svg{width:13px;height:13px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.swatches span{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35);transition:transform .3s var(--spring,ease)}
+.swatches span:hover{transform:scale(1.1)}.swatches span.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card-solid)}
+.swatches label{width:26px;height:26px;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red);box-shadow:inset 0 0 0 2px var(--card-solid)}
+.advc summary{cursor:pointer;color:var(--ink2);font-size:13px;padding:6px 0}.advc[open] summary{color:var(--ink)}
+.advgrid{display:grid;grid-template-columns:auto 44px 1fr;gap:8px 10px;align-items:center;margin:6px 0 8px}
+.advgrid label{font-size:13px}.advgrid input[type=color]{width:44px;height:28px;padding:0;border-radius:8px}
+body.theme-light .tgl:not(.on){background:#d9d9de}
+body.theme-anim,body.theme-anim *{transition:background-color .6s var(--glide,ease),color .6s var(--glide,ease),border-color .6s var(--glide,ease)!important}
+.drawer .field{grid-template-columns:96px minmax(0,1fr)}.drawer .field>*{min-width:0}
+.themes{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.glass .drawer{background:color-mix(in srgb,var(--card-solid) 90%,transparent)}
+@media (max-width:760px){
+  .drawer{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:90vh;z-index:30;border-radius:24px 24px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .55s var(--glide,ease)}
+  .drawer.show{transform:none}.scrim{z-index:29}
+  body.glass .drawer{background:var(--card-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .drawer .field{grid-template-columns:1fr;gap:4px}.drawer .field>label{margin-top:10px;font-weight:600;color:var(--ink)}
+  .drawer::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line2);margin:-6px auto 12px}
+}
 /* ===== v1.20 modern gray + subtle motion ===== */
 :root{--bg:#0f1012;--bg2:#141518;--card:rgba(30,31,34,.72);--card-solid:#1c1d20;--ink:#f4f4f5;--ink2:#9d9ea6;
   --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);--soft:rgba(255,255,255,.05);
@@ -957,11 +992,13 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 <div class="drawer" id="drawer">
   <div class="row"><h2 style="margin:0;font-size:16px">Make it yours</h2><div class="spacer"></div><button onclick="closeDrawer()">Close</button></div>
   <div class="field"><label>Your name</label><input id="u_name">
-    <label>Theme</label><select id="u_theme"><option value="dark">Dark</option><option value="oled">Ultra dark (OLED black)</option><option value="light">Light</option></select>
-    <label>Accent color</label><div><div class="swatches" id="swatches"></div><input type="color" id="u_accent"></div>
-    <label>Good day color</label><input type="color" id="u_good">
-    <label>Okay day color</label><input type="color" id="u_amber">
-    <label>Bad day color</label><input type="color" id="u_bad">
+    <label>Appearance</label><div class="themes" id="themes" role="radiogroup" aria-label="Appearance"></div><input type="hidden" id="u_theme">
+    <label>Accent</label><div><div class="swatches" id="swatches"></div><span class="small muted">Used for highlights, links and the glass tint.</span><input type="color" id="u_accent" hidden></div>
+    <label>Profit &amp; loss</label><details class="advc"><summary>Colors for money going up or down</summary>
+      <div class="advgrid"><label for="u_good">Profit</label><input type="color" id="u_good" oninput="saveLookSoon({good:this.value})"><span class="small muted">gains, green days</span>
+      <label for="u_bad">Loss</label><input type="color" id="u_bad" oninput="saveLookSoon({bad:this.value})"><span class="small muted">losses, red days</span>
+      <label for="u_amber">Caution</label><input type="color" id="u_amber" oninput="saveLookSoon({amber:this.value})"><span class="small muted">warnings, flat days</span></div>
+      <button class="ghost small" type="button" onclick="resetMoneyColors()">Reset to default</button></details>
     <label>Favorite coins</label><input id="u_fav" placeholder="BTC ETH SOL DOGE">
     <label>Trading tips</label><select id="u_tips"><option value="1">On: tips when I trade</option><option value="0">Off</option></select>
     <label>Network meter (top bar)</label><select id="u_net"><option value="1">Show ping and speed</option><option value="0">Hide</option></select>
@@ -1026,11 +1063,12 @@ function nextCandle(){const now=new Date();const n=new Date(now);n.setUTCMinutes
 
 function applyUI(ui){
   if(localStorage.getItem("hideWelcome"))ui.hidden=[...new Set([...(ui.hidden||[]),"welcome"])];
-  document.body.classList.toggle("theme-light",ui.theme==="light");document.body.classList.toggle("theme-oled",ui.theme==="oled");
-  document.querySelector('meta[name=theme-color]')?.setAttribute("content",ui.theme==="oled"?"#000":ui.theme==="light"?"#f3f4f7":"#07080b");
+  const th=ui.theme==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):ui.theme;
+  document.body.classList.toggle("theme-light",th==="light");document.body.classList.toggle("theme-oled",th==="oled");
+  document.querySelector('meta[name=theme-color]')?.setAttribute("content",th==="oled"?"#000":th==="light"?"#f3f4f7":"#0f1012");
   const r=document.documentElement.style;r.setProperty("--accent",ui.accent);r.setProperty("--good",ui.good);r.setProperty("--bad",ui.bad);r.setProperty("--amber",ui.amber);
   applyGlass(ui);document.body.classList.toggle("show-src",!!ui.show_sources);document.body.classList.toggle("no-net",ui.net_meter===false);
-  const grid=$("grid"),secs=[...grid.children];
+  const grid=$("grid"),secs=[...grid.querySelectorAll(":scope > section")];
   const order=(ui.order&&ui.order.length?ui.order:[]).concat(secs.map(s=>s.dataset.panel).filter(p=>!(ui.order||[]).includes(p)));
   order.forEach(p=>{const s=grid.querySelector(`[data-panel="${p}"]`);if(s)grid.appendChild(s)});
   updateVisibility();
@@ -1693,7 +1731,7 @@ function paintBatt(){const el=$("battBar"),b=S&&S.power;if(!el)return;
   const low=b.percent!=null&&b.percent<=20,key=low?"low":"batt";if(battHide===key||(b.lid&&!low)){el.classList.remove("show");return}
   const comp=b.mac?"Mac":"computer";
   el.className="battbar show"+(low?" low":"");
-  el.innerHTML=`<span>${low?"🪫":"🔋"}</span><span class="bt"><b>${low?"Battery low":"On battery"} (${b.percent??"?"}%)</b>${low?`Plug in your ${comp} now, or the bot stops when the battery runs out.`:`The bot keeps your ${comp} awake, but <b>closing the lid still puts it to sleep</b>. Keep the lid open, or tap Fix.`}</span>
+  el.innerHTML=`<span>${low?"🪫":"🔋"}</span><span class="bt"><b>${low?"Battery low":"On battery"} (${b.percent??"?"}%)</b>${low?`<span class="long">Plug in your ${comp} now, or the bot stops when the battery runs out.</span><span class="short">Plug in soon.</span>`:`<span class="long">The bot keeps your ${comp} awake, but <b>closing the lid still puts it to sleep</b>. Keep the lid open, or tap Fix.</span><span class="short">Closing the lid = sleep.</span>`}</span>
    <button onclick="aoFix()">Fix</button><button class="ghost" onclick="battHide='${key}';sessionStorage.setItem('battHide','${key}');paintBatt()" aria-label="Hide">✕</button>`}
 let lidAsk=false;
 async function loadAwake(){const box=$("awakeBox");let r;try{r=await get("/api/awake")}catch(e){box.innerHTML=`<p class="muted">Couldn't load.</p>`;return}
@@ -1900,10 +1938,25 @@ function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
 const SWATCH=["#d4d4d8","#a1a1aa","#257de0","#7c5cff","#e0567d","#00b3a4","#f08c2e","#16a34a","#e5e7eb"];
 function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");$("u_tips").value=u.tips===false?"0":"1";$("u_glass").value=u.glass===false?"0":"1";$("u_src").value=u.show_sources?"1":"0";$("u_net").value=u.net_meter===false?"0":"1";$("u_gtint").value=u.glass_tint??25;$("u_gclear").value=u.glass_clear??55;$("o_gtint").textContent=$("u_gtint").value+"%";$("o_gclear").textContent=$("u_gclear").value+"%";
-  $("swatches").innerHTML=SWATCH.map(c=>`<span style="background:${c};${c===u.accent?"border-color:var(--ink)":""}" onclick="pickAccent('${c}')"></span>`).join("");renderPlist()}
-function pickAccent(c){$("u_accent").value=c;S.ui.accent=c;applyUI(S.ui);fillDrawer()}
-function currentOrder(){return [...$("grid").children].map(s=>s.dataset.panel)}
-function renderPlist(){const hid=S.ui.hidden||[];$("plist").innerHTML=currentOrder().map((p,i)=>`<div><input type="checkbox" ${hid.includes(p)?"":"checked"} onchange="togglePanel('${p}',this.checked)"><span>${PANELS[p]}</span><button onclick="movePanel(${i},-1)">↑</button><button onclick="movePanel(${i},1)">↓</button></div>`).join("")}
+  renderThemes();renderSwatches();renderPlist()}
+const THEMES=[["auto","Auto",'<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>'],
+  ["light","Light",'<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  ["dark","Dark",'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
+  ["oled","Black",'<circle cx="12" cy="12" r="8" fill="currentColor"/>']];
+function renderThemes(){const cur=S.ui.theme||"dark";$("u_theme").value=cur;
+  $("themes").innerHTML=THEMES.map(([k,n,ic])=>`<button type="button" role="radio" aria-checked="${k===cur}" class="${k===cur?"sel":""}" onclick="pickTheme('${k}')"><span class="tp tp-${k}"><i></i></span><span class="tl"><svg viewBox="0 0 24 24">${ic}</svg>${n}</span></button>`).join("")}
+function renderSwatches(){const a=(S.ui.accent||"").toLowerCase();const custom=!SWATCH.includes(a);
+  $("swatches").innerHTML=SWATCH.map(c=>`<span role="button" aria-label="Accent ${c}" class="${c===a?"sel":""}" style="background:${c}" onclick="pickAccent('${c}')"></span>`).join("")+
+   `<label title="Pick any color" class="${custom?"sel":""}" ${custom?`style="background:${a}"`:""}><input type="color" value="${a||"#d4d4d8"}" oninput="pickAccent(this.value,true)" style="opacity:0;width:0;height:0;position:absolute"></label>`}
+let lookT=null;function saveLookSoon(part){Object.assign(S.ui,part);applyUI(S.ui);clearTimeout(lookT);lookT=setTimeout(()=>post("/api/ui",part),400)}
+async function saveLook(part){Object.assign(S.ui,part);applyUI(S.ui);await post("/api/ui",part)}
+function pickTheme(k){document.body.classList.add("theme-anim");saveLook({theme:k});renderThemes();setTimeout(()=>document.body.classList.remove("theme-anim"),700);
+  toast(k==="auto"?"Appearance follows your device (light by day, dark at night).":`${THEMES.find(t=>t[0]===k)[1]} appearance on.`,"good")}
+let accT=null;function pickAccent(c,live){$("u_accent").value=c;S.ui.accent=c;applyUI(S.ui);if(!live)renderSwatches();clearTimeout(accT);accT=setTimeout(()=>{saveLook({accent:c});if(live)renderSwatches()},400)}
+function resetMoneyColors(){$("u_good").value="#0aac23";$("u_bad").value="#dc3c3d";$("u_amber").value="#f2a600";saveLook({good:"#0aac23",bad:"#dc3c3d",amber:"#f2a600"});toast("Profit and loss colors reset.","good")}
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{if(S&&S.ui&&S.ui.theme==="auto")applyUI(S.ui)});
+function currentOrder(){return [...$("grid").querySelectorAll(":scope > section")].map(s=>s.dataset.panel).filter(Boolean)}
+function renderPlist(){const hid=S.ui.hidden||[];$("plist").innerHTML=currentOrder().map((p,i)=>`<div><input type="checkbox" ${hid.includes(p)?"":"checked"} onchange="togglePanel('${p}',this.checked)"><span>${PANELS[p]||cap(p)}</span><button onclick="movePanel(${i},-1)">↑</button><button onclick="movePanel(${i},1)">↓</button></div>`).join("")}
 async function saveLayout(){S.ui.order=currentOrder();await post("/api/ui",{order:S.ui.order,hidden:S.ui.hidden})}
 function movePanel(i,d){const o=currentOrder();const j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.ui.order=o;applyUI(S.ui);renderPlist();saveLayout()}
 function togglePanel(p,show){S.ui.hidden=(S.ui.hidden||[]).filter(x=>x!==p);if(!show)S.ui.hidden.push(p);applyUI(S.ui);saveLayout()}
