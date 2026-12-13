@@ -119,3 +119,49 @@ def test_waits_for_fresh_signal_after_stop(env):
     assert broker.position("BTC") == 0
     lt.on_candle()
     assert broker.position("BTC") == 0  # same signal: no re-entry
+
+
+def _fail_orders(broker):
+    def boom(*a, **k):
+        raise RuntimeError("exchange down")
+    real, broker.order = broker.order, boom
+    return real
+
+
+def test_failed_close_keeps_stop_and_retries(env):
+    lt, broker, sp, msgs, _ = env
+    turn_on(sp)
+    lt.monitor()
+    lt.on_candle()
+    broker.cash -= 100  # past the daily loss limit, short of the kill switch
+    real = _fail_orders(broker)
+    lt.monitor()
+    assert broker.position("BTC") != 0 and "BTC" in broker.stops
+    broker.order = real
+    lt.monitor()
+    assert broker.position("BTC") == 0
+
+
+def test_failed_kill_switch_close_stays_on_until_closed(env):
+    lt, broker, sp, msgs, _ = env
+    turn_on(sp)
+    lt.monitor()
+    lt.on_candle()
+    broker.cash -= 600
+    real = _fail_orders(broker)
+    lt.monitor()
+    assert S.load(sp)["live_enabled"] and "BTC" in broker.stops
+    broker.order = real
+    lt.monitor()
+    assert broker.position("BTC") == 0 and not S.load(sp)["live_enabled"]
+
+
+def test_failed_flip_keeps_old_position_protected(env):
+    lt, broker, sp, msgs, box = env
+    turn_on(sp)
+    lt.monitor()
+    lt.on_candle()
+    _fail_orders(broker)
+    box["sig"] = -1.0
+    lt.on_candle()
+    assert broker.position("BTC") > 0 and "BTC" in broker.stops

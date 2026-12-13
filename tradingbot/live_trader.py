@@ -133,7 +133,22 @@ class LiveTrader:
         self.save()
 
     # ------------------------------------------------------------ actions
-    def close_all(self, s, reason):
+    def _restore_stop(self, coin):
+        """After a failed order, put the stop loss back on whatever is still open."""
+        stop = self.st["coins"].get(coin, {}).get("stop")
+        if not stop:
+            return
+        try:
+            q = self.broker.position(coin)
+            if q:
+                self.broker.cancel_all(coin)
+                self.broker.place_stop(coin, q, stop)
+        except Exception as exc:
+            self.notify(f"{coin}: stop loss could NOT be restored ({exc}). CHECK THE EXCHANGE APP.")
+
+    def close_all(self, s, reason) -> bool:
+        """Close everything. Returns False if any trade could not be closed."""
+        closed = True
         for coin in sorted(set(s["coins"]) | set(self.st["coins"])):
             try:
                 self.broker.cancel_all(coin)
@@ -143,10 +158,14 @@ class LiveTrader:
                     self.broker.order(coin, -q, reduce_only=True)
                     self.log_order(coin, -q, px, reason)
             except Exception as exc:
+                closed = False
                 self.notify(f"{coin}: could not close ({exc}). CHECK THE EXCHANGE APP.")
+                self._restore_stop(coin)
+                continue
             c = self.st["coins"].setdefault(coin, {})
             c.update(dir=0, stop=0.0)
         self.save()
+        return closed
 
     def monitor(self):
         """Run about every minute: on/off switch and the account-level limits."""
@@ -183,26 +202,29 @@ class LiveTrader:
         self.st["peak"] = max(self.st["peak"], eq)
         self.st["equity_log"] = (self.st["equity_log"] + [[_now().isoformat(timespec="minutes"), round(eq, 2)]])[-5000:]
         ds = self.st["day_start"] or eq
-        if eq < self.st["peak"] * (1 - prof.kill_switch_dd):
-            self.close_all(s, "kill switch")
+        # "killed" while still enabled means an earlier kill-switch close failed: retry.
+        if self.st["killed"] or eq < self.st["peak"] * (1 - prof.kill_switch_dd):
             self.st["killed"] = True
+            if not self.close_all(s, "kill switch"):
+                self.save()
+                return  # stay on and try again in a minute
             self.st["kill_count"] = self.st.get("kill_count", 0) + 1
             self._disable(f"KILL SWITCH: balance {eq:,.2f} is {prof.kill_switch_dd:.0%} below its best. "
                           "All trades closed and real-money trading switched OFF. Review before turning it on again.")
             return
         if self.st["halt_day"] != today:
             if eq < ds * (1 - prof.daily_loss_limit):
-                self.close_all(s, "daily loss limit")
-                self.st["halt_day"] = today
-                self.st.setdefault("limit_days", []).append(today)
-                self.notify(f"Daily loss limit hit ({eq / ds - 1:+.2%}). All trades closed until tomorrow (UTC).")
+                if self.close_all(s, "daily loss limit"):  # otherwise retry next minute
+                    self.st["halt_day"] = today
+                    self.st.setdefault("limit_days", []).append(today)
+                    self.notify(f"Daily loss limit hit ({eq / ds - 1:+.2%}). All trades closed until tomorrow (UTC).")
             elif prof.daily_profit_target > 0 and eq >= ds * (1 + prof.daily_profit_target):
-                self.close_all(s, "profit target")
-                self.st["halt_day"] = today
-                self.notify(f"Daily profit target reached ({eq / ds - 1:+.2%}). Gains locked in until tomorrow (UTC).")
+                if self.close_all(s, "profit target"):
+                    self.st["halt_day"] = today
+                    self.notify(f"Daily profit target reached ({eq / ds - 1:+.2%}). Gains locked in until tomorrow (UTC).")
         if s["paused"] and any(c.get("dir") for c in self.st["coins"].values()):
-            self.close_all(s, "paused")
-            self.notify("Paused: all trades closed.")
+            if self.close_all(s, "paused"):
+                self.notify("Paused: all trades closed.")
         self.save()
 
     def on_candle(self):
@@ -220,6 +242,7 @@ class LiveTrader:
                 self._trade_coin(coin, s, prof, alloc)
             except Exception as exc:
                 self.notify(f"{coin}: trade failed ({exc}). Will try again next candle.")
+                self._restore_stop(coin)  # the old stop was cancelled before the order
         self.save()
 
     def _trade_coin(self, coin, s, prof, alloc):

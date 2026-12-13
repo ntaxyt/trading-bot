@@ -175,8 +175,8 @@ def _simulate(o, h, l, c, funding, day, sig, stopdist, fut_a, short_a,
             cash -= f
             fees_paid += f
             n_trades += 1
-            new_dir = (target_q > 0) - (target_q < 0)
-            old_dir = (q > 0) - (q < 0)
+            new_dir = int(target_q > 0) - int(target_q < 0)
+            old_dir = int(q > 0) - int(q < 0)
             q = target_q
             if q != 0.0 and (new_dir != old_dir):
                 entry = px
