@@ -208,12 +208,33 @@ class App:
         if not self.offline:
             threading.Thread(target=self.scan_loop, daemon=True).start()
         sw = KA.SleepWatch(step=20)
+        bw = KA.BatteryWatch(low=20)
+        self.refresh_power()
         while True:
             self.tick()
             time.sleep(20)
             away = sw.check()
             if away:
                 self.notify(KA.away_text(away))
+            try:
+                warn = bw.check(self.refresh_power())
+                if warn:
+                    self.notify(warn)
+            except Exception:  # noqa: BLE001
+                pass
+
+    def refresh_power(self) -> dict:
+        from . import keepawake as KA
+        try:
+            pw = KA.battery()
+            pw["lid"] = bool(KA.lid_override())
+            pw["keep"] = bool(S.load().get("keep_awake", True)) and KA.status().get("active", False)
+            pw["mac"] = sys.platform == "darwin"
+            pw["easy"] = KA.can_switch_without_password()
+        except Exception:  # noqa: BLE001
+            pw = {"known": False}
+        self.power = pw
+        return pw
 
     def scan_loop(self):
         time.sleep(15)  # let the bot's own prices load first
@@ -448,6 +469,7 @@ class App:
                           "live": {"pct": live_today, "light": light(live_today, live.get("halted_today"))}},
                 "market": self.market, "market_light": self.market_light(),
                 "calendar": self.calendar(), "achievements": self.achievements,
+                "power": getattr(self, "power", None),
                 "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else "",
                          "real": {"set": bool(rk and rs), "key": mask(rk) if rk else ""},
                          "practice": {"set": bool(pk and ps), "key": mask(pk) if pk else ""}},
@@ -534,6 +556,8 @@ def make_handler(app: App, token: str):
                 import sys as _sys
                 s = S.load()
                 return self._send(200, {"keep": KA.status(), "on": bool(s.get("keep_awake", True)),
+                                        "battery": KA.battery(), "lid": KA.lid_override(),
+                                        "lid_easy": KA.can_switch_without_password(),
                                         "watchdog": KA.watch_status(), "url_set": bool(s.get("watchdog_url")),
                                         "platform": "mac" if _sys.platform == "darwin" else "windows" if os.name == "nt" else "other"})
             if u.path == "/api/net":
@@ -849,11 +873,24 @@ def make_handler(app: App, token: str):
                     on = bool(b.get("on"))
                     S.set_value("keep_awake", "true" if on else "false")
                     st = KA.start(on)
+                    app.refresh_power()
                     if not on:
                         return "Okay. Your computer may sleep again, and the bot stops while it sleeps."
                     if not st["active"]:
                         raise ValueError(f"Couldn't keep this computer awake: {st['error'] or 'unknown reason'}.")
                     return "Your computer now stays awake while the bot runs."
+                if a == "lid":
+                    on = bool(b.get("on"))
+                    if on and not S.load().get("keep_awake", True):
+                        S.set_value("keep_awake", "true")
+                        KA.start(True)
+                    ok, err = KA.set_lid_override(on, allow_prompt=not self._phone())
+                    if not ok:
+                        raise ValueError(err or "macOS didn't accept the change.")
+                    app.refresh_power()
+                    return ("Done. Your Mac now stays awake even with the lid closed, on battery too. "
+                            "Don't put it in a bag while this is on, and keep an eye on the battery."
+                            if on else "Done. Your Mac sleeps normally again when you close the lid.")
                 if a in ("watchdog", "test"):
                     url = str(b.get("url", S.load().get("watchdog_url", ""))).strip() if a == "watchdog" else S.load().get("watchdog_url", "")
                     if a == "watchdog" and not url:

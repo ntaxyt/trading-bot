@@ -551,6 +551,20 @@ body:not(.mode-real) .only-real,body.mode-real .only-paper{display:none!importan
 }
 .offbanner{display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:19;max-width:min(560px,calc(100vw - 20px));padding:12px 16px;border-radius:16px;
   background:color-mix(in srgb,var(--bad) 16%,var(--card-solid));border:1px solid color-mix(in srgb,var(--bad) 50%,transparent);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);font-size:13px}
+.battbar{display:none;grid-column:1/-1;align-items:center;gap:10px;margin:0;padding:10px 14px;border-radius:14px;font-size:13px;
+  background:color-mix(in srgb,var(--amber) 13%,var(--card-solid));border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
+.battbar.show{display:flex}.battbar.low{background:color-mix(in srgb,var(--bad) 16%,var(--card-solid));border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.battbar .bt{flex:1}.battbar b{margin-right:4px}.battbar button{padding:5px 10px;font-size:12px}
+.aochip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer;white-space:nowrap;color:var(--ink2)}
+.aochip.on{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+@media (max-width:760px){.aochip{display:none}}
+.tgl{position:relative;width:52px;height:31px;border-radius:999px;background:var(--line2);border:0;padding:0;cursor:pointer;flex:none;transition:background .25s var(--ease)}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.tgl.on{background:var(--good)}.tgl.on::after{transform:translateX(21px)}.tgl.busy{opacity:.6;pointer-events:none}
+.aorow{display:flex;align-items:center;gap:14px}.aorow .at{flex:1}.aorow .at b{display:block;font-size:15px}.aorow .at span{font-size:13px;color:var(--ink2)}
+.aowarn{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:13px;background:color-mix(in srgb,var(--amber) 12%,var(--card-solid));border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
+.aowarn ul{margin:6px 0 10px;padding-left:18px;display:grid;gap:3px}
+.awstat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.awstat span{padding:4px 10px;border-radius:999px;font-size:12px;background:var(--card-solid);border:1px solid var(--line)}
 .offbanner.show{display:block}.offbanner b{display:block;font-size:14px;margin-bottom:2px}
 .awgrid{display:grid;gap:14px}.awcard{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--soft)}
 .awcard h3{margin:0 0 6px;font-size:15px}.awcard ol{margin:6px 0 10px;padding-left:20px;display:grid;gap:4px;font-size:13px}
@@ -592,6 +606,7 @@ body.glass.theme-oled::before{display:block}
   <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
   <span class="pill load" id="dataPill" title="" data-go="settings:sources"><i></i><span>Connecting</span></span>
   <span class="netchip" id="netChip" onclick="netPop(event)" title="Internet on the bot's computer: ping, download and upload"><svg id="netSpark" width="44" height="16" viewBox="0 0 44 16"></svg><span class="nms" id="netMs">– ms</span><span class="nsd" id="netSd"></span></span>
+  <span class="aochip" id="aoChip" onclick="aoPop(event)" title="Always on: keep the Mac awake, even with the lid closed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span id="aoChipT">Always on</span></span>
   <span class="runchip" id="runChip" onclick="botPop(event)" title="Quick look at your bot"><i class="rdot"></i><span>Running</span></span>
   <button class="iconbtn" onclick="openDrawer()" title="Customize (C)" aria-label="Customize"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.3 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg></button>
   <button class="iconbtn" onclick="showKeys()" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg></button>
@@ -627,6 +642,7 @@ body.glass.theme-oled::before{display:block}
 <div class="scrim2" onclick="document.body.classList.remove('side-open')"></div>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
 <main id="grid">
+<div class="battbar" id="battBar"></div>
 
 <section data-page="home" data-panel="home" class="wide home">
   <div class="homegrid">
@@ -648,6 +664,9 @@ body.glass.theme-oled::before{display:block}
   <div class="src" data-src="account"></div>
 </section>
 
+<section data-page="home" data-panel="always">
+  <div class="aobox" id="aoHome"></div>
+</section>
 <section data-page="home" data-panel="quick">
   <h2>Quick trade <span class="hint">tap a coin to buy or sell it</span></h2>
   <div class="qchips" id="qChips"></div>
@@ -927,6 +946,7 @@ body.glass.theme-oled::before{display:block}
 <div class="offbanner" id="offBanner"></div>
 <div class="botpop" id="botPop" onclick="event.stopPropagation()"></div>
 <div class="botpop netpop" id="netPop" onclick="event.stopPropagation()"></div>
+<div class="botpop" id="aoPop" onclick="event.stopPropagation()"></div>
 <div class="qscrim" id="qScrim" onclick="closeSheet()"></div>
 <aside class="qsheet" id="qSheet" aria-label="Quick view"><div class="qhead"><b id="qTitle"></b><span class="spacer"></span><button class="ghost small" onclick="sheetFull()">Open full page ›</button><button onclick="closeSheet()">Done</button></div><div class="qbody" id="qBody"></div></aside>
 <div class="modal" id="modal"><div id="modalBody"></div></div>
@@ -942,7 +962,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -988,7 +1008,7 @@ function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcom
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
 
 function lightSet(el,c){el.className="dot "+c}
-function render(){try{renderWW();renderUpd();renderQuick()}catch(e){console.error(e)}
+function render(){try{renderWW();renderUpd();renderQuick();renderAo()}catch(e){console.error(e)}
   const s=S.settings, p=S.paper||{}, a=p.account||{};
   if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
   $("greet").textContent=greet(s.your_name);
@@ -1540,7 +1560,7 @@ document.addEventListener("keydown",e=>{const mod=isMac?e.metaKey:e.ctrlKey;cons
   else if(e.key==="ArrowRight")stepPage(1);else if(e.key==="ArrowLeft")stepPage(-1);
   else if(e.key==="t"||e.key==="T")cycleTheme();else if(e.key==="c"||e.key==="C")openDrawer();else if(e.key==="?")showKeys()});
 let lost=false;
-async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(lost){lost=false;toast("Reconnected to the bot.","good")}paintOffline();render();if(!sessReady)setTimeout(sessRestore,350);if(page==="trades"&&!document.querySelector("#modal.show"))loadTrades();if(page==="wallet"&&Date.now()-(window._walAt||0)>15000&&!document.querySelector("#modal.show")){window._walAt=Date.now();loadWallet()}if(page==="copying"&&Date.now()-(window._copAt||0)>30000){window._copAt=Date.now();loadCopying()}if(page==="account"&&Date.now()-(window._profAt||0)>30000){window._profAt=Date.now();loadProfile()}}catch(e){if(!lost&&S){lost=true;window._lostAt=syncedAt||Date.now();toast("Lost connection to the bot.","bad")}paintOffline();$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
+async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(lost){lost=false;toast("Reconnected to the bot.","good")}paintOffline();paintBatt();render();if(!sessReady)setTimeout(sessRestore,350);if(page==="trades"&&!document.querySelector("#modal.show"))loadTrades();if(page==="wallet"&&Date.now()-(window._walAt||0)>15000&&!document.querySelector("#modal.show")){window._walAt=Date.now();loadWallet()}if(page==="copying"&&Date.now()-(window._copAt||0)>30000){window._copAt=Date.now();loadCopying()}if(page==="account"&&Date.now()-(window._profAt||0)>30000){window._profAt=Date.now();loadProfile()}}catch(e){if(!lost&&S){lost=true;window._lostAt=syncedAt||Date.now();toast("Lost connection to the bot.","bad")}paintOffline();$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
 async function retryNow(btn){await busy(btn,()=>post("/api/retry",{}));toast("Trying again...");setTimeout(refresh,1500)}
 
 // actions
@@ -1627,14 +1647,44 @@ async function pushTest(btn){btn&&btn.classList.add("busy");const r=await post("
 function paintOffline(){const el=$("offBanner");if(!el)return;if(!lost){el.classList.remove("show");return}
   const t=new Date(window._lostAt||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
   el.innerHTML=`<b>${PHONE?"Your Mac isn't answering":"The bot isn't answering"}</b>Last heard from it at ${t}. ${PHONE?"It's probably asleep (lid closed?), switched off, or offline. Trading is paused until it's back.":"Its window may have been closed. Open Start Trading Bot again."} This page reconnects by itself.`;el.classList.add("show")}
+let battHide=sessionStorage.getItem("battHide")||"";
+function battText(b){if(!b||!b.known)return "";return b.percent==null?(b.on_battery?"On battery":"Plugged in"):`${b.percent}%${b.on_battery?" on battery":b.charging?" charging":" plugged in"}${b.remaining&&b.on_battery?`, about ${b.remaining} h left`:""}`}
+function paintBatt(){const el=$("battBar"),b=S&&S.power;if(!el)return;
+  if(!b||!b.known||!b.on_battery){el.classList.remove("show");if(battHide&&b&&!b.on_battery){battHide="";sessionStorage.removeItem("battHide")}return}
+  const low=b.percent!=null&&b.percent<=20,key=low?"low":"batt";if(battHide===key||(b.lid&&!low)){el.classList.remove("show");return}
+  const comp=b.mac?"Mac":"computer";
+  el.className="battbar show"+(low?" low":"");
+  el.innerHTML=`<span>${low?"🪫":"🔋"}</span><span class="bt"><b>${low?"Battery low":"On battery"} (${b.percent??"?"}%)</b>${low?`Plug in your ${comp} now, or the bot stops when the battery runs out.`:`The bot keeps your ${comp} awake, but <b>closing the lid still puts it to sleep</b>. Keep the lid open, or tap Fix.`}</span>
+   <button onclick="aoFix()">Fix</button><button class="ghost" onclick="battHide='${key}';sessionStorage.setItem('battHide','${key}');paintBatt()" aria-label="Hide">✕</button>`}
+let lidAsk=false;
 async function loadAwake(){const box=$("awakeBox");let r;try{r=await get("/api/awake")}catch(e){box.innerHTML=`<p class="muted">Couldn't load.</p>`;return}
-  const k=r.keep||{},w=r.watchdog||{},mac=r.platform==="mac";const comp=mac?"Mac":"computer";
+  const k=r.keep||{},w=r.watchdog||{},mac=r.platform==="mac"||r.lid!=null;const comp=mac?"Mac":"computer";const b=r.battery||{};
   const last=w.last_ok?new Date(w.last_ok*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):null;
+  const on=r.on&&k.active;
+  const keepMsg=!r.on?`<b>✕ Off</b> Your ${comp} may sleep, and the bot stops while it sleeps.`
+    :!k.active?`<b>✕ Not working</b> ${esc(k.error||"The keep-awake helper isn't running.")} Press Turn off, then Turn on.`
+    :k.verified===false?`<b>✕ Not confirmed</b> The bot asked macOS to stay awake, but macOS doesn't show the request. Press Turn off, then Turn on.`
+    :k.verified?`<b>✓ Working</b> macOS confirms it: your ${comp} won't fall asleep on its own while the bot runs, on battery or plugged in.`
+    :`<b>✓ On</b> The bot stops your ${comp} from falling asleep on its own while it runs.`;
+  const lid=r.lid;
+  let lidCard="";
+  if(mac){const body=lid?`<div class="pmsg ok" style="margin:6px 0 10px"><b>✓ On</b> Your Mac stays awake even with the lid closed, on battery too.</div>
+      <p class="small muted" style="margin:0 0 10px">Don't put it in a bag or sleeve while this is on (it can get hot), and keep an eye on the battery. Turn it off when you don't need it.</p>
+      <button onclick="awakeAct({action:'lid',on:false},this)">Turn off</button>`
+    :`<div class="pmsg ${b.on_battery?"no":"wait"}" style="margin:6px 0 10px"><b>${b.on_battery?"✕ This is why it sleeps":"Off"}</b> On battery, macOS always sleeps when you close the lid, whatever an app asks.</div>
+      ${PHONE&&!r.lid_easy?`<p class="small muted">The first time, turn this on from the Mac: macOS asks for your Mac password once. After that you can switch it from your phone too.</p>`
+       :lidAsk?`<div class="bconf"><b>Keep the Mac awake with the lid closed?</b> macOS will ask for your Mac password. While it's on, your Mac won't sleep at all: <b>don't put it in a bag</b> (heat), and it drains the battery. You can turn it off here anytime.
+         <div class="ba" style="margin-top:8px"><button class="primary" onclick="lidAsk=false;awakeAct({action:'lid',on:true},this)">Yes, turn on</button><button onclick="lidAsk=false;loadAwake()">Cancel</button></div></div>`
+       :`<button class="primary" onclick="lidAsk=true;loadAwake()">Keep awake with lid closed…</button>`}
+      <p class="small muted" style="margin:10px 0 0">Simplest alternative: leave the lid open. The screen can go dark; the bot keeps running.</p>`;
+    lidCard=`<div class="awcard"><h3>Lid closed</h3>${body}</div>`}
   box.innerHTML=`<div class="awgrid">
    <div class="awcard"><h3>Keep my ${comp} awake</h3>
-    <div class="pmsg ${r.on&&k.active?"ok":"no"}" style="margin:6px 0 10px"><b>${r.on&&k.active?"✓ On":"✕ Off"}</b> ${r.on&&k.active?`The bot stops your ${comp} from going to sleep while it runs.`:r.on?esc(k.error||"Not active."):"Your "+comp+" may sleep, and the bot stops while it sleeps."}</div>
+    ${b.known?`<div class="awstat"><span>${b.on_battery?"🔋":"🔌"} ${esc(battText(b))}</span>${mac&&lid!=null?`<span>Lid closed: ${lid?"stays awake":"sleeps"}</span>`:""}</div>`:""}
+    <div class="pmsg ${on&&k.verified!==false?"ok":"no"}" style="margin:6px 0 10px">${keepMsg}</div>
     <button class="${r.on?"":"primary"}" onclick="awakeAct({action:'keep',on:${!r.on}},this)">${r.on?"Turn off":"Turn on"}</button>
-    <p class="small muted" style="margin:10px 0 0"><b>What can still stop it:</b> closing the ${mac?"lid (unless an external screen, keyboard and power are plugged in)":"lid (set Windows power options › 'When I close the lid' to Do nothing)"}, a flat battery, Wi-Fi dropping, or a restart for system updates. Leave it plugged in and open. A cloud server fixes all of these later.</p></div>
+    <p class="small muted" style="margin:10px 0 0"><b>What can still stop it:</b> ${mac?(lid?"":"closing the lid on battery (see below), "):"closing the lid (set Windows power options › 'When I close the lid' to Do nothing), "}a flat battery, Wi-Fi dropping, or a restart for system updates. A cloud server fixes all of these later.</p></div>
+   ${lidCard}
    <div class="awcard"><h3>Alert my phone if the bot goes offline</h3>
     <p class="small muted" style="margin:0 0 6px">A sleeping ${comp} can't send its own alert, so a free outside service watches for it. If the bot stops checking in for 10 minutes, it alerts you by email, or in the Telegram or Signal app if you add those.</p>
     <ol><li>Sign up free at <a href="https://healthchecks.io/accounts/signup/" target="_blank" rel="noopener">healthchecks.io</a> and press <b>Add Check</b> (or use the one it already made).</li>
@@ -1659,6 +1709,40 @@ function closeSheet(quick){if(!sheetHeld)return;const {sec,mark}=sheetHeld;mark.
   $("qSheet").classList.remove("show");$("qScrim").classList.remove("show");updateVisibility();if(!quick)sessSave({sheet:null})}
 function sheetFull(){const t=sheetHeld&&sheetHeld.target;closeSheet();if(t)go(t,true)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetHeld)closeSheet()});
+// ================= Always on switch (Home + top bar)
+let aoAsk=false,aoOpen=false;
+function aoState(){const p=S&&S.power||{};return {known:!!p.known||p.mac!=null,mac:!!p.mac,on:!!(p.keep&&p.lid),keep:!!p.keep,lid:!!p.lid,easy:!!p.easy,p}}
+function aoHtml(where){const a=aoState(),p=a.p;const comp=a.mac?"Mac":"computer";
+  if(!a.mac)return `<div class="aorow"><div class="at"><b>Always on</b><span>${a.keep?`✓ Your ${comp} stays awake while the bot runs. Keep the lid open.`:`Off: your ${comp} may sleep.`}</span></div><button class="tgl ${a.keep?"on":""}" aria-label="Always on" onclick="aoSet(${!a.keep},this,'keep')"></button></div>`;
+  const batt=p.percent!=null?` · ${p.on_battery?"🔋":"🔌"} ${p.percent}%`:"";
+  const sub=a.on?`✓ On: your Mac stays awake, even with the lid closed${batt}`:a.keep?`Lid closed = sleep. Turn on to keep the bot running with the lid closed${batt}`:`Off: your Mac may sleep and the bot stops${batt}`;
+  let warn="";
+  if(aoAsk&&!a.on){const phoneFirst=PHONE&&!a.easy;
+    warn=`<div class="aowarn"><b>⚠️ Before you turn this on</b><ul>
+      <li>Your Mac <b>won't sleep at all</b>, even with the lid closed, until you turn this off.</li>
+      <li><b>Don't put it in a bag or sleeve</b> while it's on: it can overheat.</li>
+      <li>It drains the battery faster. When the battery runs out, the bot stops anyway.</li>
+      ${a.easy?"":`<li>The first time, macOS asks for your <b>Mac password</b> once. After that this switch works instantly, from your phone too.</li>`}</ul>
+      ${phoneFirst?`<p style="margin:0">The first time has to be done <b>on the Mac</b> (for the password). Do it there once, then you can switch it from here.</p><div class="ba" style="margin-top:8px"><button onclick="aoAsk=false;renderAo()">OK</button></div>`
+      :`<div class="ba"><button class="primary" onclick="aoSet(true,this)">Yes, keep it always on</button><button onclick="aoAsk=false;renderAo()">Cancel</button></div>`}</div>`}
+  return `<div class="aorow"><div class="at"><b>Always on</b><span>${sub}</span></div><button class="tgl ${a.on?"on":""}" aria-label="Always on" onclick="${a.on?"aoSet(false,this)":"aoAsk=!aoAsk;renderAo()"}"></button></div>${warn}`}
+function renderAo(){const a=aoState();const h=$("aoHome");if(h)h.innerHTML=aoHtml("home");
+  const c=$("aoChip");if(c){c.classList.toggle("on",a.mac?a.on:a.keep);$("aoChipT").textContent=(a.mac?a.on:a.keep)?"Always on":"Sleep allowed"}
+  if(aoOpen)$("aoPop").innerHTML=aoHtml("pop")+`<div class="ba" style="margin-top:12px"><button class="ghost" onclick="closeAoPop();go('settings:awake')">More options ›</button></div>`}
+function aoPop(e){if(e){e.stopPropagation();e.preventDefault()}if(aoOpen){closeAoPop();return}closeBotPop();if(netOpen)closeNetPop();
+  const p=$("aoPop"),r=(e&&e.currentTarget||$("aoChip")).getBoundingClientRect(),w=Math.min(380,innerWidth-20);
+  p.style.width=w+"px";p.style.left=Math.min(Math.max(10,r.left),innerWidth-w-10)+"px";p.style.bottom="";p.style.top=(r.bottom+8)+"px";
+  aoOpen=true;aoAsk=false;renderAo();p.classList.add("show")}
+function aoFix(){if(!aoState().mac){go('settings:awake');return}if(page!=="home")showPage("home");aoAsk=true;renderAo();
+  setTimeout(()=>{const h=$("aoHome");if(h)h.scrollIntoView({behavior:"smooth",block:"center"})},120)}
+function closeAoPop(){aoOpen=false;aoAsk=false;$("aoPop").classList.remove("show");renderAo()}
+document.addEventListener("click",e=>{const p=$("aoPop");if(aoOpen&&!p.contains(e.target))closeAoPop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&aoOpen)closeAoPop()});
+async function aoSet(on,btn,kind){if(btn)btn.classList.add("busy");
+  if(on&&!kind&&!aoState().easy&&!PHONE)toast("macOS is asking for your Mac password…");
+  const r=await post("/api/awake",kind==="keep"?{action:"keep",on}:{action:"lid",on});if(btn)btn.classList.remove("busy");
+  toast(r.message||(r.ok?"Done.":"That didn't work."),r.ok?"good":"bad");aoAsk=false;
+  try{S=await get("/api/status")}catch(e){}renderAo();paintBatt();if($("awakeBox")&&$("awakeBox").offsetParent)loadAwake()}
 // ================= network meter
 let NET=null,netWant=false,netOpen=false;
 const netCls=ms=>ms==null?"bad":ms<80?"good":ms<200?"warn":"bad";
@@ -1707,7 +1791,7 @@ async function netTest(btn){const r=await busy(btn,()=>post("/api/net",{action:"
 setInterval(netPoll,3000);setTimeout(netPoll,400);
 // ================= quick bot widget (click "Running")
 let popAsk=null,popDone=null;
-function botPop(e){if(e){e.stopPropagation();e.preventDefault()}if(netOpen)closeNetPop();const p=$("botPop");if(p.classList.contains("show")){closeBotPop();return}
+function botPop(e){if(e){e.stopPropagation();e.preventDefault()}if(netOpen)closeNetPop();if(aoOpen)closeAoPop();const p=$("botPop");if(p.classList.contains("show")){closeBotPop();return}
   popAsk=null;popDone=null;const el=e&&e.currentTarget||$("runChip");const r=el.getBoundingClientRect();
   const w=Math.min(360,innerWidth-20);let left=Math.min(Math.max(10,r.left),innerWidth-w-10);
   p.style.left=left+"px";if(r.top>innerHeight/2){p.style.top="";p.style.bottom=(innerHeight-r.top+8)+"px"}else{p.style.bottom="";p.style.top=(r.bottom+8)+"px"}
