@@ -38,7 +38,7 @@ DASHBOARD_HTML = Path(__file__).resolve().parent / "dashboard.html"
 PORT = 8765
 UI_DEFAULTS = {"theme": "dark", "accent": "#a1a1aa", "good": "#0aac23", "bad": "#dc3c3d",
                "amber": "#f2a600", "order": [], "hidden": [], "favorites": ["BTC", "ETH", "SOL"],
-               "lists": {}, "tips": True}
+               "lists": {}, "tips": True, "glass": True, "glass_tint": 25, "glass_clear": 55}
 CONFIRM_WORD = "YES"
 
 

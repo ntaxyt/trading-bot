@@ -448,6 +448,33 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
 .vote{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 @media (max-width:700px){main{padding:8px 14px 40px;grid-template-columns:1fr}header{padding:14px}.field{grid-template-columns:1fr}.field .help{grid-column:1}}
 @media (prefers-reduced-motion:reduce){section.rv{opacity:1!important;transform:none!important}main.go-left section,main.go-right section{animation:none!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}section{opacity:1;transform:none}}
+
+/* ---------- Liquid Glass (Customize > Liquid Glass) ---------- */
+body.glass{--g-bg:rgba(22,24,30,.55);--g-blur:16px;--g-rim:rgba(255,255,255,.5);--g-edge:rgba(255,255,255,.12);--g-hi:rgba(255,255,255,.16);
+  background:radial-gradient(60vw 50vh at 8% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 70%),
+             radial-gradient(50vw 45vh at 100% 35%,color-mix(in srgb,var(--good) 20%,transparent),transparent 70%),
+             radial-gradient(55vw 50vh at 30% 100%,color-mix(in srgb,var(--amber) 14%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+body.glass.theme-light{--g-rim:rgba(255,255,255,.95);--g-edge:rgba(255,255,255,.75);--g-hi:rgba(255,255,255,.6)}
+body.glass.theme-light{background:radial-gradient(60vw 50vh at 8% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),
+             radial-gradient(50vw 45vh at 100% 35%,color-mix(in srgb,var(--good) 12%,transparent),transparent 70%),
+             radial-gradient(55vw 50vh at 30% 100%,color-mix(in srgb,var(--amber) 10%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+body.glass :is(main>section,.side,header,.drawer,.modal>div,.toast){
+  background:linear-gradient(160deg,var(--g-hi),transparent 38%,transparent 70%,color-mix(in srgb,var(--g-hi) 45%,transparent)),var(--g-bg);
+  border-color:var(--g-edge);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 55%,transparent),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 50px -26px rgba(0,0,0,.7)}
+body.glass.theme-light :is(main>section,.side,header,.drawer,.modal>div,.toast){box-shadow:inset 0 1px 0 var(--g-rim),0 20px 44px -24px rgba(16,24,40,.28)}
+body.glass :is(.side,header,.drawer,.modal>div,.toast){backdrop-filter:blur(var(--g-blur)) saturate(1.8);-webkit-backdrop-filter:blur(var(--g-blur)) saturate(1.8)}
+body.glass header{border-bottom:1px solid var(--g-edge)}
+body.glass main>section::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,var(--g-rim),transparent 28%,transparent 72%,color-mix(in srgb,var(--g-rim) 45%,transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+body.glass :is(.tcard,.hstats div,.wbig>div,.pcard){background:color-mix(in srgb,var(--g-hi) 35%,transparent);border-color:var(--g-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 35%,transparent)}
+body.glass :is(main,.drawer,.modal,header) :is(button:not(.primary):not(.danger):not(.ghost):not(.startbtn),.btn,input:not([type=range]):not([type=checkbox]):not([type=color]),select){background:color-mix(in srgb,var(--g-hi) 45%,transparent);border-color:var(--g-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 30%,transparent)}
+body.glass .side .nav .ind{background:color-mix(in srgb,var(--g-hi) 70%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 45%,transparent)}
+body.glass.theme-oled::before{display:block}
+.glassrow{display:flex;align-items:center;gap:10px}.glassrow input[type=range]{flex:1;accent-color:var(--accent);padding:0;background:none;border:0;box-shadow:none}
+.glassrow output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}
+@media (prefers-reduced-transparency:reduce){body.glass :is(main>section,.side,header,.drawer,.modal>div,.toast){background:var(--card-solid)}}
 </style>
 </head>
 <body>
@@ -754,7 +781,11 @@ body.theme-oled .modal>div,body.theme-oled .drawer,body.theme-oled .toast{box-sh
     <label>Okay day color</label><input type="color" id="u_amber">
     <label>Bad day color</label><input type="color" id="u_bad">
     <label>Favorite coins</label><input id="u_fav" placeholder="BTC ETH SOL DOGE">
-    <label>Trading tips</label><select id="u_tips"><option value="1">On: tips when I trade</option><option value="0">Off</option></select></div>
+    <label>Trading tips</label><select id="u_tips"><option value="1">On: tips when I trade</option><option value="0">Off</option></select>
+    <label>Liquid Glass</label><select id="u_glass" onchange="glassPreview()"><option value="1">On</option><option value="0">Off</option></select>
+    <label>Glass tint</label><div class="glassrow"><input type="range" id="u_gtint" min="0" max="100" oninput="glassPreview()"><output id="o_gtint"></output></div>
+    <label>See-through</label><div class="glassrow"><input type="range" id="u_gclear" min="0" max="100" oninput="glassPreview()"><output id="o_gclear"></output></div>
+    <span></span><span class="small muted">Tint uses your accent color. More see-through shows more of the background glow.</span></div>
   <button class="primary" onclick="saveUI()">Save look</button>
   <h3 style="font-size:14px;margin-top:18px">Panels <span class="muted small">show/hide and reorder (or drag panels by their title)</span></h3>
   <div class="plist" id="plist"></div>
@@ -800,11 +831,20 @@ function applyUI(ui){
   document.body.classList.toggle("theme-light",ui.theme==="light");document.body.classList.toggle("theme-oled",ui.theme==="oled");
   document.querySelector('meta[name=theme-color]')?.setAttribute("content",ui.theme==="oled"?"#000":ui.theme==="light"?"#f3f4f7":"#07080b");
   const r=document.documentElement.style;r.setProperty("--accent",ui.accent);r.setProperty("--good",ui.good);r.setProperty("--bad",ui.bad);r.setProperty("--amber",ui.amber);
+  applyGlass(ui);
   const grid=$("grid"),secs=[...grid.children];
   const order=(ui.order&&ui.order.length?ui.order:[]).concat(secs.map(s=>s.dataset.panel).filter(p=>!(ui.order||[]).includes(p)));
   order.forEach(p=>{const s=grid.querySelector(`[data-panel="${p}"]`);if(s)grid.appendChild(s)});
   updateVisibility();
 }
+function hexRgb(h){h=(h||"#a1a1aa").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]}
+function applyGlass(ui){const on=ui.glass!==false,b=document.body;b.classList.toggle("glass",on);if(!on)return;
+  const tint=Math.max(0,Math.min(100,ui.glass_tint??25))/100,clear=Math.max(0,Math.min(100,ui.glass_clear??55))/100;
+  const base=ui.theme==="light"?[255,255,255]:ui.theme==="oled"?[0,0,0]:[22,24,30],acc=hexRgb(ui.accent),k=tint*.55;
+  const c=base.map((v,i)=>Math.round(v*(1-k)+acc[i]*k)),a=(.94-clear*.72).toFixed(3);
+  const r=b.style;r.setProperty("--g-bg",`rgba(${c.join(",")},${a})`);r.setProperty("--g-blur",Math.round(10+clear*22)+"px")}
+function glassPreview(){const u={...S.ui,glass:$("u_glass").value==="1",glass_tint:+$("u_gtint").value,glass_clear:+$("u_gclear").value};
+  $("o_gtint").textContent=u.glass_tint+"%";$("o_gclear").textContent=u.glass_clear+"%";applyGlass(u)}
 function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcomePanel");w.style.transition="opacity .4s,transform .4s";w.style.opacity=0;w.style.transform="scale(.98)";setTimeout(()=>{w.style.display="none"},400)}
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
 
@@ -1416,7 +1456,7 @@ function openDrawer(){fillDrawer();$("drawer").classList.add("show");$("scrim").
 function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList.remove("show")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
 const SWATCH=["#a1a1aa","#257de0","#7c5cff","#e0567d","#00b3a4","#f08c2e","#16a34a","#e5e7eb"];
-function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");$("u_tips").value=u.tips===false?"0":"1";
+function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");$("u_tips").value=u.tips===false?"0":"1";$("u_glass").value=u.glass===false?"0":"1";$("u_gtint").value=u.glass_tint??25;$("u_gclear").value=u.glass_clear??55;$("o_gtint").textContent=$("u_gtint").value+"%";$("o_gclear").textContent=$("u_gclear").value+"%";
   $("swatches").innerHTML=SWATCH.map(c=>`<span style="background:${c};${c===u.accent?"border-color:var(--ink)":""}" onclick="pickAccent('${c}')"></span>`).join("");renderPlist()}
 function pickAccent(c){$("u_accent").value=c;S.ui.accent=c;applyUI(S.ui);fillDrawer()}
 function currentOrder(){return [...$("grid").children].map(s=>s.dataset.panel)}
@@ -1424,7 +1464,7 @@ function renderPlist(){const hid=S.ui.hidden||[];$("plist").innerHTML=currentOrd
 async function saveLayout(){S.ui.order=currentOrder();await post("/api/ui",{order:S.ui.order,hidden:S.ui.hidden})}
 function movePanel(i,d){const o=currentOrder();const j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.ui.order=o;applyUI(S.ui);renderPlist();saveLayout()}
 function togglePanel(p,show){S.ui.hidden=(S.ui.hidden||[]).filter(x=>x!==p);if(!show)S.ui.hidden.push(p);applyUI(S.ui);saveLayout()}
-async function saveUI(){const u={theme:$("u_theme").value,accent:$("u_accent").value,good:$("u_good").value,bad:$("u_bad").value,amber:$("u_amber").value,favorites:$("u_fav").value.toUpperCase().split(/[ ,]+/).filter(Boolean),tips:$("u_tips").value==="1"};
+async function saveUI(){const u={theme:$("u_theme").value,accent:$("u_accent").value,good:$("u_good").value,bad:$("u_bad").value,amber:$("u_amber").value,favorites:$("u_fav").value.toUpperCase().split(/[ ,]+/).filter(Boolean),tips:$("u_tips").value==="1",glass:$("u_glass").value==="1",glass_tint:+$("u_gtint").value,glass_clear:+$("u_gclear").value};
   Object.assign(S.ui,u);applyUI(S.ui);await post("/api/ui",u);if($("u_name").value!==S.settings.your_name)await post("/api/settings",{your_name:$("u_name").value});toast("Looking good.");refresh()}
 // drag panels by their title
 document.querySelectorAll("section h2").forEach(h=>{const sec=h.parentElement;h.classList.add("drag");h.draggable=true;
