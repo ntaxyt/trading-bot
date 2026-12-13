@@ -22,6 +22,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import os
 import secrets
 import shutil
@@ -40,7 +41,7 @@ _challenges: dict[str, float] = {}
 _fails: list[float] = []
 
 # Changing these needs the computer: they are about access itself.
-COMPUTER_ONLY = {"/api/keys", "/api/telegram", "/api/remote"}
+COMPUTER_ONLY = {"/api/keys", "/api/telegram", "/api/remote", "/api/quit"}
 # These need Face ID or the PIN when they come from the phone.
 NEEDS_FACE_ID = {"/api/live", "/api/paper_reset", "/api/update"}
 
@@ -93,11 +94,29 @@ def tailscale_cli() -> str | None:
 
 
 def _run(args, timeout=20):
+    """Run the Tailscale CLI. Never hangs: on timeout returns code -9 plus whatever it printed
+    (Tailscale sometimes waits for you to approve something in the browser)."""
     cli = tailscale_cli()
     if not cli:
         raise RuntimeError("Tailscale isn't installed on this computer yet.")
-    r = subprocess.run([cli, *args], capture_output=True, text=True, timeout=timeout)
+    try:
+        r = subprocess.run([cli, *args], capture_output=True, text=True, timeout=timeout,
+                           stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired as exc:
+        def _s(x):
+            return x.decode(errors="replace") if isinstance(x, bytes) else (x or "")
+        return -9, _s(exc.stdout) + _s(exc.stderr)
+    except OSError as exc:
+        raise RuntimeError(f"Couldn't start Tailscale: {exc}") from None
     return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+_URL = re.compile(r"https://login\.tailscale\.com/\S+")
+
+
+def approval_link(text: str) -> str:
+    m = _URL.search(text or "")
+    return m.group(0).rstrip(".,)") if m else ""
 
 
 def tailscale_state() -> dict:
@@ -120,15 +139,30 @@ def tailscale_state() -> dict:
     return out
 
 
+class NeedsApproval(RuntimeError):
+    """Tailscale wants a one-time OK in the browser (Serve / HTTPS not enabled yet)."""
+    def __init__(self, msg, link):
+        super().__init__(msg)
+        self.link = link
+
+
 def start_serve(port=PORT_DEFAULT) -> str:
-    code, text = _run(["serve", "--bg", "--https=443", f"http://127.0.0.1:{port}"], timeout=60)
-    if code != 0:
-        if "https" in text.lower() and ("enable" in text.lower() or "http" in text.lower()):
-            raise RuntimeError("Tailscale needs HTTPS turned on for your account. "
-                               "Open https://login.tailscale.com/admin/dns and click 'Enable HTTPS', then try again. "
-                               f"(Tailscale said: {text.strip()[:200]})")
-        raise RuntimeError(f"Tailscale couldn't share the dashboard: {text.strip()[:240]}")
-    return text
+    code, text = _run(["serve", "--bg", "--yes", "--https=443", f"http://127.0.0.1:{port}"], timeout=15)
+    if code != 0 and ("not defined" in text.lower() or "unknown flag" in text.lower()):
+        code, text = _run(["serve", "--bg", "--https=443", f"http://127.0.0.1:{port}"], timeout=15)
+    if code == 0:
+        return text
+    link = approval_link(text)
+    low = text.lower()
+    if link or code == -9 or ("https" in low and "enable" in low):
+        link = link or "https://login.tailscale.com/admin/dns"
+        raise NeedsApproval("One more step: Tailscale needs a one-time OK to share the dashboard with your phone. "
+                            "A page opens (or open the link below): press Enable, then press Turn on phone access again.",
+                            link)
+    if "access denied" in low or "permission" in low:
+        raise RuntimeError("Tailscale refused: it needs permission. Open the Tailscale app, make sure it says "
+                           f"Connected, then try again. (Tailscale said: {text.strip()[:160]})")
+    raise RuntimeError(f"Tailscale couldn't share the dashboard. Tailscale said: {text.strip()[:240] or 'nothing'}")
 
 
 def stop_serve(port=PORT_DEFAULT):
@@ -140,12 +174,14 @@ def stop_serve(port=PORT_DEFAULT):
 
 def enable(port=PORT_DEFAULT) -> dict:
     st = tailscale_state()
+    if not st["installed"]:
+        raise ValueError("Tailscale isn't installed on this computer yet. Get it from tailscale.com/download, "
+                         "sign in, then press Turn on phone access again.")
     if not st["running"]:
-        raise ValueError(st["error"] or "Tailscale isn't running.")
-    try:
-        start_serve(port)
-    except RuntimeError as exc:
-        raise ValueError(str(exc)) from None
+        raise ValueError(st["error"] or "Tailscale isn't connected. Open the Tailscale app and sign in.")
+    if not st["hostname"]:
+        raise ValueError("Tailscale is on but has no name for this computer yet. Wait a few seconds and try again.")
+    start_serve(port)   # raises NeedsApproval / RuntimeError with a plain-English reason
     d = load()
     d.update(enabled=True, hostname=st["hostname"], login=st["login"])
     save(d)

@@ -38,7 +38,7 @@ DASHBOARD_HTML = Path(__file__).resolve().parent / "dashboard.html"
 PORT = 8765
 UI_DEFAULTS = {"theme": "dark", "accent": "#a1a1aa", "good": "#0aac23", "bad": "#dc3c3d",
                "amber": "#f2a600", "order": [], "hidden": [], "favorites": ["BTC", "ETH", "SOL"],
-               "lists": {}, "tips": True, "glass": True, "glass_tint": 25, "glass_clear": 55}
+               "lists": {}, "tips": True, "glass": True, "glass_tint": 25, "glass_clear": 55, "show_sources": False}
 CONFIRM_WORD = "YES"
 
 
@@ -693,6 +693,9 @@ def make_handler(app: App, token: str):
                 return self._send(200, {"ok": True, "message": msg})
             except ValueError as exc:
                 return self._send(200, {"ok": False, "message": str(exc)})
+            except Exception as exc:  # noqa: BLE001  (never leave a button silent)
+                print(f"(error on {p}: {exc!r})")
+                return self._send(200, {"ok": False, "message": f"That didn't work: {str(exc)[:200] or type(exc).__name__}"})
 
         def post(self, p, b):
             if p == "/api/settings":
@@ -718,9 +721,18 @@ def make_handler(app: App, token: str):
                 J.set_rating(str(b.get("date", "")), b.get("stars"), str(b.get("note", "")))
                 return "Saved your rating." if int(b.get("stars") or 0) else "Rating cleared."
             if p == "/api/pause":
-                S.set_value("paused", "true"); app.tick(force=True); return "Paused. All trades closed."
+                S.set_value("paused", "true"); app.tick(force=True)
+                return "Bot paused. Its trades are closed and it won't open new ones until you press Resume."
             if p == "/api/resume":
-                S.set_value("paused", "false"); app.tick(force=True); return "Resumed."
+                S.set_value("paused", "false"); app.tick(force=True)
+                return "Bot resumed. It checks the market every 4 hours."
+            if p == "/api/quit":
+                try:
+                    app.paper.save()
+                except Exception:  # noqa: BLE001
+                    pass
+                threading.Timer(1.0, lambda: os._exit(0)).start()
+                return "The bot is shutting down. Open it again with Start Trading Bot."
             if p == "/api/keys":
                 practice = b.get("slot") == "practice"
                 if b.get("action") == "test":
@@ -794,8 +806,19 @@ def make_handler(app: App, token: str):
             if p == "/api/remote":
                 a = b.get("action")
                 if a == "enable":
-                    R.enable(PORT)
-                    return "Phone access is on. Scan the QR code with your iPhone."
+                    try:
+                        d = R.enable(PORT)
+                    except R.NeedsApproval as exc:
+                        if not self._phone():
+                            try:
+                                import webbrowser
+                                webbrowser.open(exc.link)
+                            except Exception:  # noqa: BLE001
+                                pass
+                        raise ValueError(f"{exc} Link: {exc.link}") from None
+                    except RuntimeError as exc:
+                        raise ValueError(str(exc)) from None
+                    return f"Phone access is on at https://{d['hostname']}. Scan the QR code with your iPhone."
                 if a == "disable":
                     R.disable(PORT)
                     return "Phone access is off."
