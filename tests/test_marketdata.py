@@ -70,3 +70,19 @@ def test_uses_certifi_certificates():
     import certifi
     assert net._CTX.cert_store_stats()["x509_ca"] > 50
     assert certifi.where()
+
+
+def test_exchange_disagreement_blocks_trading(tmp_path, monkeypatch):
+    from tradingbot import live
+    monkeypatch.setattr(live, "DATA_DIR", tmp_path)
+
+    def fake(symbol, since, name="binance", interval="4h"):
+        df = _fake_candles(since)
+        if name != "binance":
+            df = df.copy()
+            df[["open", "high", "low", "close"]] *= 1.2
+        return df
+    monkeypatch.setattr(live, "recent_candles", fake)
+    from tradingbot.datacheck import DataError
+    with pytest.raises(DataError):
+        live.current_market("BTCUSDT", "binance")

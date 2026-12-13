@@ -16,14 +16,19 @@ from dataclasses import replace
 from .engine import PROFILES, simulate
 from .metrics import summarize
 from .ml import ml_signal
-from .strategies import STRATEGIES
+from .strategies import NEW_STRATEGIES, STRATEGIES
+
+ALL_RULES = STRATEGIES + NEW_STRATEGIES
 from .walkforward import Candidate, WFResult, make_candidates, walk_forward
 
 # Trend-following and breakout family. In the walk-forward tests these were
 # the only rule families that made money out of sample on every coin, which
 # matches long-standing research on crypto and futures markets. The ensemble
 # averages their (individually walk-forward-chosen) positions.
-ENSEMBLE = ["sma_cross", "tsmom", "mtf_trend", "donchian", "breakout_volume"]
+# v1.22: + atr_trail and trend_tstat (both beat the old team out of sample on
+# all 4 coins in balanced/aggressive; see RESULTS.md and scripts/experiment_v122.py).
+ENSEMBLE = ["sma_cross", "tsmom", "mtf_trend", "donchian", "breakout_volume",
+            "atr_trail", "trend_tstat"]
 
 SYMBOLS = {"BTCUSDT": "2017-08", "ETHUSDT": "2017-08", "BNBUSDT": "2017-11", "SOLUSDT": "2020-08"}
 REPORT_DIR = Path(__file__).resolve().parent.parent / "reports"
@@ -51,7 +56,7 @@ def research_symbol(symbol: str, profiles=None, interval="4h", log=print, end=No
     log(f"{symbol}: {len(df)} candles {df.index[0].date()} -> {df.index[-1].date()}, "
         f"out-of-sample from {oos.date()}")
     t0 = time.time()
-    cands = make_candidates(df, STRATEGIES)
+    cands = make_candidates(df, ALL_RULES)
     ml = Candidate("ml_gbm", {}, ml_signal(df, start=oos))
     log(f"  built {len(cands)} rule-based candidates + ML in {time.time() - t0:.0f}s")
 
@@ -64,7 +69,7 @@ def research_symbol(symbol: str, profiles=None, interval="4h", log=print, end=No
     choices = {}
     for pname in profiles:
         prof = PROFILES[pname]
-        groups = {s.name: [c for c in cands if c.strategy == s.name] for s in STRATEGIES}
+        groups = {s.name: [c for c in cands if c.strategy == s.name] for s in ALL_RULES}
         groups["ml_gbm"] = [ml]
         groups["auto"] = cands + [ml]
         results = {}

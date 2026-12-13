@@ -83,8 +83,11 @@ class LiveTrader:
 
     @staticmethod
     def _market_data(coin, s):
-        from .live import current_market
-        return current_market(coin.upper() + "USDT", "bybit")
+        from . import datacheck
+        from .live import BAR, current_market
+        df = current_market(coin.upper() + "USDT", "bybit")
+        datacheck.check_fresh(df, BAR, coin)  # never trade real money on old prices
+        return df
 
     @staticmethod
     def _team_signal(df, prof):
@@ -232,7 +235,13 @@ class LiveTrader:
             c["dir"] = 0
             self.notify(f"{coin}: stop loss was hit on the exchange.")
         df = self.data_fn(coin, s)
+        last = float(df["close"].iloc[-1])
+        if not (price > 0) or abs(price / last - 1) > 0.15:
+            raise RuntimeError(f"exchange price {price:,.6g} and the latest candle {last:,.6g} are far apart; "
+                               "skipping this coin until they agree")
         sig = self.signal_fn(df, prof)
+        if sig != sig:  # NaN: never trade on an undefined signal
+            raise RuntimeError("the strategy gave no answer (not enough data); staying out")
         d = int(np.sign(sig))
         if d < 0 and not prof.allow_short:
             d = 0

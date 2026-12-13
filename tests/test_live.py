@@ -119,3 +119,22 @@ def test_waits_for_fresh_signal_after_stop(env):
     assert broker.position("BTC") == 0
     lt.on_candle()
     assert broker.position("BTC") == 0  # same signal: no re-entry
+
+
+def test_skips_coin_when_exchange_price_far_from_candles(env):
+    lt, broker, sp, msgs, _ = env
+    turn_on(sp)
+    lt.monitor()
+    broker.prices["BTC"] = broker.prices["BTC"] * 1.5   # exchange says +50% vs the candles
+    lt.on_candle()
+    assert broker.position("BTC") == 0
+    assert any("far apart" in m for m in msgs)
+
+
+def test_nan_signal_stays_out(env):
+    lt, broker, sp, msgs, box = env
+    turn_on(sp)
+    lt.monitor()
+    box["sig"] = float("nan")
+    lt.on_candle()
+    assert broker.position("BTC") == 0

@@ -13,7 +13,7 @@ import time
 
 import pandas as pd
 
-from . import feeds
+from . import datacheck, feeds
 from .data import DATA_DIR, attach_funding
 from .engine import RiskProfile
 from .indicators import market_regime
@@ -119,8 +119,32 @@ def price_history(symbol: str, prefer: str | None = None) -> pd.DataFrame:
         have = have[~have.index.duplicated(keep="last")].sort_index()
     now = pd.Timestamp.now(tz="UTC")
     out = have[have.index + BAR <= now]  # drop the unfinished candle
+    out, rep = datacheck.clean(out, BAR)
+    if not fresh.empty:
+        _second_opinion(symbol, source, out, rep)
     out.attrs["source"] = source
+    out.attrs["warnings"] = rep.warnings
+    out.attrs["gaps"] = len(rep.gaps)
     return out
+
+
+def _second_opinion(symbol, source, df, rep):
+    """Ask a different exchange for the last ~10 days and compare. Prices that
+    differ a lot block trading (DataError); small differences just warn.
+    If no other exchange answers, that is fine: we still have the checks above."""
+    since = df.index[-1] - pd.Timedelta(days=10)
+    for name in [s for s in SOURCES if s != source]:
+        try:
+            other = recent_candles(symbol, since, name)
+        except Exception:  # noqa: BLE001 - second opinion is best effort
+            continue
+        other = other[other.index + BAR <= pd.Timestamp.now(tz="UTC")]
+        if other.empty:
+            continue
+        note = datacheck.cross_check(df, other, source, name)
+        if note:
+            rep.warnings.append(note)
+        return
 
 
 def current_market(symbol: str, exchange: str = "binance", offline: bool = False) -> pd.DataFrame:
@@ -133,9 +157,12 @@ def current_market(symbol: str, exchange: str = "binance", offline: bool = False
     source = df.attrs.get("source", "")
     if len(df) < 6 * 200:
         raise RuntimeError(f"Only {len(df)} candles for {symbol}: not enough history yet (needs about 200 days).")
+    warnings, gaps = df.attrs.get("warnings", []), df.attrs.get("gaps", 0)
     df = attach_funding(df, _funding(symbol, df.index))
     df.attrs["load_seconds"] = round(time.time() - t0, 1)
     df.attrs["source"] = source
+    df.attrs["warnings"], df.attrs["gaps"] = warnings, gaps
+    df.attrs["behind"] = datacheck.bars_behind(df, BAR)
     return df
 
 

@@ -242,3 +242,71 @@ SHORT_TERM = [
              "Fast volume breakout"),
 ]
 STRATEGY_BY_NAME.update({s.name: s for s in SHORT_TERM})
+
+
+# ----------------------------------------------------------- v1.22 candidates
+# Textbook rules added in v1.22. They are tested out of sample next to the
+# existing ones (scripts/experiment_v122.py) and only join the default team
+# if they earn their place; see RESULTS.md.
+
+def atr_trail(df, atr_days, mult):
+    """Chandelier / Supertrend-style trend follower (Le Beau; Turtle-style ATR
+    exits). Long while price stays above a trailing line `mult` average daily
+    ranges below its best close; flips short on the mirror-image break.
+    The line only ever moves in the trade's favour."""
+    n = n_bars(df, atr_days)
+    c = df["close"].values
+    pc = df["close"].shift(1)
+    tr = pd.concat([df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()], axis=1).max(axis=1)
+    atr = tr.rolling(n).mean().values
+    pos = np.zeros(len(c))
+    s, line = 0.0, 0.0
+    for i in range(len(c)):
+        a = atr[i]
+        if a != a:
+            continue
+        if s == 0.0:
+            s, line = (1.0, c[i] - mult * a) if c[i] >= c[max(i - n, 0)] else (-1.0, c[i] + mult * a)
+        elif s > 0:
+            line = max(line, c[i] - mult * a)
+            if c[i] < line:
+                s, line = -1.0, c[i] + mult * a
+        else:
+            line = min(line, c[i] + mult * a)
+            if c[i] > line:
+                s, line = 1.0, c[i] - mult * a
+        pos[i] = s
+    return _series(df, pos)
+
+
+def trend_tstat(df, lookback, t_min):
+    """Statistically-confirmed trend (time-series momentum, Moskowitz-Ooi-
+    Pedersen style): fit a straight line through log price over `lookback`
+    days; trade only when the slope's t-statistic is at least `t_min`, with
+    size growing with the t-stat (a cleaner trend = a bigger bet)."""
+    n = n_bars(df, lookback)
+    y = np.log(df["close"])
+    x = np.arange(n, dtype=float)
+    xm = x - x.mean()
+    sxx = (xm ** 2).sum()
+    cov = y.rolling(n).apply(lambda v: (xm * (v - v.mean())).sum(), raw=True)
+    slope = cov / sxx
+    ymean = y.rolling(n).mean()
+    # residual variance from the identity SSE = Syy - slope * Sxy
+    syy = (y ** 2).rolling(n).sum() - n * ymean ** 2
+    sse = (syy - slope * cov).clip(lower=0)
+    se = np.sqrt(sse / max(n - 2, 1) / sxx)
+    t = (slope / se.replace(0, np.nan)).fillna(0.0)
+    size = (t.abs() / (2 * t_min)).clip(upper=1.0)
+    return (np.sign(t) * size).where(t.abs() >= t_min, 0.0)
+
+
+NEW_STRATEGIES = [
+    Strategy("atr_trail", "trend", atr_trail,
+             {"atr_days": [10, 20], "mult": [3.0, 4.5, 6.0]},
+             "ATR trailing trend (chandelier / Supertrend style)"),
+    Strategy("trend_tstat", "trend", trend_tstat,
+             {"lookback": [20, 40, 80], "t_min": [2.0, 3.0]},
+             "Statistically confirmed trend, bigger when cleaner"),
+]
+STRATEGY_BY_NAME.update({s.name: s for s in NEW_STRATEGIES})

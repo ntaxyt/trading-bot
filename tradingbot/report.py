@@ -30,6 +30,8 @@ NAMES = {
     "mtf_trend": "Multi-timeframe trend",
     "donchian": "Channel breakout",
     "breakout_volume": "Breakout + volume",
+    "atr_trail": "ATR trailing trend",
+    "trend_tstat": "Statistically confirmed trend",
     "rsi_reversion": "RSI reversal",
     "bollinger_reversion": "Bollinger reversal",
     "regime_switch": "Regime switch",

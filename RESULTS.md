@@ -5,6 +5,47 @@ past, then traded months it had never seen. Fees, slippage and real futures
 funding are included. Test periods: BTC and ETH April 2020 to November 2026,
 BNB from June 2020, SOL from March 2023. Candles: 4 hours.
 
+## v1.22 update (Dec 2026): the team got 2 new members, tested honestly
+
+What was done: two more textbook trend rules (an ATR trailing-stop trend
+follower, and a "statistically confirmed" momentum rule that bets bigger when
+the trend is cleaner) joined the team (now 7 rules). The plan and the list of
+variants were written down BEFORE running (see `scripts/experiment_v122.py`),
+the settings of every rule are still chosen only from the past (walk-forward),
+and every number below includes fees, slippage and funding. Nothing was tuned
+afterwards.
+
+Average over BTC, ETH, BNB, SOL, out of sample (old 5-rule team -> new 7-rule team):
+
+| Mode | Sharpe | Worst drop | Per year |
+|---|---|---|---|
+| safe | 1.03 -> **1.13** | -13% -> **-11%** | +9.5% -> +9.8% |
+| balanced | 0.71 -> **0.89** | -20% -> -19% | +9.1% -> +11.5% |
+| aggressive | 0.83 -> **0.96** | -53% -> **-43%** | +31% -> +38% |
+
+With fees and slippage doubled the new team still makes money in every mode
+(Sharpe 1.01 safe, 0.77 balanced, 0.83 aggressive). Buy and hold, same period:
+about +48%/yr but a **-77% worst drop**.
+
+**"Only take the good trades" filters were tested and rejected.** Skipping
+trades when the rules only weakly agree, or halving size in choppy markets,
+did NOT beat simply following the team (average Sharpe fell in 7 of 9 cases;
+the two exceptions, both balanced mode with an agreement filter, gained
++0.06 and +0.01, within noise). The team's vote is already a confidence measure: the bot trades bigger
+when more rules agree. So the bot does not hand-pick trades; it uses what held up.
+
+**Extreme (10x) got no better and stays "not recommended"**: -79% average worst
+drop, and on BNB it lost money out of sample.
+
+What this does and does not mean: this is the best honestly-tested setup found,
+not a guarantee. The edge is modest, crypto trends can stop working, and the
+period tested (2020-2026) was friendly to trend followers. No setup avoids
+losing trades or drawdowns; the safe mode's job is to keep them small.
+
+Not built, and why: funding-rate carry and cross-coin momentum need hedged
+positions on several coins at once, which this account simulator cannot test
+honestly yet, so they stay out until they can be validated.
+
 ## The short version
 
 1. **Trend-following and breakout strategies worked. Nothing else did.**

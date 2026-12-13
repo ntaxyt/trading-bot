@@ -95,7 +95,7 @@
    ],
    [
     "2025-12-01",
-    "ml_gbm"
+    "trend_tstat(lookback=80, t_min=3.0)"
    ],
    [
     "2026-03-01",
@@ -243,7 +243,7 @@
    ],
    [
     "2020-12-27",
-    "donchian(entry=20, exit=10)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-03-27",
@@ -279,11 +279,11 @@
    ],
    [
     "2023-03-17",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=20, mult=6.0)"
    ],
    [
     "2023-06-15",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=20, mult=6.0)"
    ],
    [
     "2023-09-13",
@@ -295,11 +295,11 @@
    ],
    [
     "2024-03-11",
-    "tsmom(lookback=30)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2024-06-09",
-    "tsmom(lookback=30)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2024-09-07",
@@ -307,7 +307,7 @@
    ],
    [
     "2024-12-06",
-    "sma_cross(fast=5, slow=30)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2025-03-06",
@@ -357,7 +357,7 @@
    ],
    [
     "2020-12-27",
-    "donchian(entry=20, exit=10)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2021-03-27",
@@ -393,11 +393,11 @@
    ],
    [
     "2023-03-17",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=20, mult=6.0)"
    ],
    [
     "2023-06-15",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=20, mult=6.0)"
    ],
    [
     "2023-09-13",
@@ -465,19 +465,19 @@
    ],
    [
     "2020-06-30",
-    "mtf_trend(base=20, agree_all=False)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2020-09-28",
-    "mtf_trend(base=20, agree_all=False)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2020-12-27",
-    "sma_cross(fast=10, slow=30)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-03-27",
-    "sma_cross(fast=10, slow=30)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-06-25",
@@ -485,11 +485,11 @@
    ],
    [
     "2021-09-23",
-    "donchian(entry=20, exit=10)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2021-12-22",
-    "donchian(entry=20, exit=10)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2022-03-22",
@@ -521,7 +521,7 @@
    ],
    [
     "2023-12-12",
-    "sma_cross(fast=10, slow=30)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-03-11",
@@ -529,11 +529,11 @@
    ],
    [
     "2024-06-09",
-    "sma_cross(fast=10, slow=200)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-09-07",
-    "tsmom(lookback=60)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-12-06",
@@ -607,7 +607,7 @@
    ],
    [
     "2022-03-22",
-    "sma_cross(fast=10, slow=200)"
+    "trend_tstat(lookback=40, t_min=2.0)"
    ],
    [
     "2022-06-20",
@@ -627,7 +627,7 @@
    ],
    [
     "2023-06-15",
-    "sma_cross(fast=10, slow=30)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2023-09-13",
@@ -635,7 +635,7 @@
    ],
    [
     "2023-12-12",
-    "sma_cross(fast=10, slow=30)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-03-11",
@@ -683,7 +683,7 @@
    ],
    [
     "2026-11-26",
-    "sma_cross(fast=5, slow=50)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ]
   ],
   "aggressive": [
@@ -741,11 +741,11 @@
    ],
    [
     "2023-06-15",
-    "breakout_volume(entry=20, vol_z=1.0)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2023-09-13",
-    "bollinger_reversion(window=5, k=2.0)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2023-12-12",
@@ -797,7 +797,7 @@
    ],
    [
     "2026-11-26",
-    "tsmom(lookback=60)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ]
   ],
   "extreme": [
@@ -855,19 +855,19 @@
    ],
    [
     "2023-06-15",
-    "breakout_volume(entry=20, vol_z=0.5)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2023-09-13",
-    "bollinger_reversion(window=5, k=2.0)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2023-12-12",
-    "breakout_volume(entry=20, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2024-03-11",
-    "sma_cross(fast=5, slow=200)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ],
    [
     "2024-06-09",
@@ -911,7 +911,7 @@
    ],
    [
     "2026-11-26",
-    "tsmom(lookback=60)"
+    "atr_trail(atr_days=10, mult=6.0)"
    ]
   ]
  },
@@ -923,11 +923,11 @@
    ],
    [
     "2020-08-30",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2020-11-28",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-02-26",
@@ -1033,27 +1033,27 @@
    ],
    [
     "2020-08-30",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2020-11-28",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2021-02-26",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2021-05-27",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-08-25",
-    "mtf_trend(base=10, agree_all=False)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-11-23",
-    "mtf_trend(base=40, agree_all=False)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2022-02-21",
@@ -1085,31 +1085,31 @@
    ],
    [
     "2023-11-13",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2024-02-11",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2024-05-11",
-    "sma_cross(fast=50, slow=200)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2024-08-09",
-    "sma_cross(fast=10, slow=100)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2024-11-07",
-    "sma_cross(fast=10, slow=100)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2025-02-05",
-    "sma_cross(fast=10, slow=100)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2025-05-06",
-    "sma_cross(fast=10, slow=100)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2025-08-04",
@@ -1155,11 +1155,11 @@
    ],
    [
     "2021-05-27",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-08-25",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-11-23",
@@ -1195,7 +1195,7 @@
    ],
    [
     "2023-11-13",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2024-02-11",
@@ -1265,11 +1265,11 @@
    ],
    [
     "2021-05-27",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-08-25",
-    "sma_cross(fast=5, slow=50)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2021-11-23",
@@ -1377,7 +1377,7 @@
    ],
    [
     "2024-02-24",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-05-24",
@@ -1385,23 +1385,23 @@
    ],
    [
     "2024-08-22",
-    "tsmom(lookback=7)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-11-20",
-    "tsmom(lookback=7)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2025-02-18",
-    "tsmom(lookback=7)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2025-05-19",
-    "sma_cross(fast=10, slow=30)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2025-08-17",
-    "sma_cross(fast=10, slow=30)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2025-11-15",
@@ -1421,7 +1421,7 @@
    ],
    [
     "2026-11-10",
-    "mtf_trend(base=40, agree_all=True)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ]
   ],
   "balanced": [
@@ -1431,7 +1431,7 @@
    ],
    [
     "2023-05-30",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2023-08-28",
@@ -1439,7 +1439,7 @@
    ],
    [
     "2023-11-26",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-02-24",
@@ -1451,7 +1451,7 @@
    ],
    [
     "2024-08-22",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-11-20",
@@ -1463,7 +1463,7 @@
    ],
    [
     "2025-05-19",
-    "sma_cross(fast=10, slow=30)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2025-08-17",
@@ -1471,23 +1471,23 @@
    ],
    [
     "2025-11-15",
-    "sma_cross(fast=5, slow=30)"
+    "atr_trail(atr_days=20, mult=3.0)"
    ],
    [
     "2026-02-13",
-    "sma_cross(fast=5, slow=30)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2026-05-14",
-    "sma_cross(fast=20, slow=200)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2026-08-12",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2026-11-10",
-    "tsmom(lookback=14)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ]
   ],
   "aggressive": [
@@ -1497,19 +1497,19 @@
    ],
    [
     "2023-05-30",
-    "breakout_volume(entry=20, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2023-08-28",
-    "mtf_trend(base=10, agree_all=False)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2023-11-26",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-02-24",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-05-24",
@@ -1529,7 +1529,7 @@
    ],
    [
     "2025-05-19",
-    "tsmom(lookback=7)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2025-08-17",
@@ -1537,7 +1537,7 @@
    ],
    [
     "2025-11-15",
-    "tsmom(lookback=7)"
+    "atr_trail(atr_days=20, mult=3.0)"
    ],
    [
     "2026-02-13",
@@ -1545,7 +1545,7 @@
    ],
    [
     "2026-05-14",
-    "sma_cross(fast=20, slow=200)"
+    "trend_tstat(lookback=20, t_min=2.0)"
    ],
    [
     "2026-08-12",
@@ -1571,7 +1571,7 @@
    ],
    [
     "2023-11-26",
-    "breakout_volume(entry=10, vol_z=1.5)"
+    "atr_trail(atr_days=10, mult=4.5)"
    ],
    [
     "2024-02-24",
@@ -1595,7 +1595,7 @@
    ],
    [
     "2025-05-19",
-    "tsmom(lookback=7)"
+    "trend_tstat(lookback=20, t_min=3.0)"
    ],
    [
     "2025-08-17",
@@ -1603,11 +1603,11 @@
    ],
    [
     "2025-11-15",
-    "sma_cross(fast=10, slow=30)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2026-02-13",
-    "sma_cross(fast=20, slow=200)"
+    "trend_tstat(lookback=80, t_min=2.0)"
    ],
    [
     "2026-05-14",
