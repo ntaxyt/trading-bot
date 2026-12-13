@@ -139,8 +139,12 @@ def list_days(base=None, limit=None) -> list[dict]:
     for p in sorted((base or JOURNAL_DIR).glob("*.json"), reverse=True)[:limit]:
         d = load_day(p.stem, base)
         if d:
+            ol = outline(d)
+            heads = {"paper": next((x for x in ol if x.startswith("Paper:")), ""),
+                     "real": next((x for x in ol if x.startswith("Real:")), "")}
             out.append({"date": d["date"], "paper": d.get("paper", {}), "real": d.get("real", {}),
-                        "trades": len(d.get("trades", [])), "outline": outline(d)[0],
+                        "trades": len(d.get("trades", [])), "outline": ol[0], "heads": heads,
+                        "rest": next((x for x in ol if not x.startswith(("Paper:", "Real:"))), ""),
                         "stars": (d.get("rating") or {}).get("stars"), "bot_stars": opinion(d)["stars"]})
     return out
 

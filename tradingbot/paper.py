@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .push import Fanout
 from . import settings as S
 from .engine import EV_DAILY, EV_KILL, EV_LIQ, EV_STOP, EV_TARGET, simulate
 from .live import current_market, describe_now, ensemble_signal
@@ -45,7 +46,7 @@ class PaperAccount:
             self.save()
             print(f"New paper account '{name}': {s['max_money']:,.0f} USDT, mode '{s['mode']}', "
                   f"coins {', '.join(s['coins'])}.")
-        self.tg = Telegram(s["telegram_token"], s["telegram_chat_id"])
+        self.tg = Fanout(Telegram(s["telegram_token"], s["telegram_chat_id"]))  # Telegram + phone notifications
         self.last_report = ""
         self.status = {}
         self._last_signals, self._frames = {}, {}
@@ -57,7 +58,7 @@ class PaperAccount:
     def sync_settings(self) -> bool:
         """Record live-changeable settings changes. Returns True if changed."""
         s = S.load()
-        self.tg = Telegram(s["telegram_token"], s["telegram_chat_id"])
+        self.tg = Fanout(Telegram(s["telegram_token"], s["telegram_chat_id"]))  # Telegram + phone notifications
         cur = {k: s[k] for k in LIVE_KEYS}
         if cur != self.st["history"][-1][1]:
             t = pd.Timestamp.now(tz="UTC").floor("4h") + pd.Timedelta(hours=4)

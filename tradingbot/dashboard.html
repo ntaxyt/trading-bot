@@ -485,6 +485,55 @@ body.glass .botpop{background:linear-gradient(160deg,var(--g-hi),transparent 38%
 .qbody > section > h2{display:none}
 body.glass .qsheet{background:linear-gradient(160deg,var(--g-hi),transparent 38%),var(--g-bg);border-color:var(--g-edge);backdrop-filter:blur(var(--g-blur)) saturate(1.8);-webkit-backdrop-filter:blur(var(--g-blur)) saturate(1.8)}
 @media (max-width:640px){.qsheet{top:auto;left:0;right:0;bottom:0;width:auto;max-height:88vh;border-radius:22px 22px 0 0;transform:translateY(105%)}}
+body:not(.mode-real) .only-real,body.mode-real .only-paper{display:none!important}
+.modetag{font-size:11px;font-weight:700;letter-spacing:.3px;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--ink2);text-transform:uppercase}
+.modetag.real{background:var(--bad);border-color:transparent;color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 20%,transparent)}
+.modetag.practice{background:var(--amber);border-color:transparent;color:#111}
+
+/* ================= phone app ================= */
+.side{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.side .nav{flex:none}
+.tabbar{display:none}
+.qchips{display:flex;gap:8px;flex-wrap:wrap}
+.qchip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:650}
+.qchip small{font-weight:500;color:var(--ink2)}
+.qchip .sdot{width:7px;height:7px;border-radius:50%;background:var(--good)}
+@media (max-width:760px){
+  .tabbar{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:16;display:grid;grid-template-columns:repeat(5,1fr);padding:5px;border-radius:26px;
+    background:color-mix(in srgb,var(--card-solid) 80%,transparent);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid var(--line2);box-shadow:0 18px 40px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+  .tabbar button{flex-direction:column;justify-content:center;gap:2px;background:none!important;border:0!important;box-shadow:none!important;font-size:10.5px;font-weight:600;min-height:52px;padding:4px 0;color:var(--ink2);border-radius:20px}
+  .tabbar button .ic{width:22px;height:22px}
+  .tabbar button.sel{color:var(--ink)}.tabbar button.sel .ic{color:var(--accent)}
+  .tabbar .tbplus{display:grid;place-items:center;width:42px;height:30px;border-radius:12px;background:var(--fill);color:var(--on-fill)}
+  .tabbar .tbplus .ic{width:18px;height:18px;color:var(--on-fill)!important}
+  body.glass .tabbar{background:linear-gradient(160deg,var(--g-hi),transparent 45%),var(--g-bg);border-color:var(--g-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 55%,transparent),0 18px 40px -16px rgba(0,0,0,.7)}
+  main{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+  #toasts{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));align-items:stretch}#toasts .toast{max-width:none}
+  .menubtn{display:none!important}
+  .side,body.glass .side{width:min(300px,84vw);padding-top:max(18px,env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom));background:var(--card-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:20px 0 60px -20px rgba(0,0,0,.7)}
+  body.side-open .scrim2{background:rgba(0,0,0,.5)!important}
+  html,body{overflow-x:hidden}main>section{overflow-x:auto}
+  header{padding-top:max(10px,env(safe-area-inset-top))}
+  /* compact home */
+  .hero .clock,.hclock,#hTz{display:none}
+  .hstats{grid-template-columns:1fr 1fr!important}.hstats > div:nth-child(3){grid-column:1/-1}
+  .week{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px}.week > *{flex:0 0 31%;scroll-snap-align:start}
+  section h2 .hint{display:none}
+  .qsheet .qbody{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .botpop{left:10px!important;right:10px;width:auto}
+}
+@media (pointer:coarse){
+  button,.btn,select,input:not([type=checkbox]):not([type=range]):not([type=color]){min-height:44px}
+  input,select,textarea{font-size:16px!important}
+  .tabs button{min-height:40px}
+}
+/* phones: lighter effects so scrolling stays smooth */
+@media (max-width:760px),(pointer:coarse){
+  body::before,body::after{animation:none!important;will-change:auto}
+  section::after{display:none}
+  section,section:hover{transition:none;box-shadow:var(--shadow)}
+  main.go-left section,main.go-right section{animation-duration:.18s!important}
+  .side,.drawer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card-solid)}
+}
 /* ---------- Liquid Glass (Customize > Liquid Glass) ---------- */
 body.glass{--g-bg:rgba(22,24,30,.55);--g-blur:16px;--g-rim:rgba(255,255,255,.5);--g-edge:rgba(255,255,255,.12);--g-hi:rgba(255,255,255,.16);
   background:radial-gradient(60vw 50vh at 8% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 70%),
@@ -516,7 +565,7 @@ body.glass.theme-oled::before{display:block}
 <body>
 <header>
   <button class="iconbtn menubtn" onclick="document.body.classList.toggle('side-open')" title="Menu">☰</button>
-  <div class="pagetitle" id="pageTitle">Home</div>
+  <div class="pagetitle" id="pageTitle">Home</div><span class="modetag" id="modeTag"></span>
   <div class="spacer"></div>
   <button class="updpill" id="updPill" onclick="showUpdate()" title="A new version of the bot is ready">Update available</button>
   <span class="phonebadge" title="You're viewing the bot from your phone">iPhone</span>
@@ -578,6 +627,13 @@ body.glass.theme-oled::before{display:block}
   <div class="src" data-src="account"></div>
 </section>
 
+<section data-page="home" data-panel="quick">
+  <h2>Quick trade <span class="hint">tap a coin to buy or sell it</span></h2>
+  <div class="qchips" id="qChips"></div>
+  <div class="row" style="margin-top:10px;gap:8px"><button class="primary" onclick="quickTrade()">Buy a coin</button><button onclick="go('wallet:wallet')">Sell from my coins</button></div>
+  <p class="small muted only-paper" style="margin:8px 0 0">Paper: your own pretend wallet, separate from the bot.</p>
+  <p class="small muted only-real" style="margin:8px 0 0">Real money on Bybit. From the phone, buying needs Face ID or your PIN.</p>
+</section>
 <section data-page="home" data-panel="bot" class="wide">
   <h2>Your bot</h2>
   <div class="hero">
@@ -595,10 +651,12 @@ body.glass.theme-oled::before{display:block}
 <section data-page="home" data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
   <h2>Getting started</h2>
   <div class="welcome">
-    <div><span class="n">1</span><b style="display:inline">Paper trading is on</b><div class="small muted">The bot trades <span id="wMoney">1,000</span> pretend USDT with real prices. No real money is used.</div></div>
+    <div class="only-paper"><span class="n">1</span><b style="display:inline">Paper trading is on</b><div class="small muted">The bot trades <span id="wMoney">1,000</span> pretend USDT with real prices. No real money is used.</div></div>
+    <div class="only-real"><span class="n">1</span><b style="display:inline">Real money is on</b><div class="small muted">The bot trades your Bybit account, with your daily loss limit and a stop loss on every trade.</div></div>
     <div><span class="n">2</span><b style="display:inline">It acts every 4 hours</b><div class="small muted">Next candle closes in <b id="wNext" style="display:inline">-</b>. Leave this window and the bot's terminal open.</div></div>
     <div><span class="n">3</span><b style="display:inline">Pick your style</b><div class="small muted">Set the risk mode, coins and daily max loss in Controls below. Safe is a good start.</div></div>
-    <div><span class="n">4</span><b style="display:inline">Real money later</b><div class="small muted">After 2-4 weeks of paper results, follow LIVE_TRADING.md to practise on Bybit's testnet.</div></div>
+    <div class="only-paper"><span class="n">4</span><b style="display:inline">Real money later</b><div class="small muted">After 2-4 weeks of paper results, practise on Bybit with fake money first (Settings › Exchange &amp; keys).</div></div>
+    <div class="only-real"><span class="n">4</span><b style="display:inline">Switch back any time</b><div class="small muted">Press Paper at the top to go back to pretend money. Open trades on Bybit keep their stop losses.</div></div>
   </div>
   <div class="row" style="margin-top:12px"><button class="ghost small" onclick="hideWelcome()">Got it, hide this</button></div>
 </section>
@@ -775,7 +833,7 @@ body.glass.theme-oled::before{display:block}
 
 <section data-page="settings" data-panel="settings" class="wide">
   <h2>Settings</h2>
-  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone</button><button data-set="updates">Updates</button><button data-set="tools">Tests &amp; tools</button></div>
+  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone &amp; alerts</button><button data-set="updates">Updates</button><button data-set="tools">Tests &amp; tools</button></div>
   <div id="set_all"></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
@@ -836,6 +894,13 @@ body.glass.theme-oled::before{display:block}
   <div class="plist" id="plist"></div>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button data-tab="home"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></svg><span>Home</span></button>
+  <button data-tab="trades"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg><span>Trades</span></button>
+  <button data-tab="trade" class="tb-trade"><span class="tbplus"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></span><span>Trade</span></button>
+  <button data-tab="wallet"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2 2 0 0 0 2 2h13V8H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.5h.01"/></svg><span>Wallet</span></button>
+  <button data-tab="more"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>More</span></button>
+</nav>
 <div class="botpop" id="botPop" onclick="event.stopPropagation()"></div>
 <div class="qscrim" id="qScrim" onclick="closeSheet()"></div>
 <aside class="qsheet" id="qSheet" aria-label="Quick view"><div class="qhead"><b id="qTitle"></b><span class="spacer"></span><button class="ghost small" onclick="sheetFull()">Open full page ›</button><button onclick="closeSheet()">Done</button></div><div class="qbody" id="qBody"></div></aside>
@@ -852,7 +917,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -898,7 +963,7 @@ function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcom
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
 
 function lightSet(el,c){el.className="dot "+c}
-function render(){try{renderWW();renderUpd()}catch(e){console.error(e)}
+function render(){try{renderWW();renderUpd();renderQuick()}catch(e){console.error(e)}
   const s=S.settings, p=S.paper||{}, a=p.account||{};
   if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
   $("greet").textContent=greet(s.your_name);
@@ -1101,7 +1166,7 @@ const PAGE_NAMES={home:"Home",account:"My profile",wallet:"Wallet",copying:"Copy
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);if(typeof sessReady!=="undefined"&&sessReady&&p!==page){SESS.scroll[page]=Math.round(scrollY);SESS.scroll[p]=0;sessSave({})}
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
-  $("pageTitle").textContent=PAGE_NAMES[p];if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="account")loadProfile();document.body.classList.remove("side-open");
+  $("pageTitle").textContent=PAGE_NAMES[p];if(typeof syncTabbar==="function")syncTabbar();if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="account")loadProfile();document.body.classList.remove("side-open");
   updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
   window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
 function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
@@ -1125,7 +1190,14 @@ window.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouc
 // ================= Paper / Real switch
 function renderMode(){const h=S.home||{},real=h.mode==="real";document.body.classList.toggle("mode-real",real);document.body.classList.toggle("testnet",real&&h.testnet);
   document.querySelectorAll("#modeSw button").forEach(b=>b.classList.toggle("sel",b.dataset.m===(real?"real":"paper")));moveInd($("modeSw"));
-  $("modeSw").title=real?(h.testnet?"Real-money mode on Bybit's TESTNET (practice money)":"REAL money on Bybit"):"Paper money: pretend money, real prices"}
+  $("modeSw").title=real?(h.testnet?"Bybit with PRACTICE (fake) money":"REAL money on Bybit"):"Paper money: pretend money, real prices";
+  const mt=$("modeTag");mt.textContent=real?(h.testnet?"Practice on Bybit":"Real money"):"Paper";mt.className="modetag "+(real?(h.testnet?"practice":"real"):"paper");
+  const key=real?"real":"paper";if(window._modeKey!==key){window._modeKey=key;
+    const ca=document.querySelector(`[data-cal="${real?"live":"paper"}"]`);if(ca&&!ca.classList.contains("sel"))ca.click();
+    const ac=document.querySelector(`[data-ach="${key}"]`);if(ac&&!ac.classList.contains("sel"))ac.click();
+    if(typeof loadJournal==="function")loadJournal();lastHome=""}}
+function dayHead(d,real){const h=d.heads||{};if(real)return h.real?h.real.replace(/^Real: /,"Real money: "):"No real-money trading recorded this day.";
+  return h.paper?h.paper.replace(/^Paper: /,"Paper money: "):(d.outline||"")}
 document.querySelectorAll("#modeSw button").forEach(b=>b.onclick=()=>{b.blur();if(!S)return;const want=b.dataset.m,now=(S.home||{}).mode;if(want===now)return;
   if(want==="real")$("liveBtn").onclick();
   else modal(`<h2>Switch to paper money?</h2><p>Real-money trading turns off. The bot keeps paper trading with pretend money.</p>
@@ -1146,7 +1218,7 @@ function renderHome(){const h=S.home||{},real=h.mode==="real",acc=real?h.real:h.
     const v=a.pnl_pct;const cls=v==null?"none":v>0.00005?"g":v<-0.00005?"r":"";
     cells.push(`<button class="day ${cls}" ${d?`onclick="openDay('${key}')"`:"disabled"}><span class="w">${i===0?"Today":dt.toLocaleDateString([],{weekday:"short"})}</span><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v,1)}</b><span class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl):"No data"}</span></button>`)}
   const html=cells.join("");if(html!==lastHome){lastHome=html;$("hWeek").innerHTML=html}
-  const t=days[0];setHTML($("hLatest"),t?`<div class="row" style="margin:0 0 6px"><b>${t.date===todayKey()?"Today so far":fmtDate(t.date)}</b><div class="spacer"></div><button class="ghost small" onclick="openDay('${t.date}')">${t.stars?`<span class="stars">${starStr(t.stars)}</span>`:"Rate your day ★"}</button><button class="ghost small" onclick="openDay('${t.date}')">Full outline ›</button></div><div class="small">${esc(t.outline)}</div>`:`<div class="small muted">Your first day's outline appears here after the bot's first update.</div>`,false)}
+  const t=days[0];setHTML($("hLatest"),t?`<div class="row" style="margin:0 0 6px"><b>${t.date===todayKey()?"Today so far":fmtDate(t.date)}</b><div class="spacer"></div><button class="ghost small" onclick="openDay('${t.date}')">${t.stars?`<span class="stars">${starStr(t.stars)}</span>`:"Rate your day ★"}</button><button class="ghost small" onclick="openDay('${t.date}')">Full outline ›</button></div><div class="small">${esc(dayHead(t,real))}</div>`:`<div class="small muted">Your first day's outline appears here after the bot's first update.</div>`,false)}
 function todayKey(){return new Date().toISOString().slice(0,10)}
 function fmtDate(k){return new Date(k+"T12:00:00Z").toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 function tickHome(){const n=new Date();$("hDate").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -1160,7 +1232,7 @@ setInterval(tickHome,1000);
 // ================= Journal
 async function loadJournal(){let r;try{r=await get("/api/journal")}catch(e){return}const S2=S||{home:{}};const real=(S2.home||{}).mode==="real";
   setHTML($("dayList"),r.days.map(d=>{const a=(real?d.real:d.paper)||{};const v=a.pnl_pct;return `<div class="dayrow" onclick="openDay('${d.date}')"><div><b>${new Date(d.date+"T12:00:00Z").toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}</b><div class="small muted">${d.date===todayKey()?"Today":d.date}</div></div>
-    <div><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v)}</b><div class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl)+" USDT":""}</div></div><div class="small">${esc(d.outline)}</div><span class="muted small" style="text-align:right">${d.stars?`<span class="stars" title="Your rating">${starStr(d.stars)}</span>`:`<span title="You haven't rated this day">Not rated</span>`}<br><span title="The bot's rating">Bot <span class="stars" style="opacity:.75">${starStr(d.bot_stars)}</span></span> ›</span></div>`}).join("")||`<div class="empty"><span class="e">📔</span>The journal starts today. Each day gets a page after the bot's first update.</div>`,false)}
+    <div><b class="num ${v>0?"pos":v<0?"neg":""}">${v==null?"–":pct(v)}</b><div class="small muted num">${a.pnl!=null?(a.pnl>=0?"+":"")+fmt(a.pnl)+" USDT":""}</div></div><div class="small">${esc(dayHead(d,real))}</div><span class="muted small" style="text-align:right">${d.stars?`<span class="stars" title="Your rating">${starStr(d.stars)}</span>`:`<span title="You haven't rated this day">Not rated</span>`}<br><span title="The bot's rating">Bot <span class="stars" style="opacity:.75">${starStr(d.bot_stars)}</span></span> ›</span></div>`}).join("")||`<div class="empty"><span class="e">📔</span>The journal starts today. Each day gets a page after the bot's first update.</div>`,false)}
 async function openDay(date){rateVal=0;modal(`<h2>${fmtDate(date)}</h2><p class="muted">Opening the journal...</p>`);let r;try{r=await get("/api/day?date="+date)}catch(e){return}
   const d=r.day;const acct=(n,a)=>a&&a.start?`<div class="kv"><div><span>${n} start</span><b class="num">${fmt(a.start)}</b></div><div><span>End</span><b class="num">${fmt(a.end)}</b></div><div><span>Profit / loss</span><b class="num ${a.pnl>0?"pos":a.pnl<0?"neg":""}">${(a.pnl>=0?"+":"")+fmt(a.pnl)} (${pct(a.pnl_pct)})</b></div><div><span>High / low</span><b class="num">${fmt(a.high)} / ${fmt(a.low)}</b></div></div>`:"";
   const tl=[...d.trades.map(t=>({time:t.time,text:`${cap(t.action)} a ${t.side.toUpperCase()} on ${t.coin}${t.price?" at "+price(t.price):""}: ${t.why}.`})),...d.events.map(e=>({time:e.time,text:e.text}))].sort((a,b)=>a.time<b.time?-1:1);
@@ -1403,7 +1475,7 @@ function paintPhoneMsg(){const el=$("phoneMsg");if(!el||!phoneMsg)return;const [
 async function loadPhone(){const box=$("phoneBox");
   if(PHONE){box.innerHTML=`<p>You're using the bot from your phone. You can see everything and start or stop the bot. Switching to real money asks for Face ID (or your PIN).</p>
     <div class="row"><button class="primary" onclick="setupFaceID()">Set up Face ID</button></div>
-    <p class="small muted">API keys, Telegram and phone access can only be changed on your computer.</p>`;return}
+    <p class="small muted">API keys, Telegram and phone access can only be changed on your computer.</p>${alertsBlock()}`;loadAlerts();return}
   let r;try{r=await get("/api/remote")}catch(e){box.innerHTML=`<p class="muted">Couldn't load phone settings.</p>`;return}
   const ts=r.tailscale||{};const on=r.enabled;
   box.innerHTML=`<div class="row" style="align-items:flex-start;gap:24px;flex-wrap:wrap">
@@ -1424,7 +1496,7 @@ async function loadPhone(){const box=$("phoneBox");
    <div class="row" style="margin-top:12px;flex-wrap:wrap">${on?`<button onclick="phoneAct('disable')">Turn off phone access</button>`:`<button class="primary" onclick="phoneAct('enable')">Turn on phone access</button>`}
     <input id="p_pin" type="password" inputmode="numeric" maxlength="8" placeholder="${r.pin_set?"New PIN":"Phone PIN"}" style="width:140px"><button onclick="phoneAct('pin',{pin:$('p_pin').value})">${r.pin_set?"Change PIN":"Save PIN"}</button>
     ${r.face_id?`<button onclick="phoneAct('forget_faceid')">Remove Face ID (${r.face_id})</button>`:""}</div>
-   <p class="small muted">${ts.error?esc(ts.error):ts.running?`Tailscale is on: ${esc(ts.hostname)}`:""}</p>`;paintPhoneMsg()}
+   <p class="small muted">${ts.error?esc(ts.error):ts.running?`Tailscale is on: ${esc(ts.hostname)}`:""}</p>${alertsBlock()}`;paintPhoneMsg();loadAlerts()}
 // ================= keyboard shortcuts (⌘ on Mac, Ctrl on Windows)
 const KEYS=[[MOD+" K  or  /","Search coins"],[MOD+" Enter","Start / stop the bot"],["1 – 9, 0","Go to a page in the menu (1 = Home, 2 = My profile …)"],["← →","Previous / next page"],[MOD+" ,","Settings"],[MOD+" J","Journal"],["T","Switch theme (Dark → Ultra dark → Light)"],["C","Customize"],["?","Show these shortcuts"],["Esc","Close any window"]];
 function showKeys(){modal(`<h2>Keyboard shortcuts</h2><p class="muted small">${isMac?"On your Mac, ⌘ is the Command key.":"On Windows, use the Ctrl key."} Single-letter keys work when you're not typing in a box.</p>
@@ -1486,6 +1558,46 @@ function sessRestore(){if(sessReady)return;
     if(SESS.sheet){const [a,b]=SESS.sheet.split(":");if(a!==page)openSheet(a,b)}
     if(y||SESS.sheet||(page&&page!=="home"))setTimeout(()=>toast("Welcome back. Picked up where you left off.","info"),600)}catch(e){console.error(e)}
   sessReady=true}
+// ================= phone app: tab bar + quick trade
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;closeBotPop&&closeBotPop();
+  if(t==="more"){document.body.classList.toggle("side-open");return}
+  document.body.classList.remove("side-open");if(t==="trade"){quickTrade();return}
+  closeSheet();showPage(t);window.scrollTo({top:0,behavior:"smooth"})});
+function syncTabbar(){document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("sel",b.dataset.tab===page||(b.dataset.tab==="more"&&!["home","trades","wallet"].includes(page))))}
+function quickTrade(coin){if(page==="wallet"){const t=document.querySelector('[data-panel="tradebox"]');t&&t.scrollIntoView({behavior:"smooth",block:"start"})}else go("wallet:tradebox");
+  try{fillTradeBox()}catch(e){}if(coin){$("tCoin").value=coin;tipSoon()}setTimeout(()=>{const a=$("tAmt");if(a&&matchMedia("(hover:hover)").matches)a.focus()},450)}
+function renderQuick(){const el=$("qChips");if(!el||!S)return;const favs=[...new Set([...(S.ui.favorites||[]),...(S.settings.coins||[])])].slice(0,10);
+  const held=new Set(((S.paper||{}).positions||[]).map(x=>x.coin));
+  const html=favs.map(c=>`<button class="qchip" onclick="quickTrade('${esc(c)}')">${held.has(c)?'<i class="sdot" title="The bot has a trade in this coin"></i>':""}${esc(c)}</button>`).join("")||`<span class="small muted">Add favourite coins in Customize.</span>`;
+  if(el._h!==html){el._h=html;el.innerHTML=html}}
+// ================= trade alerts (web push) on this device
+function alertsBlock(){return `<div class="alertbox"><h3 style="font-size:15px;margin:18px 0 6px">Trade alerts on this ${PHONE?"iPhone":"computer"}</h3>
+  <p class="small muted" style="margin:0 0 10px">A notification when the bot opens or closes a trade, hits a limit, or needs you. Same alerts as Telegram.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap" id="alertBtns"><button class="primary" onclick="pushOn(this)">Turn on alerts</button></div><div id="alertMsg"></div></div>`}
+function pushSupport(){const ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))
+    return ios&&!standalone?"On iPhone, alerts only work in the Home Screen app: in Safari tap Share › Add to Home Screen, open the bot from that icon, then come back here.":"This browser can't show alerts. Try Safari (iPhone Home Screen app), Chrome or Edge.";
+  return ""}
+function alertMsg(ok,t){const el=$("alertMsg");if(el){el.className="pmsg "+(ok===null?"wait":ok?"ok":"no");el.innerHTML=`<b>${ok===null?"…":ok?"✓ Done":"✕ Not yet"}</b> ${esc(t)}`}}
+function b64ToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function mySub(){try{const reg=await navigator.serviceWorker.getRegistration("/");return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
+async function loadAlerts(){const box=$("alertBtns");if(!box)return;const why=pushSupport();if(why){box.innerHTML="";alertMsg(false,why);return}
+  const sub=await mySub();let n=0;try{n=((await get("/api/push")).devices||[]).length}catch(e){}
+  box.innerHTML=sub?`<button onclick="pushTest(this)">Send a test alert</button><button onclick="pushOff(this)">Turn off on this device</button><span class="small muted">${n} device${n===1?"":"s"} get alerts</span>`
+    :`<button class="primary" onclick="pushOn(this)">Turn on alerts</button>${n?`<span class="small muted">${n} other device${n===1?"":"s"} already get alerts</span>`:""}`}
+async function pushOn(btn){const why=pushSupport();if(why){alertMsg(false,why);return}
+  let perm=Notification.permission;if(perm!=="granted"){try{perm=await Notification.requestPermission()}catch(e){perm="denied"}}
+  if(perm!=="granted"){alertMsg(false,PHONE?"Notifications are blocked. Open iPhone Settings › Notifications › Trading Bot and allow them, then try again.":"Notifications are blocked for this site. Allow them in the browser's site settings (the icon left of the address), then try again.");toast("Alerts not turned on: notifications are blocked.","bad");return}
+  btn&&btn.classList.add("busy");alertMsg(null,"Turning on alerts…");
+  try{const reg=await navigator.serviceWorker.register("/sw.js",{scope:"/"});await navigator.serviceWorker.ready;const {key}=await get("/api/push");
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(key)});
+    const r=await post("/api/push",{action:"subscribe",sub:sub.toJSON(),device:PHONE?"iPhone":(navigator.userAgentData&&navigator.userAgentData.platform)||"Computer"});
+    alertMsg(r.ok,r.message);toast(r.message,r.ok?"good":"bad")}
+  catch(e){alertMsg(false,"Couldn't turn on alerts: "+(e.message||e));toast("Couldn't turn on alerts.","bad")}
+  finally{btn&&btn.classList.remove("busy");loadAlerts()}}
+async function pushOff(btn){btn&&btn.classList.add("busy");const sub=await mySub();if(sub){try{await sub.unsubscribe()}catch(e){}}
+  const r=await post("/api/push",{action:"unsubscribe",endpoint:sub?sub.endpoint:""});btn&&btn.classList.remove("busy");alertMsg(r.ok,r.message);toast(r.message,r.ok?"good":"bad");loadAlerts()}
+async function pushTest(btn){btn&&btn.classList.add("busy");const r=await post("/api/push",{action:"test"});btn&&btn.classList.remove("busy");alertMsg(r.ok,r.message);toast(r.message,r.ok?"good":"bad")}
 // ================= quick sheet: open one panel or settings tab in place, without leaving the page
 let sheetHeld=null;
 function openSheet(pg,sub){const tab=document.querySelector(`[data-set="${sub}"]`);

@@ -55,8 +55,9 @@ def load_ui() -> dict:
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 STATIC = {"/icon-180.png": (STATIC_DIR / "icon-180.png", "image/png"),
-          "/icon-512.png": (STATIC_DIR / "icon-512.png", "image/png")}
-MANIFEST = {"name": "Trading Bot", "short_name": "Bot", "display": "standalone",
+          "/icon-512.png": (STATIC_DIR / "icon-512.png", "image/png"),
+          "/sw.js": (STATIC_DIR / "sw.js", "text/javascript")}
+MANIFEST = {"name": "Trading Bot", "short_name": "Bot", "display": "standalone", "start_url": "/", "scope": "/",
             "background_color": "#000000", "theme_color": "#000000",
             "icons": [{"src": "/icon-180.png", "sizes": "180x180", "type": "image/png"},
                       {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
@@ -480,9 +481,17 @@ def make_handler(app: App, token: str):
         def _send(self, code, body, ctype="application/json"):
             data = body if isinstance(body, bytes) else (
                 json.dumps(body, default=str).encode() if ctype == "application/json" else body.encode())
+            gz = len(data) > 1400 and "gzip" in (self.headers.get("Accept-Encoding") or "") and not ctype.startswith("image/")
+            if gz:  # much faster on the phone over Tailscale
+                import gzip
+                data = gzip.compress(data, 5)
             self.send_response(code)
-            self.send_header("Content-Type", ctype + "; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Type", ctype + ("" if ctype.startswith("image/") else "; charset=utf-8"))
+            self.send_header("Cache-Control", "max-age=86400" if ctype.startswith("image/") else "no-store")
+            if gz:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
@@ -515,6 +524,10 @@ def make_handler(app: App, token: str):
                 return self._send(200, f.read_bytes(), ctype)
             if u.path == "/manifest.webmanifest":
                 return self._send(200, json.dumps(MANIFEST), "application/manifest+json")
+            if u.path == "/api/push":
+                from . import push as PUSH
+                d = PUSH.load()
+                return self._send(200, {"key": PUSH.public_key(), "devices": PUSH.devices(), "on": d.get("on", True)})
             if u.path == "/api/remote":
                 if self._phone():
                     return self._send(403, {"error": "Change phone access on your computer."})
@@ -803,6 +816,23 @@ def make_handler(app: App, token: str):
                                      f"({str(exc)[:120]}). Use the Bybit app: Assets > Deposit.") from None
                 app._last_deposit = {**d, "qr": R.qr_svg(d["address"]) if d.get("address") else ""}
                 return "ok"
+            if p == "/api/push":
+                from . import push as PUSH
+                a = b.get("action")
+                if a == "subscribe":
+                    n = PUSH.subscribe(b.get("sub") or {}, str(b.get("device") or ("iPhone" if self._phone() else "Computer")))
+                    r = PUSH.send("Trading Bot", "Alerts are on. You'll get a note when the bot trades or something needs you.")
+                    return (f"Alerts are on for this device ({n} device{'s' if n != 1 else ''} in total). A test alert is on its way."
+                            if r["sent"] else "Alerts are saved, but the test alert didn't arrive yet. Check that notifications are allowed.")
+                if a == "unsubscribe":
+                    PUSH.unsubscribe(b.get("endpoint"))
+                    return "Alerts are off for this device." if b.get("endpoint") else "Alerts are off on all devices."
+                if a == "test":
+                    r = PUSH.send("Trading Bot", "Test alert: this is how trade alerts look.")
+                    if not PUSH.load().get("subs"):
+                        raise ValueError("No device has alerts turned on yet.")
+                    return f"Test alert sent to {r['sent']} device(s)." if r["sent"] else "The test alert couldn't be delivered. Turn alerts off and on again on that device."
+                raise ValueError("Unknown action.")
             if p == "/api/remote":
                 a = b.get("action")
                 if a == "enable":

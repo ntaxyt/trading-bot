@@ -1,3 +1,3 @@
 """Crypto trading bot: research/backtesting first, paper and live trading later."""
 
-__version__ = "1.14.1"
+__version__ = "1.15.0"

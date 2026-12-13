@@ -16,3 +16,4 @@ journal/
 remote.json
 update.json
 .backup/
+push.json
