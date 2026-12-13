@@ -49,8 +49,9 @@ if [ -z "$ENGINE" ]; then
 fi
 mkdir -p "$SUPPORT" && printf '%s' "$ENGINE" > "$SUPPORT/engine_path"
 mkdir -p "$ENGINE/logs"
-nohup /bin/bash "$ENGINE/tradingbot/run_background.sh" >> "$ENGINE/logs/bot.log" 2>&1 < /dev/null &
-exit 0
+# The bot must stay a child of this app: macOS ends an app's background jobs when the app quits.
+# The app has no Dock icon of its own (LSUIElement); the dashboard opens in the browser.
+exec /bin/bash "$ENGINE/tradingbot/run_background.sh" >> "$ENGINE/logs/bot.log" 2>&1 < /dev/null
 '''
 
 WIN_BAT = r'''@echo off
@@ -69,13 +70,15 @@ README = f'''Trading Bot {__version__}
 ==================
 
 MAC
-1. Move this "Trading Bot" folder where you want to keep it (for example Documents).
+1. Move this "Trading Bot" folder into your HOME folder (Finder > Go > Home).
+   Not Desktop, Documents or Downloads: macOS blocks apps from running out of those.
    Keep the app and the Engine folder together.
 2. Double-click "Trading Bot". The dashboard opens in your browser. No Terminal window.
    First time only: if macOS says it can't check the app, open System Settings >
    Privacy & Security, scroll down and click "Open Anyway".
 3. To keep it handy: drag "Trading Bot" to your Dock.
 4. To stop the bot: Shut down in the dashboard (click "Running" at the top).
+5. Don't also open the old "Start Trading Bot.command": two copies keep replacing each other.
 
 WINDOWS
 1. Double-click "Trading Bot (Windows)". It adds Trading Bot to your Desktop and Start menu.
@@ -134,7 +137,7 @@ def make_app(top: Path, engine: Path, embed: bool):
             "CFBundleIdentifier": "local.tradingbot.app", "CFBundleExecutable": "TradingBot",
             "CFBundleIconFile": "AppIcon", "CFBundlePackageType": "APPL",
             "CFBundleShortVersionString": __version__, "CFBundleVersion": __version__,
-            "LSMinimumSystemVersion": "11.0", "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "11.0", "NSHighResolutionCapable": True, "LSUIElement": True,
         }, f)
 
 

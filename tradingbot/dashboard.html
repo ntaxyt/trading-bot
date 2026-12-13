@@ -14,7 +14,7 @@
 <title>Trading Bot</title>
 <style>
 @property --c{syntax:'<color>';inherits:true;initial-value:#f2a600}
-:root{--accent:#a1a1aa;--fill:#f5f5f7;--on-fill:#0b0b0d;--good:#0aac23;--bad:#dc3c3d;--amber:#f2a600;
+:root{--accent:#d4d4d8;--fill:#f5f5f7;--on-fill:#0b0b0d;--good:#0aac23;--bad:#dc3c3d;--amber:#f2a600;
   --bg:#07080b;--bg2:#0d0f14;--card:rgba(22,24,30,.72);--card-solid:#16181e;--ink:#f2f3f5;--ink2:#8e94a0;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--soft:rgba(255,255,255,.045);
   --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.6);
   --ease:cubic-bezier(.22,1,.36,1);--r:18px}
@@ -594,6 +594,45 @@ body.glass.theme-oled::before{display:block}
 .glassrow{display:flex;align-items:center;gap:10px}.glassrow input[type=range]{flex:1;accent-color:var(--accent);padding:0;background:none;border:0;box-shadow:none}
 .glassrow output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}
 @media (prefers-reduced-transparency:reduce){body.glass :is(main>section,.side,header,.drawer,.modal>div,.toast){background:var(--card-solid)}}
+/* ===== v1.20 modern gray + subtle motion ===== */
+:root{--bg:#0f1012;--bg2:#141518;--card:rgba(30,31,34,.72);--card-solid:#1c1d20;--ink:#f4f4f5;--ink2:#9d9ea6;
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);--soft:rgba(255,255,255,.05);
+  --spring:cubic-bezier(.34,1.32,.64,1);--glide:cubic-bezier(.16,1,.3,1);--fast:.18s;--mid:.38s;--slow:.6s}
+body:not(.theme-light):not(.theme-oled)::before{background:radial-gradient(40vw 30vh at 15% 20%,color-mix(in srgb,var(--ink) 5%,transparent),transparent 70%),
+  radial-gradient(35vw 30vh at 85% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%)}
+body::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--mood,var(--ink)) 7%,transparent),transparent)}
+section{transition:border-color var(--mid),box-shadow var(--mid) var(--glide),transform var(--mid) var(--glide)}
+section:hover{transform:translateY(-1px);box-shadow:var(--shadow),0 22px 44px -26px rgba(0,0,0,.65)}
+.qbody > section:hover{transform:none}
+button,.pill,.runchip,.netchip,.aochip,.coin{transition:transform var(--fast) var(--glide),background var(--mid),border-color var(--mid),color var(--mid),box-shadow var(--mid),opacity var(--mid)}
+button:hover:not(:disabled){border-color:var(--line2)}
+button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{transform:scale(.97)}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 35%,transparent);outline-offset:2px;border-radius:10px}
+/* pop-overs: rise out of their chip with a soft spring and a focus pull */
+.botpop{transform-origin:top center;transform:translateY(-4px) scale(.965);filter:blur(4px);
+  transition:opacity .22s var(--glide),transform .42s var(--spring),filter .3s var(--glide)}
+.botpop.show{filter:none}
+.toast{animation:toastin2 .55s var(--spring) both}
+@keyframes toastin2{from{opacity:0;transform:translateY(14px) scale(.97);filter:blur(5px)}60%{filter:none}}
+.toast.out{animation:toastout2 .3s var(--glide) forwards}
+@keyframes toastout2{to{opacity:0;transform:translateY(6px) scale(.98);filter:blur(3px)}}
+.qsheet{transition:transform .55s var(--glide)}
+.modal > div{transform:translateY(12px) scale(.975);opacity:.0;transition:transform .5s var(--spring),opacity .3s var(--glide)}
+.modal.show > div{opacity:1}
+/* switches and tabs glide */
+.tgl{transition:background .3s var(--glide)}.tgl::after{transition:transform .45s var(--spring),width .2s}
+.tgl:active::after{width:30px}.tgl.on:active::after{transform:translateX(16px)}
+.tabs button{transition:color var(--mid),background var(--mid) var(--glide),box-shadow var(--mid)}
+/* panels and rows settle in softly */
+.fade{animation:fadein2 .5s var(--glide) both}
+@keyframes fadein2{from{opacity:0;transform:translateY(5px);filter:blur(2px)}}
+.pmsg,.aowarn,.bconf{animation:fadein2 .42s var(--glide) both}
+.battbar.show{animation:fadein2 .5s var(--glide) both}
+/* phone tab bar: the chosen icon gives a tiny spring */
+@media (max-width:760px){.tabbar button .ic{transition:transform .45s var(--spring)}.tabbar button.sel .ic{transform:translateY(-1px) scale(1.08)}}
+/* live dots breathe instead of flashing */
+.pill.ok i::after,.pill.load i::after{animation-duration:2.6s}
+@media (prefers-reduced-motion:reduce){.botpop,.toast,.modal>div,.tgl::after{filter:none!important;transition:none!important;animation:none!important}section:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1859,7 +1898,7 @@ document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.query
 function openDrawer(){fillDrawer();$("drawer").classList.add("show");$("scrim").classList.add("show")}
 function closeDrawer(){$("drawer").classList.remove("show");$("scrim").classList.remove("show")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
-const SWATCH=["#a1a1aa","#257de0","#7c5cff","#e0567d","#00b3a4","#f08c2e","#16a34a","#e5e7eb"];
+const SWATCH=["#d4d4d8","#a1a1aa","#257de0","#7c5cff","#e0567d","#00b3a4","#f08c2e","#16a34a","#e5e7eb"];
 function fillDrawer(){const u=S.ui;$("u_name").value=S.settings.your_name;$("u_theme").value=u.theme;$("u_accent").value=u.accent;$("u_good").value=u.good;$("u_bad").value=u.bad;$("u_amber").value=u.amber;$("u_fav").value=(u.favorites||[]).join(" ");$("u_tips").value=u.tips===false?"0":"1";$("u_glass").value=u.glass===false?"0":"1";$("u_src").value=u.show_sources?"1":"0";$("u_net").value=u.net_meter===false?"0":"1";$("u_gtint").value=u.glass_tint??25;$("u_gclear").value=u.glass_clear??55;$("o_gtint").textContent=$("u_gtint").value+"%";$("o_gclear").textContent=$("u_gclear").value+"%";
   $("swatches").innerHTML=SWATCH.map(c=>`<span style="background:${c};${c===u.accent?"border-color:var(--ink)":""}" onclick="pickAccent('${c}')"></span>`).join("");renderPlist()}
 function pickAccent(c){$("u_accent").value=c;S.ui.accent=c;applyUI(S.ui);fillDrawer()}

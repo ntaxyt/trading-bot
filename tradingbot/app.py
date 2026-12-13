@@ -36,7 +36,7 @@ UI_FILE = ROOT / "ui.json"
 PRESETS_FILE = ROOT / "presets.json"
 DASHBOARD_HTML = Path(__file__).resolve().parent / "dashboard.html"
 PORT = 8765
-UI_DEFAULTS = {"theme": "dark", "accent": "#a1a1aa", "good": "#0aac23", "bad": "#dc3c3d",
+UI_DEFAULTS = {"theme": "dark", "accent": "#d4d4d8", "good": "#0aac23", "bad": "#dc3c3d",
                "amber": "#f2a600", "order": [], "hidden": [], "favorites": ["BTC", "ETH", "SOL"],
                "lists": {}, "tips": True, "glass": True, "glass_tint": 25, "glass_clear": 55, "show_sources": False, "net_meter": True}
 CONFIRM_WORD = "YES"
@@ -48,7 +48,7 @@ OLD_DEFAULT_ACCENT = "#257de0"
 def load_ui() -> dict:
     """Saved look, with the new graphite accent unless you picked a colour yourself."""
     saved = _read_json(UI_FILE, {})
-    if saved.get("accent") == OLD_DEFAULT_ACCENT and not saved.get("accent_picked"):
+    if saved.get("accent") in (OLD_DEFAULT_ACCENT, "#a1a1aa") and not saved.get("accent_picked"):
         saved.pop("accent")
     return {**UI_DEFAULTS, **saved}
 
