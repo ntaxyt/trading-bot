@@ -13,12 +13,12 @@ import time
 import urllib.request
 
 _proc = None
-_state = {"active": False, "method": "", "error": ""}
+_state = {"active": False, "method": "", "error": "", "screen": False}
 _watch = {"last_ok": None, "last_error": "", "url": ""}
 PING_EVERY = 300  # seconds; set the check's period to 5 minutes on healthchecks.io
 
 
-def start(enabled: bool = True) -> dict:
+def start(enabled: bool = True, screen: bool = False) -> dict:
     """Ask the OS not to sleep while this process lives."""
     global _proc
     stop()
@@ -28,14 +28,18 @@ def start(enabled: bool = True) -> dict:
     try:
         if sys.platform == "darwin":
             # -i idle sleep, -m disk sleep, -s system sleep (on power adapter); -w: ends when the bot ends
-            _proc = subprocess.Popen(["caffeinate", "-ims", "-w", str(os.getpid())],
+            # -d also keeps the screen on
+            _proc = subprocess.Popen(["caffeinate", "-imsd" if screen else "-ims", "-w", str(os.getpid())],
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            _state.update(active=True, method="caffeinate", error="")
+            _state.update(active=True, method="caffeinate", error="", screen=bool(screen))
         elif os.name == "nt":
             import ctypes
             ES_CONTINUOUS, ES_SYSTEM_REQUIRED, ES_AWAYMODE_REQUIRED = 0x80000000, 0x00000001, 0x00000040
-            ok = ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_AWAYMODE_REQUIRED)
-            _state.update(active=bool(ok), method="SetThreadExecutionState", error="" if ok else "Windows refused")
+            ES_DISPLAY_REQUIRED = 0x00000002
+            ok = ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_AWAYMODE_REQUIRED
+                                                               | (ES_DISPLAY_REQUIRED if screen else 0))
+            _state.update(active=bool(ok), method="SetThreadExecutionState", error="" if ok else "Windows refused",
+                          screen=bool(screen) and bool(ok))
         else:
             _state.update(active=False, method="", error="Not supported on this system")
     except Exception as exc:  # noqa: BLE001

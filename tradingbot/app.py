@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pandas as pd
 
-from . import __version__
+from . import __label__, __version__
 from . import achievements as A
 from . import copytrade, feeds
 from . import journal as J
@@ -230,6 +230,7 @@ class App:
             pw["lid"] = bool(KA.lid_override())
             pw["keep"] = bool(S.load().get("keep_awake", True)) and KA.status().get("active", False)
             pw["mac"] = sys.platform == "darwin"
+            pw["screen"] = bool(S.load().get("keep_screen")) and KA.status().get("screen", False)
             pw["easy"] = KA.can_switch_without_password()
         except Exception:  # noqa: BLE001
             pw = {"known": False}
@@ -390,11 +391,17 @@ class App:
         self.paper.save()
         return changed
 
-    def live_switch(self, on: bool, confirmed: bool, close=None) -> str:
+    def live_switch(self, on: bool, confirmed: bool, close=None, account: str | None = None) -> str:
         if on:
             if not confirmed:
                 return "Not switched on: confirmation missing."
             from .secrets import api_keys
+            if account in ("practice", "real"):
+                want_practice = account == "practice"
+                if not all(api_keys(practice=want_practice)):
+                    return ("Add your practice (Bybit Demo) API key first: Settings > Exchange & keys." if want_practice
+                            else "Add your real-money API key first: Settings > Exchange & keys.")
+                S.set_value("live_testnet", "true" if want_practice else "false")
             s0 = S.load()
             if not all(api_keys(practice=s0["live_testnet"])):
                 return ("Add your practice (fake-money) API key first (Settings > Exchange & keys)." if s0["live_testnet"]
@@ -462,7 +469,7 @@ class App:
         safe["telegram_set"] = bool(s["telegram_token"])
         safe["telegram_chat_id"] = s["telegram_chat_id"]
         return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
-                "ui": load_ui(), "version": __version__, "update": U.status(),
+                "ui": load_ui(), "version": __version__, "label": __label__, "update": U.status(),
                 "presets": sorted(_read_json(PRESETS_FILE, {})),
                 "paper": self.paper.status, "live": live,
                 "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
@@ -677,7 +684,7 @@ def make_handler(app: App, token: str):
                                         "folder": str(ROOT)})
             if u.path == "/":
                 html = (DASHBOARD_HTML.read_text(encoding="utf-8").replace("__TOKEN__", token)
-                        .replace("__VERSION__", __version__).replace("__PHONE__", "1" if self._phone() else ""))
+                        .replace("__VERSION__", __version__).replace("__LABEL__", __label__).replace("__PHONE__", "1" if self._phone() else ""))
                 return self._send(200, html, "text/html")
             if u.path == "/report":
                 f = ROOT / "reports" / "report.html"
@@ -701,6 +708,9 @@ def make_handler(app: App, token: str):
                 if u.path == "/api/scan":
                     return self._send(200, app.scanner.search(q.get("q", ""), q.get("view", "all"),
                                                               q.get("sort", "score")))
+                if u.path == "/api/market":
+                    from . import market as MK
+                    return self._send(200, MK.view(q.get("coin", "BTC"), q.get("tf", "1h"), q.get("parts", "all")))
                 if u.path == "/api/coin":
                     try:
                         return self._send(200, {"coin": app.scanner.coin(q["symbol"])})
@@ -757,8 +767,11 @@ def make_handler(app: App, token: str):
                 app.tick(force=True)
                 return " ".join(m.split(".")[0] for m in msgs)
             if p == "/api/live":
+                if b.get("action") == "check":  # read-only: connect with that key and report the balance
+                    return app.test_key(b.get("account") == "practice")
                 if b.get("on"):
-                    return app.live_switch(True, str(b.get("confirm", "")).strip().upper() == CONFIRM_WORD)
+                    kw = {"account": b["account"]} if b.get("account") in ("practice", "real") else {}
+                    return app.live_switch(True, str(b.get("confirm", "")).strip().upper() == CONFIRM_WORD, **kw)
                 return app.live_switch(False, False, close=bool(b.get("close")))
             if p == "/api/scan":
                 if app.scanner.state == "running":
@@ -825,7 +838,8 @@ def make_handler(app: App, token: str):
                 if a == "install":
                     new = U.update_now()
                     threading.Timer(1.5, U.restart).start()
-                    return f"Updated to version {new}. Restarting the bot (about 10 seconds)..."
+                    lab = U.status().get("latest_label") or f"build {new}"
+                    return f"Updated to {lab}. Restarting the bot (about 10 seconds)..."
                 raise ValueError("Unknown action.")
             if p == "/api/manual":
                 a, mode, coin = b.get("action"), b.get("mode", "paper"), str(b.get("coin", "")).upper().strip()
@@ -873,18 +887,29 @@ def make_handler(app: App, token: str):
                 if a == "keep":
                     on = bool(b.get("on"))
                     S.set_value("keep_awake", "true" if on else "false")
-                    st = KA.start(on)
+                    st = KA.start(on, bool(S.load().get("keep_screen")))
                     app.refresh_power()
                     if not on:
                         return "Okay. Your computer may sleep again, and the bot stops while it sleeps."
                     if not st["active"]:
                         raise ValueError(f"Couldn't keep this computer awake: {st['error'] or 'unknown reason'}.")
                     return "Your computer now stays awake while the bot runs."
+                if a == "screen":
+                    on = bool(b.get("on"))
+                    S.set_value("keep_screen", "true" if on else "false")
+                    if not S.load().get("keep_awake", True):
+                        S.set_value("keep_awake", "true")
+                    st = KA.start(True, on)
+                    app.refresh_power()
+                    if not st["active"]:
+                        raise ValueError(f"Couldn't change it: {st['error'] or 'unknown reason'}.")
+                    return ("Your screen now stays on while the bot runs. It uses more battery, so plug in when you can."
+                            if on else "Okay. Your screen can turn off again; the bot keeps running.")
                 if a == "lid":
                     on = bool(b.get("on"))
                     if on and not S.load().get("keep_awake", True):
                         S.set_value("keep_awake", "true")
-                        KA.start(True)
+                        KA.start(True, bool(S.load().get("keep_screen")))
                     ok, err = KA.set_lid_override(on, allow_prompt=not self._phone())
                     if not ok:
                         raise ValueError(err or "macOS didn't accept the change.")
@@ -1161,7 +1186,7 @@ def serve(offline=False, open_browser=True, port=PORT):
     app = App(offline=offline)
     token = pysecrets.token_urlsafe(16)
     from . import keepawake as KA
-    st = KA.start(bool(S.load().get("keep_awake", True)))
+    st = KA.start(bool(S.load().get("keep_awake", True)), bool(S.load().get("keep_screen")))
     if st["active"]:
         print(f"Keeping this computer awake while the bot runs ({st['method']}).")
     threading.Thread(target=KA.ping_loop, args=(lambda: S.load().get("watchdog_url", ""),), daemon=True).start()

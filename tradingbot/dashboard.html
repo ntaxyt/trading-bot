@@ -564,6 +564,7 @@ body:not(.mode-real) .only-real,body.mode-real .only-paper{display:none!importan
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
 .tgl.on{background:var(--good)}.tgl.on::after{transform:translateX(21px)}.tgl.busy{opacity:.6;pointer-events:none}
 .aorow{display:flex;align-items:center;gap:14px}.aorow .at{flex:1}.aorow .at b{display:block;font-size:15px}.aorow .at span{font-size:13px;color:var(--ink2)}
+.aoscr{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .aowarn{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:13px;background:color-mix(in srgb,var(--amber) 12%,var(--card-solid));border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
 .aowarn ul{margin:6px 0 10px;padding-left:18px;display:grid;gap:3px}
 .awstat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.awstat span{padding:4px 10px;border-radius:999px;font-size:12px;background:var(--card-solid);border:1px solid var(--line)}
@@ -596,6 +597,57 @@ body.glass.theme-oled::before{display:block}
 .glassrow{display:flex;align-items:center;gap:10px}.glassrow input[type=range]{flex:1;accent-color:var(--accent);padding:0;background:none;border:0;box-shadow:none}
 .glassrow output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}
 @media (prefers-reduced-transparency:reduce){body.glass :is(main>section,.side,header,.drawer,.modal>div,.toast){background:var(--card-solid)}}
+/* ===== V1 real-money chooser ===== */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.rcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--line2);white-space:normal;height:auto}
+.rcard .rt{font-size:16px;font-weight:700}.rcard .rs{font-size:13px;color:var(--ink2);line-height:1.4}
+.rcard .rk{font-size:12px;font-weight:600}.rcard .rk.ok{color:var(--good)}.rcard .rk.no{color:var(--bad)}.rcard .rb{font-size:13px}.rcard .rw{font-size:11px;color:var(--bad);font-weight:600}
+.rcard.sel{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.rcard.real.sel{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
+.rhow{margin-top:12px;padding:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);animation:fadein2 .4s var(--glide,ease) both}
+.rhow ol{margin:8px 0;padding-left:20px;display:grid;gap:4px;font-size:13px}
+.practicebar{display:none;grid-column:1/-1;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;font-size:13px;background:color-mix(in srgb,var(--amber) 10%,var(--card-solid));border:1px solid color-mix(in srgb,var(--amber) 35%,transparent)}
+body.mode-real.testnet .practicebar{display:flex}.practicebar span{flex:1}
+@media (max-width:640px){.rgrid{grid-template-columns:1fr}}
+/* ===== V1 market page ===== */
+.mkhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.mkcoins{display:flex;gap:6px;flex-wrap:wrap}
+.mkcoins button{padding:6px 12px;border-radius:999px;font-weight:650;font-size:13px}
+.mkcoins button.sel{background:var(--fill);color:var(--on-fill);border-color:transparent}
+.mkfind{width:170px;padding:7px 12px;border-radius:999px}
+.mktf{margin-left:auto}
+.mkstats{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin:2px 0 14px}
+.mkstats .px{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .6s}
+.mkstats .px.up{color:var(--good)}.mkstats .px.down{color:var(--bad)}
+.mkstats .chg{font-weight:650;font-size:15px}.mkstats div span{display:block;font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.mkstats div b{font-size:14px;font-variant-numeric:tabular-nums}
+.mkgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.mkchart{position:relative;height:420px;border-radius:14px;background:var(--soft);border:1px solid var(--line);overflow:hidden;touch-action:pan-y}
+.mkchart canvas{width:100%;height:100%;display:block}
+.mkmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:13px;pointer-events:none;transition:opacity .3s}
+.mkmsg.hide{opacity:0}
+.mktip{position:absolute;top:10px;left:12px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2);pointer-events:none;display:flex;gap:10px;flex-wrap:wrap}
+.mktip b{color:var(--ink);font-weight:600}
+.mkside{display:grid;grid-template-rows:auto 1fr;gap:14px;min-width:0}
+.mkbox{border-radius:14px;background:var(--soft);border:1px solid var(--line);padding:10px 12px;min-width:0}
+.mkbh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:13px}
+.mkbook,.mktape{font-size:12px;font-variant-numeric:tabular-nums}
+.mkbook .r,.mktape .r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:2px 4px;position:relative;border-radius:4px}
+.mkbook .r i{position:absolute;right:0;top:0;bottom:0;border-radius:4px;opacity:.14}
+.mkbook .ask{color:var(--bad)}.mkbook .ask i{background:var(--bad)}.mkbook .bid{color:var(--good)}.mkbook .bid i{background:var(--good)}
+.mkbook .r span:not(:first-child),.mktape .r span:not(:first-child){text-align:right;color:var(--ink2)}
+.mkbook .mid{padding:5px 4px;font-weight:700;font-size:13px;color:var(--ink)}
+.mktape{max-height:252px;overflow:auto}.mktape .buy span:first-child{color:var(--good)}.mktape .sell span:first-child{color:var(--bad)}
+.mktape .r.new{animation:mknew .9s var(--glide,ease)}
+@keyframes mknew{from{background:color-mix(in srgb,var(--ink) 9%,transparent);transform:translateY(-3px)}}
+.mkact{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.mkact .muted{margin-left:auto}
+.mkmine{display:grid;gap:8px}.mkmine .t{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.mkmine .t .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line2)}
+.mkmine .t .tag.long{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.mkmine .t .tag.short{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+@media (max-width:1100px){.mkgrid{grid-template-columns:1fr}.mkside{grid-template-columns:1fr 1fr;grid-template-rows:auto}}
+@media (max-width:760px){.mkchart{height:300px}.mkside{grid-template-columns:1fr}.mkstats{gap:14px}.mkstats .px{font-size:30px;width:100%}.mktf{margin-left:0}.mkfind{width:100%}
+  .mkact{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;background:var(--card-solid);padding:10px;border-radius:16px;border:1px solid var(--line2);margin-left:-6px;margin-right:-6px}
+  .mkact button{flex:1;min-height:46px;font-size:16px}.mkact .muted{display:none}}
 /* ===== v1.21 appearance picker ===== */
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px 9px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink2)}
@@ -624,6 +676,7 @@ body.theme-anim,body.theme-anim *{transition:background-color .6s var(--glide,ea
 body.glass .drawer{background:color-mix(in srgb,var(--card-solid) 90%,transparent)}
 @media (max-width:760px){
   .drawer{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:90vh;z-index:30;border-radius:24px 24px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .55s var(--glide,ease)}
+  .drawer:not(.show){visibility:hidden;transition:transform .55s var(--glide,ease),visibility 0s .55s}
   .drawer.show{transform:none}.scrim{z-index:29}
   body.glass .drawer{background:var(--card-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .drawer .field{grid-template-columns:1fr;gap:4px}.drawer .field>label{margin-top:10px;font-weight:600;color:var(--ink)}
@@ -697,6 +750,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
     <button data-page="wallet"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 7.5 15.5 4.2a1 1 0 0 1 1.3 1V7.5M16 14h.01"/></svg><span class="tx">Wallet</span><span class="k"></span></button>
     <button data-page="copying"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h10v10H8zM5 16V6a1 1 0 0 1 1-1h10"/></svg><span class="tx">Copying</span><span class="k"></span></button>
     <div class="navlabel">Markets</div>
+    <button data-page="market"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v3M7 17v3M17 4v6M17 18v2"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="10" width="4" height="8" rx="1"/></svg><span class="tx">Market</span></button>
     <button data-page="scanner"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.6-4.6"/></svg><span class="tx">Coin scanner</span><span class="k">5</span></button>
     <button data-page="traders"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20.5a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M21.5 20.5a6.5 6.5 0 0 0-4-6"/></svg><span class="tx">Top traders</span><span class="k">7</span></button>
     <div class="navlabel">You</div>
@@ -710,13 +764,14 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
     <div class="runcard" id="runCard" onclick="botPop(event)" title="Quick look at your bot">
       <i class="rdot" id="runDot"></i><div class="rt"><b id="runTitle">Connecting</b><span id="runSub">One moment</span></div>
       <button class="rbtn" id="runAct" onclick="event.stopPropagation();$('startBtn').click()">Stop</button></div>
-    <button class="linkbtn" onclick="showKeys()"><span class="kbd">?</span> Keyboard shortcuts</button><div class="ver" title="Your version of the bot">Version __VERSION__</div>
+    <button class="linkbtn" onclick="showKeys()"><span class="kbd">?</span> Keyboard shortcuts</button><div class="ver" title="Build __VERSION__">Trading Bot __LABEL__</div>
   </div>
 </aside>
 <div class="scrim2" onclick="document.body.classList.remove('side-open')"></div>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
 <main id="grid">
 <div class="battbar" id="battBar"></div>
+<div class="practicebar"><span>🧪 <b>Practice money.</b> You're trading Bybit <b>Demo</b> funds, not your real balance.</span><button onclick="realChooser()">Use real money…</button></div>
 
 <section data-page="home" data-panel="home" class="wide home">
   <div class="homegrid">
@@ -908,6 +963,26 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div class="src" data-src="prices"></div>
 </section>
 
+<section data-page="market" data-panel="market" class="wide mk">
+  <div class="mkhead">
+    <div class="mkcoins" id="mkCoins"></div>
+    <input id="mkFind" class="mkfind" placeholder="Any coin… (e.g. DOGE)" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter'&&this.value.trim()){mkPick(this.value);this.value=''}">
+    <div class="tabs mktf" id="mkTf"><button data-tf="15m">15m</button><button data-tf="1h">1H</button><button data-tf="4h">4H</button><button data-tf="1d">1D</button></div>
+  </div>
+  <div class="mkstats" id="mkStats"></div>
+  <div class="mkgrid">
+    <div class="mkchart" id="mkChart"><canvas id="mkCanvas" aria-label="Price chart"></canvas><div class="mktip" id="mkTip"></div><div class="mkmsg" id="mkMsg">Loading prices…</div></div>
+    <div class="mkside">
+      <div class="mkbox"><div class="mkbh"><b>Order book</b><span class="muted small" id="mkSpread"></span></div><div class="mkbook" id="mkBook"></div></div>
+      <div class="mkbox"><div class="mkbh"><b>Market trades</b><span class="muted small">live</span></div><div class="mktape" id="mkTape"></div></div>
+    </div>
+  </div>
+  <div class="mkact"><button class="primary" onclick="mkTrade('buy')">Buy <span id="mkBuyC">BTC</span></button><button onclick="mkTrade('sell')">Sell</button><span class="muted small" id="mkSrc"></span></div>
+</section>
+<section data-page="market" data-panel="mymarket" class="wide">
+  <h2><span id="mkMineT">Your trades</span> <span class="hint" id="mkMineH"></span></h2>
+  <div id="mkMine"><p class="muted">No trades in this coin yet.</p></div>
+</section>
 <section data-page="scanner" data-panel="scanner" class="wide">
   <h2>Coin scanner <span class="hint">thousands of coins from 8 exchanges + CoinGecko. Click a coin for details</span></h2>
   <div class="search">
@@ -1038,7 +1113,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -1284,11 +1359,11 @@ async function addCoin(sym){if(!confirm(`Add ${sym}? Paper trading restarts with
 // ================= pages, swipe, reveal
 const PAGE_ORDER=[...document.querySelectorAll("#nav button[data-page]")].map(b=>b.dataset.page);
 document.querySelectorAll("#nav button[data-page]").forEach((b,i)=>{const k=b.querySelector(".k");if(k)k.textContent=i<9?String(i+1):i===9?"0":""});
-const PAGE_NAMES={home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coin scanner",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings"};let page=localStorage.getItem("page")||"home";
+const PAGE_NAMES={market:"Market",home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coin scanner",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings"};let page=localStorage.getItem("page")||"home";
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);if(typeof sessReady!=="undefined"&&sessReady&&p!==page){SESS.scroll[page]=Math.round(scrollY);SESS.scroll[p]=0;sessSave({})}
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
-  $("pageTitle").textContent=PAGE_NAMES[p];if(typeof syncTabbar==="function")syncTabbar();if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="account")loadProfile();document.body.classList.remove("side-open");
+  $("pageTitle").textContent=PAGE_NAMES[p];if(typeof syncTabbar==="function")syncTabbar();if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="account")loadProfile();if(p==="market")mkOpen();document.body.classList.remove("side-open");
   updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
   window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
 function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
@@ -1313,7 +1388,7 @@ window.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouc
 function renderMode(){const h=S.home||{},real=h.mode==="real";document.body.classList.toggle("mode-real",real);document.body.classList.toggle("testnet",real&&h.testnet);
   document.querySelectorAll("#modeSw button").forEach(b=>b.classList.toggle("sel",b.dataset.m===(real?"real":"paper")));moveInd($("modeSw"));
   $("modeSw").title=real?(h.testnet?"Bybit with PRACTICE (fake) money":"REAL money on Bybit"):"Paper money: pretend money, real prices";
-  const mt=$("modeTag");mt.textContent=real?(h.testnet?"Practice on Bybit":"Real money"):"Paper";mt.className="modetag "+(real?(h.testnet?"practice":"real"):"paper");
+  const mt=$("modeTag");mt.textContent=real?(h.testnet?"Practice (Demo)":"Real money"):"Paper";mt.className="modetag "+(real?(h.testnet?"practice":"real"):"paper");
   const key=real?"real":"paper";if(window._modeKey!==key){window._modeKey=key;
     const ca=document.querySelector(`[data-cal="${real?"live":"paper"}"]`);if(ca&&!ca.classList.contains("sel"))ca.click();
     const ac=document.querySelector(`[data-ach="${key}"]`);if(ac&&!ac.classList.contains("sel"))ac.click();
@@ -1390,7 +1465,8 @@ function renderWW(){if(!S)return;const s=S.settings,live=S.live||{},real=!!live.
   document.querySelectorAll(".ww").forEach(el=>{if(el._h!==html){el._h=html;el.innerHTML=html}})}
 // ================= updates
 function renderUpd(){const u=S&&S.update;if(!u)return;$("updPill").classList.toggle("show",!!u.available);if($("set_updates").style.display!=="none")renderUpdBox()}
-function renderUpdBox(){const u=(S&&S.update)||{};const box=$("updBox");const h=`<p style="margin-top:0">You have version <b>${esc(u.current)}</b>. ${u.available?`Version <b>${esc(u.latest)}</b> is ready.`:u.latest?"That's the latest.":""}</p>
+function renderUpdBox(){const u=(S&&S.update)||{};const box=$("updBox");const h=`<p style="margin-top:0">You have <b>${esc(u.current_label||u.current)}</b> <span class="muted small">(build ${esc(u.current)})</span>. ${u.available?`<b>${esc(u.latest_label||u.latest)}</b> is ready.`:u.latest?"That's the latest.":""}</p>
+  <p class="small muted">How versions are named: <b>V1</b> is the first finished release. Small fixes come as V1.1, V1.2… The next big step will be <b>V2</b>.</p>
   <p class="small muted">The bot checks for updates every few hours. Updating keeps your settings, keys, journal, balances and phone access, saves a backup of the old version, and restarts the bot by itself.</p>
   <div class="row">${u.available?`<button class="primary" onclick="doUpdate(this)">Update now</button>`:""}<button onclick="updAct('check')">Check now</button></div>
   ${u.error?`<p class="small neg">${esc(u.error)}</p>`:""}
@@ -1402,7 +1478,7 @@ function renderUpdBox(){const u=(S&&S.update)||{};const box=$("updBox");const h=
    <p class="small muted">${u.token_set?"A key is saved on this computer.":"The key stays on this computer."}</p></details>`}`;
   if(box._h!==h){box._h=h;box.innerHTML=h}}
 async function updAct(action,extra){const b=Object.assign({action},extra||{});if(!await secure(b))return;const r=await post("/api/update",b);toast(r.message,r.ok?"info":"bad");refresh()}
-function showUpdate(){const u=S.update;modal(`<h2>Version ${esc(u.latest)} is ready</h2><p>You have ${esc(u.current)}. Updating takes about 10 seconds. Your settings, keys, journal and balances stay exactly as they are, and the bot restarts by itself.</p>
+function showUpdate(){const u=S.update;modal(`<h2>${esc(u.latest_label||u.latest)} is ready</h2><p>You have ${esc(u.current_label||u.current)}. Updating takes about 10 seconds. Your settings, keys, journal and balances stay exactly as they are, and the bot restarts by itself.</p>
   <div class="row" style="margin-top:14px"><button class="primary" onclick="doUpdate(this)">Update now</button><button onclick="closeModal()">Later</button></div>`)}
 async function doUpdate(btn){const b={action:"install"};if(!await secure(b))return;btn&&btn.classList.add("busy");const r=await post("/api/update",b);toast(r.message,r.ok?"good":"bad");
   if(r.ok){closeModal();let n=0;const t=setInterval(async()=>{n++;try{const s=await (await fetch("/api/hello")).json();if(s.version!==PAGE_VERSION){clearInterval(t);location.reload()}}catch(e){}if(n>60)clearInterval(t)},2000)}else btn&&btn.classList.remove("busy")}
@@ -1658,15 +1734,30 @@ $("startBtn").onclick=async()=>{if(!S)return;const stop=!S.settings.paused;
   const r=await post(stop?"/api/pause":"/api/resume",{});toast(r.message||(r.ok?"Done.":"That didn't work."),r.ok?"good":"bad");refresh()};
 $("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Switch to paper money?</h2><p>Real-money trading turns off. The bot keeps paper trading with pretend money.</p>
   <label class="row"><input type="checkbox" id="m_close"> Also close my open real trades now</label><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Paper</button><button onclick="closeModal()">Cancel</button></div>`)}
-  else{const s=S.settings,ex=s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit";
-  if(!S.keys.set){modal(`<h2>Switch to Real mode</h2><p>To trade on ${ex}, the bot needs a Bybit API key first. It takes about 2 minutes. The guide is LIVE_TRADING.md in the bot folder.</p>
-    <p class="small muted">Start on Bybit's testnet (practice money) before using real money.</p>
-    <div class="row" style="margin-top:14px"><button class="primary" onclick="closeModal();showPage('settings');document.querySelector('[data-set=exchange]').click()">Add my key</button><button onclick="closeModal()">Not now</button></div>`);return}
-  modal(`<h2>${s.live_testnet?"Switch to Real mode (testnet practice)?":"Switch to <span class='neg'>real money</span>?"}</h2>
-  <p>Exchange: <b>${ex}</b> · Mode: <b>${cap(s.mode)}</b> · Max money: <b>${fmt(s.max_money,0)} USDT</b> · Daily max loss: <b>${s.daily_max_loss}%</b></p>
-  <p class="small muted">${s.live_testnet?"Testnet uses Bybit's practice money, so nothing real is at risk. You can switch to real money later in Settings > Exchange & keys.":"Real money can be lost. Only use money you can afford to lose. Stop losses sit on the exchange, and your daily limit and kill switch stay on."}</p>
-  <p>Type <b>${S.confirm_word}</b> to confirm:</p><input id="m_confirm" autocomplete="off"><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOn()">Switch</button><button onclick="closeModal()">Cancel</button></div>`);setTimeout(()=>$("m_confirm")&&$("m_confirm").focus(),300)}};
-async function liveOn(){const b={on:true,confirm:$("m_confirm").value};if(!await secure(b))return;const r=await post("/api/live",b);toast(r.message);closeModal();refresh()}
+  else realChooser()};
+let RC={acct:null};
+function realChooser(){const s=S.settings,ex=s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit",k=S.keys||{};RC={acct:null,keys:k};
+  const card=(id,title,sub,ok,warn)=>`<button type="button" class="rcard ${id}" onclick="rcPick('${id}')"><span class="rt">${title}</span><span class="rs">${sub}</span>
+    <span class="rk ${ok?"ok":"no"}">${ok?"✓ Key saved":"✕ No key yet"}</span><span class="rb" id="rb_${id}">${ok?"Checking balance…":""}</span>${warn?`<span class="rw">${warn}</span>`:""}</button>`;
+  modal(`<h2>Where should the bot trade?</h2><p class="muted" style="margin-top:-4px">Both use your ${ex} account. Pick one, then confirm.</p>
+   <div class="rgrid">${card("practice","Practice money","Bybit <b>Demo Trading</b>: fake USDT inside your normal Bybit account. Nothing real at risk. Best way to learn.",k.practice&&k.practice.set)}
+   ${card("real","Real money","Your <b>real USDT balance</b> on Bybit. The bot buys and sells with it for you, within your limits.",k.real&&k.real.set,"Real money can be lost")}</div>
+   <div id="rcStep"></div><div class="row" style="margin-top:12px"><button onclick="closeModal()">Cancel</button></div>`);
+  ["practice","real"].forEach(a=>{if(k[a]&&k[a].set)post("/api/live",{action:"check",account:a}).then(r=>{const el=$("rb_"+a);if(!el)return;const m=(r.message||"").match(/Balance: ([\d,\.]+) USDT/);
+    el.innerHTML=r.ok&&m?`Balance: <b>${m[1]} USDT</b>`:`<span class="neg">${esc((r.message||"Couldn't check").slice(0,140))}</span>`})})}
+function rcPick(a){const s=S.settings,k=RC.keys||S.keys||{};RC.acct=a;document.querySelectorAll(".rcard").forEach(c=>c.classList.toggle("sel",c.classList.contains(a)));
+  const st=$("rcStep");if(!(k[a]&&k[a].set)){st.innerHTML=`<div class="pmsg no" style="margin-top:12px"><b>Add your ${a==="real"?"real-money":"practice"} key first.</b> Settings › Exchange &amp; keys. It takes 2 minutes and the bot never asks for withdrawal rights.
+    <div class="row" style="margin-top:8px"><button class="primary" onclick="closeModal();go('settings:exchange',true)">Add the key</button></div></div>`;return}
+  st.innerHTML=`<div class="rhow"><b>How the bot trades for you</b><ol>
+    <li>Every 4 hours, when a candle closes, its trend team votes on ${esc((s.coins||[]).join(", ")||"your coins")}.</li>
+    <li>If they agree, it buys (or sells) on Bybit by itself, using at most <b>${fmt(s.max_money,0)} USDT</b>.</li>
+    <li>Every trade gets a <b>stop loss on Bybit</b> straight away, so it's protected even if your Mac sleeps.</li>
+    <li>If you lose <b>${s.daily_max_loss}%</b> in a day, it stops until tomorrow. You can Pause or switch back to Paper any time.</li></ol>
+    <p class="small muted">Risk mode: ${cap(s.mode)} (change it in Bot status › Controls). Trades show up in Market, Active trades and your journal.</p>
+    <p>Type <b>${S.confirm_word}</b> to start trading with ${a==="real"?"<span class='neg'>real money</span>":"practice money"}:</p>
+    <div class="row" style="gap:8px"><input id="m_confirm" autocomplete="off" style="flex:1"><button class="${a==="real"?"danger":"primary"}" onclick="liveOn()">Start</button></div></div>`;
+  setTimeout(()=>$("m_confirm")&&$("m_confirm").focus(),200)}
+async function liveOn(){const b={on:true,confirm:$("m_confirm").value,account:RC.acct||undefined};if(!await secure(b))return;const r=await post("/api/live",b);toast(r.message);closeModal();refresh()}
 async function liveOff(){const r=await post("/api/live",{on:false,close:$("m_close").checked});toast(r.message);closeModal();refresh()}
 // ================= pick up where you left off (page, settings tab, scroll, open quick view)
 const SESS=(()=>{try{return JSON.parse(localStorage.getItem("session")||"{}")}catch(e){return {}}})();SESS.scroll=SESS.scroll||{};
@@ -1683,9 +1774,9 @@ function sessRestore(){if(sessReady)return;
 // ================= phone app: tab bar + quick trade
 document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;closeBotPop&&closeBotPop();
   if(t==="more"){document.body.classList.toggle("side-open");return}
-  document.body.classList.remove("side-open");if(t==="trade"){quickTrade();return}
+  document.body.classList.remove("side-open");if(t==="trade"){closeSheet();showPage("market");window.scrollTo({top:0,behavior:"smooth"});return}
   closeSheet();showPage(t);window.scrollTo({top:0,behavior:"smooth"})});
-function syncTabbar(){document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("sel",b.dataset.tab===page||(b.dataset.tab==="more"&&!["home","trades","wallet"].includes(page))))}
+function syncTabbar(){document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("sel",b.dataset.tab===page||(b.dataset.tab==="trade"&&page==="market")||(b.dataset.tab==="more"&&!["home","trades","wallet","market"].includes(page))))}
 function quickTrade(coin){if(page==="wallet"){const t=document.querySelector('[data-panel="tradebox"]');t&&t.scrollIntoView({behavior:"smooth",block:"start"})}else go("wallet:tradebox");
   try{fillTradeBox()}catch(e){}if(coin){$("tCoin").value=coin;tipSoon()}setTimeout(()=>{const a=$("tAmt");if(a&&matchMedia("(hover:hover)").matches)a.focus()},450)}
 function renderQuick(){const el=$("qChips");if(!el||!S)return;const favs=[...new Set([...(S.ui.favorites||[]),...(S.settings.coins||[])])].slice(0,10);
@@ -1786,11 +1877,84 @@ function closeSheet(quick){if(!sheetHeld)return;const {sec,mark}=sheetHeld;mark.
   $("qSheet").classList.remove("show");$("qScrim").classList.remove("show");updateVisibility();if(!quick)sessSave({sheet:null})}
 function sheetFull(){const t=sheetHeld&&sheetHeld.target;closeSheet();if(t)go(t,true)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetHeld)closeSheet()});
+// ================= Market page: chart, stats, order book, tape, your trades
+let MK={coin:localStorage.getItem("mkCoin")||"BTC",tf:localStorage.getItem("mkTf")||"1h",candles:[],live:null,mine:[],hover:-1,lastTrade:0,tLive:null,tCandles:null,lastPx:null};
+const mkClean=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/USDT$/,"")||"BTC";
+function mkCoinList(){const set=new Set();(S&&S.settings&&S.settings.coins||[]).forEach(c=>set.add(mkClean(c)));((S&&S.ui&&S.ui.favorites)||[]).forEach(c=>set.add(mkClean(c)));set.add(MK.coin);return [...set].slice(0,10)}
+function mkOpen(){renderMkHead();mkLoad(true);clearInterval(MK.tLive);clearInterval(MK.tCandles);
+  MK.tLive=setInterval(()=>{if(page==="market"&&!document.hidden)mkLive()},4000);
+  MK.tCandles=setInterval(()=>{if(page==="market"&&!document.hidden)mkLoad(false)},30000)}
+function renderMkHead(){$("mkCoins").innerHTML=mkCoinList().map(c=>`<button class="${c===MK.coin?"sel":""}" onclick="mkPick('${c}')">${c}</button>`).join("");
+  document.querySelectorAll("#mkTf button").forEach(b=>{b.classList.toggle("sel",b.dataset.tf===MK.tf);b.onclick=()=>{MK.tf=b.dataset.tf;localStorage.setItem("mkTf",MK.tf);renderMkHead();mkLoad(true)}});
+  $("mkBuyC").textContent=MK.coin;$("mkMineT").textContent=`Your ${MK.coin} trades`}
+function mkPick(c){MK.coin=mkClean(c);localStorage.setItem("mkCoin",MK.coin);MK.candles=[];MK.live=null;MK.lastPx=null;MK.lastTrade=0;renderMkHead();mkLoad(true)}
+async function mkLoad(full){if(full){$("mkMsg").textContent="Loading "+MK.coin+"…";$("mkMsg").classList.remove("hide")}
+  let r;try{r=await get(`/api/market?coin=${MK.coin}&tf=${MK.tf}&parts=${full?"all":"candles"}`)}catch(e){r={error:"Couldn't reach the bot."}}
+  if(r.coin&&r.coin!==MK.coin)return;
+  if(r.candles&&r.candles.length){MK.candles=r.candles;$("mkMsg").classList.add("hide")}
+  else if(full){$("mkMsg").textContent=r.error?("Couldn't load "+MK.coin+": "+r.error):"No prices for "+MK.coin+"."}
+  if(r.ticker)mkApplyLive(r);if(r.source)$("mkSrc").textContent="Prices from "+cap(r.source);
+  mkDraw();if(full)mkMine()}
+async function mkLive(){let r;try{r=await get(`/api/market?coin=${MK.coin}&parts=live`)}catch(e){return}if(r.coin!==MK.coin||!r.ticker)return;mkApplyLive(r);mkDraw()}
+function mkApplyLive(r){MK.live=r;const t=r.ticker||{},last=t.last;
+  const c=MK.candles[MK.candles.length-1];if(c&&last){c[4]=last;c[2]=Math.max(c[2],last);c[3]=Math.min(c[3],last)}
+  const dir=MK.lastPx==null||last==null?"":last>MK.lastPx?"up":last<MK.lastPx?"down":"";MK.lastPx=last;
+  const ch=t.change_pct;const dp=last>=1000?2:last>=1?3:6;
+  $("mkStats").innerHTML=`<div class="px ${dir}" id="mkPx">${last==null?"–":fmt(last,dp)}</div>
+   <div><span>24h</span><b class="chg ${ch>0?"pos":ch<0?"neg":""}">${ch==null?"–":(ch>0?"+":"")+ch.toFixed(2)+"%"}</b></div>
+   <div><span>24h high</span><b>${t.high==null?"–":fmt(t.high,dp)}</b></div><div><span>24h low</span><b>${t.low==null?"–":fmt(t.low,dp)}</b></div>
+   <div><span>24h volume</span><b>${t.volume_usd==null?"–":"$"+(t.volume_usd>=1e9?(t.volume_usd/1e9).toFixed(2)+"B":(t.volume_usd/1e6).toFixed(1)+"M")}</b></div>`;
+  if(dir)setTimeout(()=>{const e=$("mkPx");e&&e.classList.remove("up","down")},900);
+  const b=r.book||{bids:[],asks:[]};const mx=Math.max(1e-12,...b.bids.map(x=>x[1]),...b.asks.map(x=>x[1]));
+  const row=(x,k)=>`<div class="r ${k}"><i style="width:${(x[1]/mx*100).toFixed(1)}%"></i><span>${fmt(x[0],dp)}</span><span>${fmt(x[1],x[1]>=100?0:4)}</span><span>${fmt(x[0]*x[1],0)}</span></div>`;
+  const spread=b.asks[0]&&b.bids[0]?(b.asks[0][0]-b.bids[0][0]):null;$("mkSpread").textContent=spread!=null?"spread "+fmt(spread,dp):"";
+  $("mkBook").innerHTML=b.asks.length||b.bids.length?`<div class="r muted"><span>Price</span><span>Amount</span><span>USDT</span></div>${b.asks.slice(0,6).reverse().map(x=>row(x,"ask")).join("")}<div class="mid">${last==null?"–":fmt(last,dp)}</div>${b.bids.slice(0,6).map(x=>row(x,"bid")).join("")}`:`<p class="muted small">No order book from this exchange.</p>`;
+  const tr=r.trades||[];const newest=tr[0]?tr[0].t:0;
+  $("mkTape").innerHTML=tr.length?tr.map(x=>`<div class="r ${x.side} ${x.t>MK.lastTrade&&MK.lastTrade?"new":""}"><span>${fmt(x.price,dp)}</span><span>${fmt(x.amount,x.amount>=100?0:4)}</span><span>${new Date(x.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</span></div>`).join(""):`<p class="muted small">No recent trades shown.</p>`;
+  MK.lastTrade=newest}
+async function mkMine(){const real=document.body.classList.contains("mode-real");let r;try{r=await get("/api/trades?mode="+(real?"real":"paper"))}catch(e){return}
+  const all=[...(r.open||[]),...(r.closed||[])].filter(t=>mkClean(t.coin)===MK.coin);MK.mine=all;
+  $("mkMineH").textContent=(real?"real money":"paper")+" · "+all.length+" trade"+(all.length===1?"":"s");
+  $("mkMine").innerHTML=all.length?`<div class="mkmine">${all.slice(0,12).map(t=>`<div class="t"><span class="tag ${t.side}">${t.side==="long"?"LONG":"SHORT"}</span>
+    <div><b>${t.open?"Open":"Closed"}</b> <span class="muted small">${esc(t.sleeve||"")} · in at ${fmt(t.entry,t.entry>=1?2:6)}${t.exit?` · out at ${fmt(t.exit,t.exit>=1?2:6)}`:""}${t.stop?` · stop ${fmt(t.stop,t.stop>=1?2:6)}`:""}</span><div class="muted small">${new Date(t.opened).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}${t.exit_reason&&!t.open?" · "+esc(t.exit_reason):""}</div></div>
+    <b class="${t.pnl>0?"pos":t.pnl<0?"neg":""}">${t.pnl>=0?"+":""}${fmt(t.pnl)} <span class="small">(${pct(t.pnl_pct)})</span></b></div>`).join("")}</div>`:`<p class="muted">No ${real?"real-money":"paper"} trades in ${MK.coin} yet. They show up here, and as ▲▼ marks on the chart.</p>`;mkDraw()}
+function mkTrade(side){if(side==="sell")go("wallet:wallet");else quickTrade(MK.coin)}
+function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cs=getComputedStyle(document.body),col=v=>cs.getPropertyValue(v).trim();const good=col("--good"),bad=col("--bad"),ink2=col("--ink2"),line=col("--line2"),ink=col("--ink");
+  const d=MK.candles;if(!d.length)return;const n=Math.min(d.length,PHONE||W<600?80:140),v=d.slice(-n);
+  const padR=64,padB=22,top=30,volH=(H-top-padB)*.16,ph=H-top-padB-volH-6;
+  let lo=Math.min(...v.map(x=>x[3])),hi=Math.max(...v.map(x=>x[2]));const pad=(hi-lo)*.06||hi*.01;lo-=pad;hi+=pad;
+  const cw=(W-padR-8)/n,X=i=>8+cw*i+cw/2,Y=p=>top+(hi-p)/(hi-lo)*ph;const vmax=Math.max(...v.map(x=>x[5]))||1;
+  g.font="11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";g.textAlign="left";g.textBaseline="middle";
+  for(let k=0;k<=4;k++){const p=lo+(hi-lo)*k/4,y=Y(p);g.strokeStyle=line;g.globalAlpha=.5;g.beginPath();g.moveTo(8,y);g.lineTo(W-padR,y);g.stroke();g.globalAlpha=1;g.fillStyle=ink2;g.fillText(fmt(p,p>=1000?0:p>=1?2:6),W-padR+6,y)}
+  const fmtT=t=>{const dt=new Date(t);return MK.tf==="1d"?dt.toLocaleDateString([],{month:"short",day:"numeric"}):dt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+  g.textAlign="center";const step=Math.ceil(n/5);for(let i=step;i<n;i+=step){g.fillStyle=ink2;g.fillText(fmtT(v[i][0]),X(i),H-padB/2)}
+  const bw=Math.max(1,Math.min(10,cw*.62));
+  v.forEach((c,i)=>{const up=c[4]>=c[1],cl=up?good:bad;g.strokeStyle=cl;g.fillStyle=cl;
+    g.globalAlpha=.25;const vh=c[5]/vmax*volH;g.fillRect(X(i)-bw/2,H-padB-vh,bw,vh);g.globalAlpha=1;
+    g.lineWidth=1;g.beginPath();g.moveTo(Math.round(X(i))+.5,Y(c[2]));g.lineTo(Math.round(X(i))+.5,Y(c[3]));g.stroke();
+    const y1=Y(Math.max(c[1],c[4])),y2=Y(Math.min(c[1],c[4]));g.beginPath();g.roundRect?g.roundRect(X(i)-bw/2,y1,bw,Math.max(1,y2-y1),Math.min(2,bw/3)):g.rect(X(i)-bw/2,y1,bw,Math.max(1,y2-y1));g.fill()});
+  const last=v[v.length-1][4],ly=Y(last),lup=last>=v[v.length-1][1];g.setLineDash([3,4]);g.strokeStyle=lup?good:bad;g.beginPath();g.moveTo(8,ly);g.lineTo(W-padR,ly);g.stroke();g.setLineDash([]);
+  g.fillStyle=lup?good:bad;g.beginPath();g.roundRect?g.roundRect(W-padR+2,ly-9,padR-4,18,5):g.rect(W-padR+2,ly-9,padR-4,18);g.fill();g.fillStyle="#fff";g.textAlign="left";g.font="600 11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";g.fillText(fmt(last,last>=1000?1:last>=1?3:6),W-padR+6,ly);
+  const t0=v[0][0],tsec=(v.length>1?v[1][0]-v[0][0]:3600e3);
+  (MK.mine||[]).forEach(t=>{[[t.opened,t.entry,t.side==="long"],[t.closed,t.exit,t.side!=="long"]].forEach(([when,px,upMark])=>{if(!when||!px)return;const ti=(Date.parse(when)-t0)/tsec;if(ti<0||ti>n-1+.5)return;
+    const x=X(Math.round(ti)),y=Y(px);g.fillStyle=upMark?good:bad;g.beginPath();if(upMark){g.moveTo(x,y+4);g.lineTo(x-6,y+14);g.lineTo(x+6,y+14)}else{g.moveTo(x,y-4);g.lineTo(x-6,y-14);g.lineTo(x+6,y-14)}g.closePath();g.fill()})});
+  const hi_=MK.hover;if(hi_>=0&&hi_<n){const c=v[hi_],x=X(hi_);g.strokeStyle=ink;g.globalAlpha=.35;g.beginPath();g.moveTo(x,top);g.lineTo(x,H-padB);g.stroke();g.globalAlpha=1;
+    const dp=c[4]>=1000?2:c[4]>=1?3:6;$("mkTip").innerHTML=`<span>${new Date(c[0]).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span><span>O <b>${fmt(c[1],dp)}</b></span><span>H <b>${fmt(c[2],dp)}</b></span><span>L <b>${fmt(c[3],dp)}</b></span><span>C <b>${fmt(c[4],dp)}</b></span><span class="${c[4]>=c[1]?"pos":"neg"}">${pct(c[4]/c[1]-1)}</span>`}
+  else $("mkTip").innerHTML=`<span><b>${MK.coin}/USDT</b></span><span>${({"15m":"15 minutes","1h":"1 hour","4h":"4 hours","1d":"1 day"})[MK.tf]} candles</span>`;
+  MK._geo={n,cw}}
+(function(){const cv=$("mkCanvas");if(!cv)return;const mv=e=>{const r=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;if(!MK._geo)return;MK.hover=Math.max(0,Math.min(MK._geo.n-1,Math.floor((x-8)/MK._geo.cw)));mkDraw()};
+  cv.addEventListener("pointermove",mv);cv.addEventListener("pointerleave",()=>{MK.hover=-1;mkDraw()});addEventListener("resize",()=>{if(page==="market")mkDraw()})})();
 // ================= Always on switch (Home + top bar)
 let aoAsk=false,aoOpen=false;
 function aoState(){const p=S&&S.power||{};return {known:!!p.known||p.mac!=null,mac:!!p.mac,on:!!(p.keep&&p.lid),keep:!!p.keep,lid:!!p.lid,easy:!!p.easy,p}}
+function aoScreenRow(){const p=(S&&S.power)||{};const on=!!p.screen;
+  return `<div class="aorow aoscr"><div class="at"><b>Keep screen on</b><span>${on?"✓ The screen stays lit while the bot runs (uses more battery)":"Off: the screen can go dark; the bot keeps running"}</span></div><button class="tgl ${on?"on":""}" aria-label="Keep screen on" onclick="aoScreen(${!on},this)"></button></div>`}
+async function aoScreen(on,btn){if(btn)btn.classList.add("busy");const r=await post("/api/awake",{action:"screen",on});if(btn)btn.classList.remove("busy");
+  toast(r.message||(r.ok?"Done.":"That didn't work."),r.ok?"good":"bad");try{S=await get("/api/status")}catch(e){}renderAo();if($("awakeBox")&&$("awakeBox").offsetParent)loadAwake()}
 function aoHtml(where){const a=aoState(),p=a.p;const comp=a.mac?"Mac":"computer";
-  if(!a.mac)return `<div class="aorow"><div class="at"><b>Always on</b><span>${a.keep?`✓ Your ${comp} stays awake while the bot runs. Keep the lid open.`:`Off: your ${comp} may sleep.`}</span></div><button class="tgl ${a.keep?"on":""}" aria-label="Always on" onclick="aoSet(${!a.keep},this,'keep')"></button></div>`;
+  if(!a.mac)return `<div class="aorow"><div class="at"><b>Always on</b><span>${a.keep?`✓ Your ${comp} stays awake while the bot runs. Keep the lid open.`:`Off: your ${comp} may sleep.`}</span></div><button class="tgl ${a.keep?"on":""}" aria-label="Always on" onclick="aoSet(${!a.keep},this,'keep')"></button></div>`+aoScreenRow();
   const batt=p.percent!=null?` · ${p.on_battery?"🔋":"🔌"} ${p.percent}%`:"";
   const sub=a.on?`✓ On: your Mac stays awake, even with the lid closed${batt}`:a.keep?`Lid closed = sleep. Turn on to keep the bot running with the lid closed${batt}`:`Off: your Mac may sleep and the bot stops${batt}`;
   let warn="";
@@ -1802,7 +1966,7 @@ function aoHtml(where){const a=aoState(),p=a.p;const comp=a.mac?"Mac":"computer"
       ${a.easy?"":`<li>The first time, macOS asks for your <b>Mac password</b> once. After that this switch works instantly, from your phone too.</li>`}</ul>
       ${phoneFirst?`<p style="margin:0">The first time has to be done <b>on the Mac</b> (for the password). Do it there once, then you can switch it from here.</p><div class="ba" style="margin-top:8px"><button onclick="aoAsk=false;renderAo()">OK</button></div>`
       :`<div class="ba"><button class="primary" onclick="aoSet(true,this)">Yes, keep it always on</button><button onclick="aoAsk=false;renderAo()">Cancel</button></div>`}</div>`}
-  return `<div class="aorow"><div class="at"><b>Always on</b><span>${sub}</span></div><button class="tgl ${a.on?"on":""}" aria-label="Always on" onclick="${a.on?"aoSet(false,this)":"aoAsk=!aoAsk;renderAo()"}"></button></div>${warn}`}
+  return `<div class="aorow"><div class="at"><b>Always on</b><span>${sub}</span></div><button class="tgl ${a.on?"on":""}" aria-label="Always on" onclick="${a.on?"aoSet(false,this)":"aoAsk=!aoAsk;renderAo()"}"></button></div>${warn}${aoScreenRow()}`}
 function renderAo(){const a=aoState();const h=$("aoHome");if(h)h.innerHTML=aoHtml("home");
   const c=$("aoChip");if(c){c.classList.toggle("on",a.mac?a.on:a.keep);$("aoChipT").textContent=(a.mac?a.on:a.keep)?"Always on":"Sleep allowed"}
   if(aoOpen)$("aoPop").innerHTML=aoHtml("pop")+`<div class="ba" style="margin-top:12px"><button class="ghost" onclick="closeAoPop();go('settings:awake')">More options ›</button></div>`}

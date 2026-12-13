@@ -24,7 +24,7 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SRC))
-from tradingbot import __version__  # noqa: E402
+from tradingbot import __label__, __version__  # noqa: E402
 from tradingbot.updater import KEEP  # noqa: E402
 
 SKIP_DIRS = {".git", ".venv", ".backup", ".pytest_cache", "__pycache__"}
@@ -66,7 +66,7 @@ cd /d "%HERE%Engine"
 call "Start Trading Bot.bat"
 '''
 
-README = f'''Trading Bot {__version__}
+README = f'''Trading Bot {__label__}
 ==================
 
 MAC
@@ -181,7 +181,7 @@ def main():
     top = build(out, Path(a.import_from).expanduser() if a.import_from else None)
     print("Built", top)
     if a.zip:
-        z = out / f"Trading Bot {__version__}.zip"
+        z = out / f"Trading Bot {__label__}.zip"
         zip_dir(top, z)
         print("Zipped", z)
 

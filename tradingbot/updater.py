@@ -20,7 +20,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import __version__
+from . import __label__, __version__
 from .net import fetch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,14 +73,20 @@ def _get(url, timeout=30) -> bytes:
 
 
 def remote_version(branch: str) -> str:
+    return remote_info(branch)[0]
+
+
+def remote_info(branch: str) -> tuple[str, str | None]:
+    """(version number, label like "V1.1") of the newest code on GitHub."""
     raw = _get(f"https://api.github.com/repos/{REPO}/contents/tradingbot/__init__.py?ref={branch}", 20)
     m = re.search(rb'__version__\s*=\s*"([^"]+)"', raw)
     if not m:
         raise RuntimeError("No version number found in the download.")
-    return m.group(1).decode()
+    lab = re.search(rb'__label__\s*=\s*"([^"]+)"', raw)
+    return m.group(1).decode(), (lab.group(1).decode() if lab else None)
 
 
-_state = {"checked": 0.0, "latest": None, "branch": None, "error": "", "busy": False}
+_state = {"checked": 0.0, "latest": None, "latest_label": None, "branch": None, "error": "", "busy": False}
 
 
 def check(force=False) -> dict:
@@ -90,7 +96,8 @@ def check(force=False) -> dict:
     err = ""
     for br in load().get("branches") or BRANCHES:
         try:
-            _state.update(latest=remote_version(br), branch=br, error="")
+            ver, lab = remote_info(br)
+            _state.update(latest=ver, latest_label=lab, branch=br, error="")
             return status()
         except Exception as exc:  # noqa: BLE001
             err = str(exc)
@@ -105,6 +112,7 @@ def check(force=False) -> dict:
 def status() -> dict:
     latest = _state["latest"]
     return {"current": __version__, "latest": latest, "branch": _state["branch"], "error": _state["error"],
+            "current_label": __label__, "latest_label": _state.get("latest_label") or (f"build {latest}" if latest else None),
             "available": bool(latest and vtuple(latest) > vtuple(__version__)), "busy": _state["busy"],
             "token_set": bool(load().get("token")), "checked": _state["checked"]}
 
