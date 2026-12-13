@@ -35,5 +35,6 @@ while true; do
   code=$?
   [ "$code" -eq 42 ] || break
   echo "Updated. Restarting the bot..."
+  export TRADINGBOT_RESTARTED=1
 done
 echo "=== $(date) stopped (code $code) ==="

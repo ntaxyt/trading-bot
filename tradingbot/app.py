@@ -687,6 +687,7 @@ def make_handler(app: App, token: str):
                 return self._send(403, {"error": "bad token"})
             try:
                 if u.path == "/api/status":
+                    _seen_client()
                     return self._send(200, app.status())
                 if u.path == "/api/traders":
                     from .traders import top_traders
@@ -1110,7 +1111,35 @@ def replace_old_server(port=PORT) -> bool:
     return False
 
 
+SEEN_FILE = ROOT / "logs" / ".dashboard_seen"
+
+
+def _seen_client():
+    """Remember that a dashboard tab is open (checked when the bot restarts)."""
+    now = time.time()
+    if now - getattr(_seen_client, "last", 0) < 15:
+        return
+    _seen_client.last = now
+    try:
+        SEEN_FILE.parent.mkdir(exist_ok=True)
+        SEEN_FILE.write_text(str(now))
+    except OSError:
+        pass
+
+
+def tab_already_open(window: float = 120) -> bool:
+    """A dashboard tab talked to the bot in the last couple of minutes: it reconnects by itself,
+    so don't open another one."""
+    try:
+        return time.time() - float(SEEN_FILE.read_text().strip()) < window
+    except (OSError, ValueError):
+        return False
+
+
 def serve(offline=False, open_browser=True, port=PORT):
+    # Restarts (updates, replacing an older copy) must not pop up new tabs: the open page reconnects.
+    if os.environ.get("TRADINGBOT_RESTARTED") or tab_already_open():
+        open_browser = False
     url = f"http://127.0.0.1:{port}/"
     try:
         probe = ThreadingHTTPServer(("127.0.0.1", port), BaseHTTPRequestHandler)

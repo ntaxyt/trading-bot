@@ -46,6 +46,7 @@ echo The dashboard opens in your browser. Keep this window open while the bot ru
 ".venv\Scripts\python.exe" -m tradingbot start
 if "%ERRORLEVEL%"=="42" (
   echo Updated. Restarting the bot...
+  set "TRADINGBOT_RESTARTED=1"
   goto :run
 )
 echo.
