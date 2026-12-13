@@ -44,6 +44,10 @@ SETTINGS = {
     "live_exchange": ("bybit", "bybit (global) or bybit_eu (the European site). Must match where you made your API key.", "exchange"),
     "live_close_on_off": (False, "When you switch real-money trading off: true = also close all open trades, "
                           "false = stop opening new ones but leave current trades (with their stop losses).", "bool"),
+    "keep_awake": (True, "true = the bot keeps your computer from sleeping while it runs (it can't stop sleep "
+                   "when a laptop lid is closed or the battery dies).", "bool"),
+    "watchdog_url": ("", "Optional. Your healthchecks.io ping link. The bot pings it every 5 minutes; if the pings "
+                     "stop, healthchecks.io alerts your phone.", "text"),
     "your_name": ("Nick", "Your name, for the dashboard greeting.", "text"),
     "telegram_token": ("", "Optional. Your Telegram bot token (from @BotFather) for phone alerts and commands.", "text"),
     "telegram_chat_id": ("", "Optional. Your Telegram chat id (the bot tells you how to find it).", "text"),

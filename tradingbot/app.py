@@ -204,11 +204,16 @@ class App:
         return {"sleeves": res, "book": TR.bundle(book)}
 
     def loop(self):
+        from . import keepawake as KA
         if not self.offline:
             threading.Thread(target=self.scan_loop, daemon=True).start()
+        sw = KA.SleepWatch(step=20)
         while True:
             self.tick()
             time.sleep(20)
+            away = sw.check()
+            if away:
+                self.notify(KA.away_text(away))
 
     def scan_loop(self):
         time.sleep(15)  # let the bot's own prices load first
@@ -524,6 +529,13 @@ def make_handler(app: App, token: str):
                 return self._send(200, f.read_bytes(), ctype)
             if u.path == "/manifest.webmanifest":
                 return self._send(200, json.dumps(MANIFEST), "application/manifest+json")
+            if u.path == "/api/awake":
+                from . import keepawake as KA
+                import sys as _sys
+                s = S.load()
+                return self._send(200, {"keep": KA.status(), "on": bool(s.get("keep_awake", True)),
+                                        "watchdog": KA.watch_status(), "url_set": bool(s.get("watchdog_url")),
+                                        "platform": "mac" if _sys.platform == "darwin" else "windows" if os.name == "nt" else "other"})
             if u.path == "/api/push":
                 from . import push as PUSH
                 d = PUSH.load()
@@ -744,6 +756,12 @@ def make_handler(app: App, token: str):
                     app.paper.save()
                 except Exception:  # noqa: BLE001
                     pass
+                try:
+                    from . import keepawake as KA
+                    if S.load().get("watchdog_url"):
+                        KA.ping(S.load()["watchdog_url"], "/fail", timeout=4)  # tell the watchdog right away
+                except Exception:  # noqa: BLE001
+                    pass
                 threading.Timer(1.0, lambda: os._exit(0)).start()
                 return "The bot is shutting down. Open it again with Start Trading Bot."
             if p == "/api/keys":
@@ -816,6 +834,32 @@ def make_handler(app: App, token: str):
                                      f"({str(exc)[:120]}). Use the Bybit app: Assets > Deposit.") from None
                 app._last_deposit = {**d, "qr": R.qr_svg(d["address"]) if d.get("address") else ""}
                 return "ok"
+            if p == "/api/awake":
+                from . import keepawake as KA
+                a = b.get("action")
+                if a == "keep":
+                    on = bool(b.get("on"))
+                    S.set_value("keep_awake", "true" if on else "false")
+                    st = KA.start(on)
+                    if not on:
+                        return "Okay. Your computer may sleep again, and the bot stops while it sleeps."
+                    if not st["active"]:
+                        raise ValueError(f"Couldn't keep this computer awake: {st['error'] or 'unknown reason'}.")
+                    return "Your computer now stays awake while the bot runs."
+                if a in ("watchdog", "test"):
+                    url = str(b.get("url", S.load().get("watchdog_url", ""))).strip() if a == "watchdog" else S.load().get("watchdog_url", "")
+                    if a == "watchdog" and not url:
+                        S.set_value("watchdog_url", "")
+                        return "Watchdog removed."
+                    if "hc-ping.com" not in url and "healthchecks" not in url and a == "watchdog" and not b.get("any"):
+                        raise ValueError("That doesn't look like a healthchecks.io ping link. It looks like https://hc-ping.com/…")
+                    ok, err = KA.ping(url)
+                    if not ok:
+                        raise ValueError(f"The watchdog didn't answer: {err}. Check the link and your internet.")
+                    if a == "watchdog":
+                        S.set_value("watchdog_url", url)
+                    return "Watchdog connected. healthchecks.io now hears from the bot every 5 minutes and alerts your phone if it stops."
+                raise ValueError("Unknown action.")
             if p == "/api/push":
                 from . import push as PUSH
                 a = b.get("action")
@@ -1042,6 +1086,11 @@ def serve(offline=False, open_browser=True, port=PORT):
         threading.Thread(target=lambda: _quiet(R.start_serve, port), daemon=True).start()
     app = App(offline=offline)
     token = pysecrets.token_urlsafe(16)
+    from . import keepawake as KA
+    st = KA.start(bool(S.load().get("keep_awake", True)))
+    if st["active"]:
+        print(f"Keeping this computer awake while the bot runs ({st['method']}).")
+    threading.Thread(target=KA.ping_loop, args=(lambda: S.load().get("watchdog_url", ""),), daemon=True).start()
     threading.Thread(target=app.loop, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app, token))
     print(f"\nDashboard: {url}\nLeave this window open while the bot runs. Close it to stop the bot.\n")

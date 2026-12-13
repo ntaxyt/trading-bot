@@ -534,6 +534,11 @@ body:not(.mode-real) .only-real,body.mode-real .only-paper{display:none!importan
   main.go-left section,main.go-right section{animation-duration:.18s!important}
   .side,.drawer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card-solid)}
 }
+.offbanner{display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:19;max-width:min(560px,calc(100vw - 20px));padding:12px 16px;border-radius:16px;
+  background:color-mix(in srgb,var(--bad) 16%,var(--card-solid));border:1px solid color-mix(in srgb,var(--bad) 50%,transparent);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);font-size:13px}
+.offbanner.show{display:block}.offbanner b{display:block;font-size:14px;margin-bottom:2px}
+.awgrid{display:grid;gap:14px}.awcard{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--soft)}
+.awcard h3{margin:0 0 6px;font-size:15px}.awcard ol{margin:6px 0 10px;padding-left:20px;display:grid;gap:4px;font-size:13px}
 /* ---------- Liquid Glass (Customize > Liquid Glass) ---------- */
 body.glass{--g-bg:rgba(22,24,30,.55);--g-blur:16px;--g-rim:rgba(255,255,255,.5);--g-edge:rgba(255,255,255,.12);--g-hi:rgba(255,255,255,.16);
   background:radial-gradient(60vw 50vh at 8% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 70%),
@@ -833,8 +838,9 @@ body.glass.theme-oled::before{display:block}
 
 <section data-page="settings" data-panel="settings" class="wide">
   <h2>Settings</h2>
-  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone &amp; alerts</button><button data-set="updates">Updates</button><button data-set="tools">Tests &amp; tools</button></div>
+  <div class="tabs"><button class="sel" data-set="all">All settings</button><button data-set="exchange">Exchange &amp; keys</button><button data-set="telegram">Telegram</button><button data-set="phone">iPhone &amp; alerts</button><button data-set="awake">Always on</button><button data-set="updates">Updates</button><button data-set="tools">Tests &amp; tools</button></div>
   <div id="set_all"></div>
+  <div id="set_awake" style="display:none"><div id="awakeBox"><p class="muted">Loading…</p></div></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
       <label>Exchange money</label><select id="x_testnet"><option value="true">Practice (fake money on Bybit)</option><option value="false">REAL money</option></select>
@@ -901,6 +907,7 @@ body.glass.theme-oled::before{display:block}
   <button data-tab="wallet"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2 2 0 0 0 2 2h13V8H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.5h.01"/></svg><span>Wallet</span></button>
   <button data-tab="more"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>More</span></button>
 </nav>
+<div class="offbanner" id="offBanner"></div>
 <div class="botpop" id="botPop" onclick="event.stopPropagation()"></div>
 <div class="qscrim" id="qScrim" onclick="closeSheet()"></div>
 <aside class="qsheet" id="qSheet" aria-label="Quick view"><div class="qhead"><b id="qTitle"></b><span class="spacer"></span><button class="ghost small" onclick="sheetFull()">Open full page ›</button><button onclick="closeSheet()">Done</button></div><div class="qbody" id="qBody"></div></aside>
@@ -1515,7 +1522,7 @@ document.addEventListener("keydown",e=>{const mod=isMac?e.metaKey:e.ctrlKey;cons
   else if(e.key==="ArrowRight")stepPage(1);else if(e.key==="ArrowLeft")stepPage(-1);
   else if(e.key==="t"||e.key==="T")cycleTheme();else if(e.key==="c"||e.key==="C")openDrawer();else if(e.key==="?")showKeys()});
 let lost=false;
-async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(lost){lost=false;toast("Reconnected to the bot.","good")}render();if(!sessReady)setTimeout(sessRestore,350);if(page==="trades"&&!document.querySelector("#modal.show"))loadTrades();if(page==="wallet"&&Date.now()-(window._walAt||0)>15000&&!document.querySelector("#modal.show")){window._walAt=Date.now();loadWallet()}if(page==="copying"&&Date.now()-(window._copAt||0)>30000){window._copAt=Date.now();loadCopying()}if(page==="account"&&Date.now()-(window._profAt||0)>30000){window._profAt=Date.now();loadProfile()}}catch(e){if(!lost&&S){lost=true;toast("Lost connection to the bot. Is its window still open?","bad")}$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
+async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(lost){lost=false;toast("Reconnected to the bot.","good")}paintOffline();render();if(!sessReady)setTimeout(sessRestore,350);if(page==="trades"&&!document.querySelector("#modal.show"))loadTrades();if(page==="wallet"&&Date.now()-(window._walAt||0)>15000&&!document.querySelector("#modal.show")){window._walAt=Date.now();loadWallet()}if(page==="copying"&&Date.now()-(window._copAt||0)>30000){window._copAt=Date.now();loadCopying()}if(page==="account"&&Date.now()-(window._profAt||0)>30000){window._profAt=Date.now();loadProfile()}}catch(e){if(!lost&&S){lost=true;window._lostAt=syncedAt||Date.now();toast("Lost connection to the bot.","bad")}paintOffline();$("subline").textContent="Can't reach the bot. Is its terminal window still open?";const pl=$("dataPill");pl.className="pill err";pl.querySelector("span").textContent="Bot not running"}}
 async function retryNow(btn){await busy(btn,()=>post("/api/retry",{}));toast("Trying again...");setTimeout(refresh,1500)}
 
 // actions
@@ -1598,6 +1605,29 @@ async function pushOn(btn){const why=pushSupport();if(why){alertMsg(false,why);r
 async function pushOff(btn){btn&&btn.classList.add("busy");const sub=await mySub();if(sub){try{await sub.unsubscribe()}catch(e){}}
   const r=await post("/api/push",{action:"unsubscribe",endpoint:sub?sub.endpoint:""});btn&&btn.classList.remove("busy");alertMsg(r.ok,r.message);toast(r.message,r.ok?"good":"bad");loadAlerts()}
 async function pushTest(btn){btn&&btn.classList.add("busy");const r=await post("/api/push",{action:"test"});btn&&btn.classList.remove("busy");alertMsg(r.ok,r.message);toast(r.message,r.ok?"good":"bad")}
+// ================= always on: keep awake + watchdog + offline banner
+function paintOffline(){const el=$("offBanner");if(!el)return;if(!lost){el.classList.remove("show");return}
+  const t=new Date(window._lostAt||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  el.innerHTML=`<b>${PHONE?"Your Mac isn't answering":"The bot isn't answering"}</b>Last heard from it at ${t}. ${PHONE?"It's probably asleep (lid closed?), switched off, or offline. Trading is paused until it's back.":"Its window may have been closed. Open Start Trading Bot again."} This page reconnects by itself.`;el.classList.add("show")}
+async function loadAwake(){const box=$("awakeBox");let r;try{r=await get("/api/awake")}catch(e){box.innerHTML=`<p class="muted">Couldn't load.</p>`;return}
+  const k=r.keep||{},w=r.watchdog||{},mac=r.platform==="mac";const comp=mac?"Mac":"computer";
+  const last=w.last_ok?new Date(w.last_ok*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):null;
+  box.innerHTML=`<div class="awgrid">
+   <div class="awcard"><h3>Keep my ${comp} awake</h3>
+    <div class="pmsg ${r.on&&k.active?"ok":"no"}" style="margin:6px 0 10px"><b>${r.on&&k.active?"✓ On":"✕ Off"}</b> ${r.on&&k.active?`The bot stops your ${comp} from going to sleep while it runs.`:r.on?esc(k.error||"Not active."):"Your "+comp+" may sleep, and the bot stops while it sleeps."}</div>
+    <button class="${r.on?"":"primary"}" onclick="awakeAct({action:'keep',on:${!r.on}},this)">${r.on?"Turn off":"Turn on"}</button>
+    <p class="small muted" style="margin:10px 0 0"><b>What can still stop it:</b> closing the ${mac?"lid (unless an external screen, keyboard and power are plugged in)":"lid (set Windows power options › 'When I close the lid' to Do nothing)"}, a flat battery, Wi-Fi dropping, or a restart for system updates. Leave it plugged in and open. A cloud server fixes all of these later.</p></div>
+   <div class="awcard"><h3>Alert my phone if the bot goes offline</h3>
+    <p class="small muted" style="margin:0 0 6px">A sleeping ${comp} can't send its own alert, so a free outside service watches for it. If the bot stops checking in for 10 minutes, it alerts you by email, or in the Telegram or Signal app if you add those.</p>
+    <ol><li>Sign up free at <a href="https://healthchecks.io/accounts/signup/" target="_blank" rel="noopener">healthchecks.io</a> and press <b>Add Check</b> (or use the one it already made).</li>
+     <li>Open the check, press <b>Change Schedule</b>, set <b>Period 5 minutes</b> and <b>Grace 10 minutes</b>, then Save.</li>
+     <li>Optional: under <b>Integrations</b>, add Telegram to get alerts in Telegram (email is on by default).</li>
+     <li>Copy the check's ping link (it starts with https://hc-ping.com/) and paste it here.</li></ol>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><input id="wdUrl" placeholder="https://hc-ping.com/…" style="flex:1;min-width:220px" autocomplete="off"><button class="primary" onclick="awakeAct({action:'watchdog',url:$('wdUrl').value},this)">Save &amp; test</button>${r.url_set?`<button onclick="awakeAct({action:'test'},this)">Ping now</button><button class="ghost" onclick="if(confirm('Remove the watchdog?'))awakeAct({action:'watchdog',url:''},this)">Remove</button>`:""}</div>
+    <div class="pmsg ${r.url_set?(w.last_error?"no":"ok"):"wait"}" style="margin-top:10px">${r.url_set?(w.last_error?`<b>✕ Problem</b> Last ping failed: ${esc(w.last_error)}`:`<b>✓ Watching</b> ${last?`Last check-in ${last}.`:"Connected."} If the bot goes quiet, healthchecks.io alerts you.`):"<b>Not set up yet.</b> Takes about 2 minutes."}</div></div>
+   </div><div id="awMsg"></div>`}
+async function awakeAct(body,btn){btn&&btn.classList.add("busy");const r=await post("/api/awake",body);btn&&btn.classList.remove("busy");toast(r.message,r.ok?"good":"bad");await loadAwake();
+  const m=$("awMsg");if(m){m.className="pmsg "+(r.ok?"ok":"no");m.innerHTML=`<b>${r.ok?"✓ Done":"✕ Not yet"}</b> ${esc(r.message||"")}`}}
 // ================= quick sheet: open one panel or settings tab in place, without leaving the page
 let sheetHeld=null;
 function openSheet(pg,sub){const tab=document.querySelector(`[data-set="${sub}"]`);
@@ -1675,7 +1705,7 @@ async function stopCopy(a){const r=await post("/api/copy",{address:a,enabled:fal
 // tabs
 document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-cal]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");calTab=b.dataset.cal;renderCalendar()});
 document.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-ach]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");achTab=b.dataset.ach;$("achList")._h="";renderAch();$("achList").classList.remove("fade");void $("achList").offsetWidth;$("achList").classList.add("fade")});
-document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sessSave({tab:b.dataset.set});["all","exchange","telegram","phone","updates","tools"].forEach(k=>$("set_"+k).style.display=k===b.dataset.set?"":"none");if(b.dataset.set==="phone")loadPhone();if(b.dataset.set==="updates")renderUpdBox()});
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-set]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sessSave({tab:b.dataset.set});["all","exchange","telegram","phone","awake","updates","tools"].forEach(k=>$("set_"+k)&&($("set_"+k).style.display=k===b.dataset.set?"":"none"));if(b.dataset.set==="phone")loadPhone();if(b.dataset.set==="awake")loadAwake();if(b.dataset.set==="updates")renderUpdBox()});
 
 // customize
 function openDrawer(){fillDrawer();$("drawer").classList.add("show");$("scrim").classList.add("show")}
