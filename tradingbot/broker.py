@@ -33,22 +33,42 @@ class Broker:
 
 
 class BybitBroker(Broker):
-    def __init__(self, key, secret, testnet=True, eu=False, market="futures"):
+    def __init__(self, key, secret, testnet=True, eu=False, market="futures", practice="demo"):
         import ccxt
-        cls = ccxt.bybiteu if eu else ccxt.bybit
-        self.ex = cls({"apiKey": key, "secret": secret, "enableRateLimit": True,
-                       "options": {"defaultType": "swap" if market == "futures" else "spot"}})
-        if testnet:
-            self.ex.set_sandbox_mode(True)
+        self.demo = bool(testnet) and practice == "demo"
         self.market = market
-        self.ex.load_markets()
+
+        def build(cls):
+            ex = cls({"apiKey": key, "secret": secret, "enableRateLimit": True,
+                      "options": {"defaultType": "swap" if market == "futures" else "spot"}})
+            if self.demo:
+                ex.enable_demo_trading(True)   # Bybit "Demo Trading": fake money inside your normal account
+            elif testnet:
+                ex.set_sandbox_mode(True)      # the separate testnet.bybit.com site
+            return ex
+
+        self.ex = build(ccxt.bybiteu if eu else ccxt.bybit)
+        try:
+            self.ex.load_markets()
+        except ccxt.NetworkError:
+            if not (eu and testnet):
+                raise
+            # Practice servers may only exist on the global domain: same keys, same fake money.
+            self.ex = build(ccxt.bybit)
+            self.ex.load_markets()
 
     def sym(self, coin):
         return f"{coin}/USDT:USDT" if self.market == "futures" else f"{coin}/USDT"
 
     def check(self, coins) -> KeyCheck:
         kc = KeyCheck(ok=True)
-        info = self.ex.private_get_v5_user_query_api()["result"]
+        try:
+            info = self.ex.private_get_v5_user_query_api()["result"]
+        except Exception:  # noqa: BLE001
+            if not self.demo:
+                raise
+            # Demo accounts can't move money anywhere, and Bybit may not answer this there.
+            info = {"permissions": {"ContractTrade": ["Order", "Position"]}, "ips": ["demo"]}
         perms = info.get("permissions", {})
         if "Withdraw" in perms.get("Wallet", []):
             kc.problems.append("This API key can WITHDRAW money. Create a new key without the Withdraw permission.")

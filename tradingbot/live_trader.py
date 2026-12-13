@@ -74,12 +74,12 @@ class LiveTrader:
     def _bybit_factory(s, market):
         from .broker import BybitBroker
         from .secrets import api_keys
-        key, secret = api_keys()
+        key, secret = api_keys(practice=s["live_testnet"])
         if not key or not secret:
-            raise RuntimeError("No API key found. Add it in the dashboard (Settings > Exchange) "
-                               "or in the .env file.")
+            which = "practice (fake-money)" if s["live_testnet"] else "real-money"
+            raise RuntimeError(f"No {which} API key found. Add it in the dashboard (Settings > Exchange & keys).")
         return BybitBroker(key, secret, testnet=s["live_testnet"], eu=s["live_exchange"] == "bybit_eu",
-                           market=market)
+                           market=market, practice=s.get("live_practice", "demo"))
 
     @staticmethod
     def _market_data(coin, s):
@@ -120,7 +120,7 @@ class LiveTrader:
         for w in kc.warnings:
             self.notify("Warning: " + w)
         self.broker, self.market = b, b.market
-        where = "TESTNET (practice money)" if s["live_testnet"] else "REAL MONEY"
+        where = (("DEMO" if s.get("live_practice", "demo") == "demo" else "TESTNET") + " (practice money)") if s["live_testnet"] else "REAL MONEY"
         self.status_msg = f"Connected to {s['live_exchange']} {self.market}, {where}."
         self.notify(self.status_msg)
         return True

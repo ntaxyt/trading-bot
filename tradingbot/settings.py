@@ -39,6 +39,8 @@ SETTINGS = {
     "live_enabled": (False, "REAL-MONEY trading switch. Off by default. Turning it on needs a confirmation.", "live"),
     "live_testnet": (True, "true = practice on Bybit's testnet (fake money on a real exchange). "
                      "Set false only when you are ready for real money.", "bool"),
+    "live_practice": ("demo", "Fake-money practice on the exchange: demo = Bybit Demo Trading (inside your normal "
+                      "Bybit account), testnet = the separate testnet.bybit.com site.", "practice"),
     "live_exchange": ("bybit", "bybit (global) or bybit_eu (the European site). Must match where you made your API key.", "exchange"),
     "live_close_on_off": (False, "When you switch real-money trading off: true = also close all open trades, "
                           "false = stop opening new ones but leave current trades (with their stop losses).", "bool"),
@@ -103,6 +105,10 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = Fals
         v = vals[0].lower().replace("-", "_")
         if v not in ("bybit", "bybit_eu"):
             raise ValueError("live_exchange must be bybit or bybit_eu")
+    elif kind == "practice":
+        v = vals[0].lower()
+        if v not in ("demo", "testnet"):
+            raise ValueError("live_practice must be demo or testnet")
     elif kind == "mode":
         v = vals[0].lower()
         if v not in PROFILES:

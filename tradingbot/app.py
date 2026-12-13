@@ -368,10 +368,12 @@ class App:
             if not confirmed:
                 return "Not switched on: confirmation missing."
             from .secrets import api_keys
-            if not all(api_keys()):
-                return "Add your Bybit API key first (Settings > Exchange)."
+            s0 = S.load()
+            if not all(api_keys(practice=s0["live_testnet"])):
+                return ("Add your practice (fake-money) API key first (Settings > Exchange & keys)." if s0["live_testnet"]
+                        else "Add your real-money API key first (Settings > Exchange & keys).")
             S.set_value("live_enabled", "true", confirmed=True)
-            where = "TESTNET (practice)" if S.load()["live_testnet"] else "REAL MONEY"
+            where = "PRACTICE (fake money on Bybit)" if S.load()["live_testnet"] else "REAL MONEY"
             self.notify(f"Real-money trading switched ON ({where}).")
             return f"Live trading ON ({where})."
         if close is not None:
@@ -379,11 +381,42 @@ class App:
         S.set_value("live_enabled", "false")
         return "Live trading OFF."
 
+    def test_key(self, practice: bool) -> str:
+        """Connect with one saved key and explain in plain words what Bybit says. Places no trades."""
+        from .broker import BybitBroker
+        from .secrets import api_keys
+        s = S.load()
+        key, sec = api_keys(practice=practice)
+        if not key or not sec:
+            return "No key saved there yet."
+        where = ("Bybit EU" if s["live_exchange"] == "bybit_eu" else "Bybit") + (
+            (" demo trading" if s.get("live_practice", "demo") == "demo" else " testnet") if practice else " (real money)")
+        try:
+            b = BybitBroker(key, sec, testnet=practice, eu=s["live_exchange"] == "bybit_eu", market="spot",
+                            practice=s.get("live_practice", "demo"))
+            kc = b.check(s["coins"])
+            eq = b.equity(s["coins"])
+        except Exception as exc:  # noqa: BLE001
+            msg = str(exc)
+            hint = ""
+            if "10003" in msg or "API key is invalid" in msg or "apiKey" in msg:
+                hint = (" This usually means the key was made for a different place: check Exchange (Bybit vs Bybit EU)"
+                        + (" and Practice type (demo vs testnet)." if practice else "."))
+            elif "10010" in msg or "IP" in msg:
+                hint = " Your key is locked to a different IP address than this computer's."
+            return f"Couldn't connect to {where}: {msg[:160]}.{hint}"
+        if kc.problems:
+            return f"Connected to {where}, but this key is refused: " + " ".join(kc.problems)
+        extra = (" " + " ".join(kc.warnings)) if kc.warnings and not practice else ""
+        return f"Key works on {where}. Balance: {eq:,.2f} USDT.{extra}"
+
     # ------------------------------------------------------------ dashboard data
     def status(self) -> dict:
         s = S.load()
         from .secrets import api_keys, mask
-        key, sec = api_keys()
+        key, sec = api_keys(practice=s["live_testnet"])
+        rk, rs = api_keys()
+        pk, ps = api_keys(practice=True)
         acct = self.paper.status.get("account", {})
         live = self.live.status()
         lim = s["daily_max_loss"] / 100
@@ -409,7 +442,9 @@ class App:
                           "live": {"pct": live_today, "light": light(live_today, live.get("halted_today"))}},
                 "market": self.market, "market_light": self.market_light(),
                 "calendar": self.calendar(), "achievements": self.achievements,
-                "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else ""},
+                "notes": list(self.notes), "keys": {"set": bool(key and sec), "key": mask(key) if key else "",
+                         "real": {"set": bool(rk and rs), "key": mask(rk) if rk else ""},
+                         "practice": {"set": bool(pk and ps), "key": mask(pk) if pk else ""}},
                 "copy": {a: {k: v for k, v in c.items() if k != "seen"} for a, c in copytrade.load().items()},
                 "research": self.research_state, "data": self.data,
                 "activity": self.activity(), "feeds": feeds.snapshot(), "home": self.home(),
@@ -687,17 +722,16 @@ def make_handler(app: App, token: str):
             if p == "/api/resume":
                 S.set_value("paused", "false"); app.tick(force=True); return "Resumed."
             if p == "/api/keys":
+                practice = b.get("slot") == "practice"
+                if b.get("action") == "test":
+                    return app.test_key(practice)
                 key, sec = str(b.get("key", "")).strip(), str(b.get("secret", "")).strip()
                 if not key or not sec:
                     raise ValueError("Paste both the API key and the secret.")
-                from .secrets import ENV_FILE
-                ENV_FILE.write_text(f"BYBIT_API_KEY={key}\nBYBIT_API_SECRET={sec}\n", encoding="utf-8")
-                try:
-                    ENV_FILE.chmod(0o600)
-                except OSError:
-                    pass
+                from .secrets import save_keys
+                save_keys(key, sec, practice=practice)
                 app.live.broker = None  # reconnect with the new key
-                return "Keys saved on this computer only."
+                return ("Practice key" if practice else "Real-money key") + " saved on this computer only. Press Test to check it."
             if p == "/api/telegram":
                 if b.get("token"):
                     S.set_value("telegram_token", b["token"])

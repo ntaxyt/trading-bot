@@ -25,19 +25,25 @@ the **testnet** (fake money on a real exchange) first.
 *sub-account* just for the bot). The limits are measured on the account's
 total balance.
 
-## Step 1: practise on the testnet
+## Step 1: practise with fake money on Bybit
 
-1. Go to **testnet.bybit.com** and sign up (it's a separate account from your
-   real one; the money is fake).
-2. Get free test USDT from the testnet's asset/faucet page.
-3. Make an API key there (Step 2 below, same screens).
-4. In the dashboard: **Settings > Exchange & keys**: exchange "Bybit (global)",
-   practice mode **Testnet**, paste the key and secret, save.
-5. **Controls > Real-money trading > Turn ON**, type YES.
-6. Leave it running for a week or two and compare with paper trading.
+Paper mode (the default) needs no key at all. This step practises on Bybit
+itself, with fake money, before any real money.
 
-(Bybit EU may not have a testnet. If you only have Bybit EU, practise with
-paper trading, then start real money with a small amount.)
+**Easiest: Demo Trading (inside your normal Bybit or Bybit EU account)**
+1. Log in on the Bybit website, open the account menu and switch to **Demo Trading**.
+2. While in Demo Trading, open the account menu > **API** and create a key there
+   (same screens as Step 2). This key only works with demo money.
+3. In the dashboard: **Settings > Exchange & keys**: pick your exchange,
+   Exchange money **Practice**, Practice type **Demo trading**, then paste the key
+   under **Practice key** and press **Save practice key**, then **Test**.
+4. Switch to **Real** at the top, type YES. With "Practice" chosen, it still uses fake money.
+
+**Alternative: the testnet site** (testnet.bybit.com, a separate sign-up with free
+test USDT). Choose Practice type **Testnet site** and save that key as the practice key.
+
+The bot keeps the practice key and the real-money key separately, so you never
+have to paste them again when you switch.
 
 ## Step 2: create a safe API key
 

@@ -16,15 +16,34 @@ def load_env(path: Path = ENV_FILE) -> dict:
                 continue
             k, v = line.split("=", 1)
             vals[k.strip()] = v.strip().strip('"').strip("'")
-    for k in ("BYBIT_API_KEY", "BYBIT_API_SECRET"):
+    for k in ("BYBIT_API_KEY", "BYBIT_API_SECRET", "BYBIT_DEMO_API_KEY", "BYBIT_DEMO_API_SECRET"):
         if os.environ.get(k):
             vals[k] = os.environ[k]
     return vals
 
 
-def api_keys() -> tuple[str, str]:
+def _names(practice: bool) -> tuple[str, str]:
+    return ("BYBIT_DEMO_API_KEY", "BYBIT_DEMO_API_SECRET") if practice else ("BYBIT_API_KEY", "BYBIT_API_SECRET")
+
+
+def api_keys(practice: bool = False) -> tuple[str, str]:
+    """The real-money key, or (practice=True) the fake-money key (Bybit demo trading or testnet)."""
     env = load_env()
-    return env.get("BYBIT_API_KEY", ""), env.get("BYBIT_API_SECRET", "")
+    k, s = _names(practice)
+    return env.get(k, ""), env.get(s, "")
+
+
+def save_keys(key: str, secret: str, practice: bool = False, path: Path = ENV_FILE) -> None:
+    """Store one key pair in .env, keeping the other pair and any other lines."""
+    k, s = _names(practice)
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    lines = [ln for ln in lines if ln.split("=", 1)[0].strip() not in (k, s)]
+    lines += [f"{k}={key}", f"{s}={secret}"]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
 
 
 def mask(s: str) -> str:

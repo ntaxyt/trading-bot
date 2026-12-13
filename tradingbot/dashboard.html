@@ -469,7 +469,7 @@ body.glass main>section::before{content:"";position:absolute;inset:0;border-radi
   background:linear-gradient(135deg,var(--g-rim),transparent 28%,transparent 72%,color-mix(in srgb,var(--g-rim) 45%,transparent));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 body.glass :is(.tcard,.hstats div,.wbig>div,.pcard){background:color-mix(in srgb,var(--g-hi) 35%,transparent);border-color:var(--g-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 35%,transparent)}
-body.glass :is(main,.drawer,.modal,header) :is(button:not(.primary):not(.danger):not(.ghost):not(.startbtn),.btn,input:not([type=range]):not([type=checkbox]):not([type=color]),select){background:color-mix(in srgb,var(--g-hi) 45%,transparent);border-color:var(--g-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 30%,transparent)}
+body.glass :is(main,.drawer,.modal,header) :is(button:not(.primary):not(.danger):not(.ghost):not(.startbtn):not(.sel),.btn,input:not([type=range]):not([type=checkbox]):not([type=color]),select){background:color-mix(in srgb,var(--g-hi) 45%,transparent);border-color:var(--g-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 30%,transparent)}
 body.glass .side .nav .ind{background:color-mix(in srgb,var(--g-hi) 70%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g-rim) 45%,transparent)}
 body.glass.theme-oled::before{display:block}
 .glassrow{display:flex;align-items:center;gap:10px}.glassrow input[type=range]{flex:1;accent-color:var(--accent);padding:0;background:none;border:0;box-shadow:none}
@@ -740,13 +740,18 @@ body.glass.theme-oled::before{display:block}
   <div id="set_all"></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
-      <label>Practice mode</label><select id="x_testnet"><option value="true">Testnet (fake money)</option><option value="false">REAL money</option></select>
+      <label>Exchange money</label><select id="x_testnet"><option value="true">Practice (fake money on Bybit)</option><option value="false">REAL money</option></select>
+      <label>Practice type</label><select id="x_practice"><option value="demo">Demo trading (inside your Bybit account)</option><option value="testnet">Testnet site (testnet.bybit.com)</option></select>
       <label>When switched off</label><select id="x_close"><option value="false">Keep open trades (with stops)</option><option value="true">Close all trades</option></select></div>
     <button onclick="saveExchange()">Save exchange settings</button>
-    <h3 style="font-size:14px;margin-top:18px">API key <span class="muted small" id="keyState"></span></h3>
-    <div class="small muted">Create it on Bybit with ONLY "Trade" permissions, NO withdrawals, locked to your IP address. Guide: LIVE_TRADING.md in the bot folder. Keys stay in a file on this computer only.</div>
+    <p class="small muted" style="margin-top:14px">Paper mode needs no key at all. Keys are only for trading on Bybit itself: a <b>practice key</b> (fake money) and a <b>real-money key</b>. Keys stay in a file on this computer only, and the bot refuses any key that can withdraw.</p>
+    <h3 style="font-size:14px;margin-top:14px">Practice key (fake money) <span class="muted small" id="keyStateP"></span></h3>
+    <div class="field"><label>API key</label><input id="kp_key" autocomplete="off"><label>API secret</label><input id="kp_secret" type="password" autocomplete="off"></div>
+    <div class="row"><button class="primary" onclick="saveKeys('practice',this)">Save practice key</button><button onclick="testKey('practice',this)">Test</button></div>
+    <h3 style="font-size:14px;margin-top:18px">Real-money key <span class="muted small" id="keyState"></span></h3>
+    <div class="small muted">Permissions: Read + Trade only (Spot and Contracts/Derivatives). Never tick Withdraw or Transfer. Lock it to your IP address.</div>
     <div class="field"><label>API key</label><input id="k_key" autocomplete="off"><label>API secret</label><input id="k_secret" type="password" autocomplete="off"></div>
-    <button class="primary" onclick="saveKeys()">Save keys</button>
+    <div class="row"><button class="primary" onclick="saveKeys('real',this)">Save real-money key</button><button onclick="testKey('real',this)">Test</button></div>
   </div>
   <div id="set_telegram" style="display:none">
     <ol class="small"><li>In Telegram, message <b>@BotFather</b>, send <code>/newbot</code>, copy the token.</li>
@@ -902,7 +907,7 @@ function render(){try{renderWW();renderUpd()}catch(e){console.error(e)}
   const fresh=seenNotes.size===0;S.notes.slice().reverse().forEach(n=>{const k=(n.ts||n.time)+n.text;if(!seenNotes.has(k)){seenNotes.add(k);if((!fresh||/^Achievement/.test(n.text))&&!/^Couldn't update prices/.test(n.text))toast(n.text)}});
   $("researchState").textContent={idle:"",running:"Tests are running in the background...",done:"Tests finished. Open the results report."}[S.research]??("Tests: "+S.research);
 
-  $("keyState").textContent=S.keys.set?`(saved: ${S.keys.key})`:"(not set)";
+  const kr=S.keys.real||S.keys,kp=S.keys.practice||{};$("keyState").textContent=kr.set?`(saved: ${kr.key})`:"(not set)";$("keyStateP").textContent=kp.set?`(saved: ${kp.key})`:"(not set)";
   $("tgState").textContent=s.telegram_set?(s.telegram_chat_id?"Connected.":"Token saved. Now send /start to your bot."):"";
 }
 
@@ -965,7 +970,7 @@ function renderSettings(){
     else if(k==="mode")input=`<select data-k="mode">${Object.keys(MODES).map(m=>`<option value="${m}" ${m===v?"selected":""}>${cap(m)}</option>`).join("")}</select>`;
     else input=`<input data-k="${k}" value="${esc(Array.isArray(v)?v.join(" "):v)}">`;
     return `<div class="field"><label>${cap(k.replace(/_/g," "))}</label>${input}<span class="help">${esc(ex[k])}</span></div>`}).join("")+`<button class="primary" onclick="saveAll()">Save settings</button>`;
-  $("x_exchange").value=s.live_exchange;$("x_testnet").value=String(s.live_testnet);$("x_close").value=String(s.live_close_on_off);
+  $("x_exchange").value=s.live_exchange;$("x_testnet").value=String(s.live_testnet);$("x_practice").value=s.live_practice||"demo";$("x_close").value=String(s.live_close_on_off);
 }
 
 // ----- bot hero
@@ -1393,8 +1398,9 @@ async function setMode(m){if(m==="extreme"&&!confirm("Extreme mode fell 75-90% i
 async function toggleCoin(c){let cs=S.settings.coins.slice();cs=cs.includes(c)?cs.filter(x=>x!==c):cs.concat(c);if(!cs.length)return toast("Keep at least one coin.");const r=await post("/api/settings",{coins:cs});toast(r.message+" (a fresh paper account is needed for coin changes: Settings > Tests & tools)");refresh()}
 async function saveQuick(){const btn=event&&event.currentTarget;btn&&btn.classList.add("busy");setTimeout(()=>btn&&btn.classList.remove("busy"),600);const b={};["max_money","daily_max_loss","profit_target"].forEach(k=>b[k]=$("f_"+k).value);const r=await post("/api/settings",b);$("quickMsg").textContent=r.ok?"Saved.":r.message;refresh()}
 async function saveAll(){const b={};document.querySelectorAll("#set_all [data-k]").forEach(e=>{const k=e.dataset.k;b[k]=k==="coins"?e.value.trim().split(/[ ,]+/):e.value});const r=await post("/api/settings",b);toast(r.ok?"Settings saved.":r.message);refresh()}
-async function saveExchange(){const r=await post("/api/settings",{live_exchange:$("x_exchange").value,live_testnet:$("x_testnet").value,live_close_on_off:$("x_close").value});toast(r.ok?"Saved.":r.message);refresh()}
-async function saveKeys(){const r=await post("/api/keys",{key:$("k_key").value,secret:$("k_secret").value});$("k_key").value="";$("k_secret").value="";toast(r.message);refresh()}
+async function saveExchange(){const r=await post("/api/settings",{live_exchange:$("x_exchange").value,live_testnet:$("x_testnet").value,live_practice:$("x_practice").value,live_close_on_off:$("x_close").value});toast(r.ok?"Saved.":r.message);refresh()}
+async function saveKeys(slot,btn){const p=slot==="practice"?"kp_":"k_";const r=await post("/api/keys",{slot,key:$(p+"key").value,secret:$(p+"secret").value});if(r.ok){$(p+"key").value="";$(p+"secret").value=""}toast(r.message,r.ok?"good":undefined);refresh()}
+async function testKey(slot,btn){btn&&btn.classList.add("busy");try{const r=await post("/api/keys",{slot,action:"test"});toast(r.message,/^Key works/.test(r.message||"")?"good":undefined)}finally{btn&&btn.classList.remove("busy")}}
 async function saveTelegram(){const r=await post("/api/telegram",{token:$("t_token").value,chat_id:$("t_chat").value});$("t_token").value="";toast(r.message);refresh()}
 async function preset(action){let name=$("presetSel").value;if(action==="save"){name=prompt("Name for this preset (e.g. 'Chill weekend')");if(!name)return}if(!name)return;const r=await post("/api/presets",{action,name});toast(r.message);refresh()}
 async function addGoal(){const r=await post("/api/goals",{action:"add",goal:{name:$("g_name").value,type:$("g_type").value,target:$("g_target").value,category:$("g_cat").value}});toast(r.message);refresh()}
