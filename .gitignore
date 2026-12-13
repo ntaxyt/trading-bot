@@ -17,3 +17,4 @@ remote.json
 update.json
 .backup/
 push.json
+logs/

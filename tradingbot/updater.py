@@ -29,7 +29,7 @@ REPO = "ntaxyt/trading-bot"
 BRANCHES = ["claude/project-thread-1lseuq", "main"]
 RESTART_CODE = 42
 KEEP = {".env", "settings.toml", "ui.json", "presets.json", "achievements.json", "copy_traders.json",
-        "remote.json", "update.json", "push.json", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git"}
+        "remote.json", "update.json", "push.json", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git", "logs"}
 
 
 def vtuple(v: str) -> tuple:
