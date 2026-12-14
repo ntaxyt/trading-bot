@@ -121,6 +121,13 @@ section h2 .hint::first-letter{text-transform:uppercase}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--ink2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+th.sortable{cursor:pointer;user-select:none;-webkit-user-select:none;transition:color .2s}
+th.sortable:hover{color:var(--ink)}
+th.sortable::after{content:"↕";opacity:.3;margin-left:4px;font-size:10px}
+th.sortable[aria-sort=ascending]::after{content:"▲";opacity:.9}
+th.sortable[aria-sort=descending]::after{content:"▼";opacity:.9}
+th.sortable[aria-sort=ascending],th.sortable[aria-sort=descending]{color:var(--ink)}
+@media (max-width:760px){th.sortable{padding-top:12px;padding-bottom:12px}}
 tbody tr{transition:background .2s}
 tbody tr:last-child td{border-bottom:0}
 tr.click{cursor:pointer} tbody tr:hover{background:var(--soft)}
@@ -2139,6 +2146,35 @@ let pmRaf=0,pmE=null;document.addEventListener("pointermove",e=>{pmE=e;if(pmRaf)
 let scT=0;window.addEventListener("scroll",()=>{if(!document.body.classList.contains("scrolling"))document.body.classList.add("scrolling");clearTimeout(scT);scT=setTimeout(()=>document.body.classList.remove("scrolling"),140)},{passive:true});
 tickHome();refresh().then(()=>{showPage(page,"");loadTraders();loadScan();tickClock();if(!localStorage.getItem("seenKeys")&&matchMedia("(hover:hover)").matches){localStorage.setItem("seenKeys","1");setTimeout(()=>toast(`Tip: press ? for keyboard shortcuts. ${MOD} K searches coins.`,"info"),2500)}});
 window.addEventListener("resize",()=>{moveInd($("nav"));moveInd($("modeSw"))});setInterval(()=>{if(!document.hidden&&!$("q").value)loadScan()},30000);setInterval(refresh,5000);setInterval(()=>loadTraders(),120000);
+
+/* Sort any table by tapping a column header (desktop + iPhone). Remembers the choice per table. */
+const SORT=(()=>{try{return JSON.parse(localStorage.getItem("tblsort")||"{}")}catch(e){return{}}})();
+const RISKORD={low:1,medium:2,high:3,extreme:4,"stay out":0,short:-1,long:1};
+function tblKey(t){const h=[...t.querySelectorAll("thead th, tr:first-child th")].map(x=>x.dataset.label||x.textContent.trim()).join("|");return h}
+function cellVal(td){if(!td)return null;if(td.dataset.sort!=null)return isNaN(+td.dataset.sort)?td.dataset.sort.toLowerCase():+td.dataset.sort;
+  const a=td.querySelector("[data-ago]");if(a&&a.dataset.ago)return +a.dataset.ago;
+  let t=td.textContent.trim();if(!t||t==="–"||t==="-"||t==="—")return null;const lw=t.toLowerCase();if(lw in RISKORD)return RISKORD[lw];
+  const m=t.replace(/[,\s€$]/g,"").match(/^([+\-−]?\d*\.?\d+)([kmbt]?)(%|x)?/i);
+  if(m){let v=parseFloat(m[1].replace("−","-"));v*={k:1e3,m:1e6,b:1e9,t:1e12}[m[2].toLowerCase()]||1;return v}
+  return lw}
+function tblRows(t){const b=t.tBodies[0];if(!b)return null;const rows=[...b.rows].filter(r=>!r.querySelector("th"));rows.forEach((r,i)=>{if(r._oi==null)r._oi=i});if(!rows.length||rows.some(r=>r.cells.length===1&&r.cells[0].colSpan>1))return null;return rows}
+function applySort(t){const st=SORT[tblKey(t)];const ths=t.querySelectorAll("thead th, tr:first-child th");ths.forEach((th,i)=>{th.setAttribute("aria-sort",st&&st.c===i?(st.d>0?"ascending":"descending"):"none")});
+  const rows=tblRows(t);if(!rows)return;
+  const keyed=rows.map((r,i)=>({r,i:r._oi,v:st?cellVal(r.cells[st.c]):null}));if(!st){keyed.sort((a,b)=>a.i-b.i)}else
+  keyed.sort((a,b)=>{if(a.v===b.v)return a.i-b.i;if(a.v==null)return 1;if(b.v==null)return -1;
+    if(typeof a.v===typeof b.v)return (a.v<b.v?-1:1)*st.d;return (typeof a.v==="number"?-1:1)*st.d});
+  if(keyed.every((k,i)=>k.r===rows[i]))return;const b=t.tBodies[0];keyed.forEach(k=>b.appendChild(k.r))}
+function prepTables(root){(root||document).querySelectorAll("table").forEach(t=>{if(!t.tBodies[0]||!t.tBodies[0].rows.length)return;
+  t.querySelectorAll("thead th, tr:first-child th").forEach((th,i)=>{if(th.textContent.trim()&&!th.classList.contains("sortable")){th.classList.add("sortable");th.tabIndex=0;th.title="Tap to sort"}});applySort(t)})}
+function sortClick(th){const t=th.closest("table");const i=[...th.parentNode.children].indexOf(th);const k=tblKey(t);const cur=SORT[k];const name=th.textContent.trim().toLowerCase()||"column";
+  if(!cur||cur.c!==i){const sample=(tblRows(t)||[]).map(r=>cellVal(r.cells[i])).find(v=>v!=null);SORT[k]={c:i,d:typeof sample==="number"?-1:1,n:1}}
+  else if(cur.n===1)SORT[k]={c:i,d:-cur.d,n:2};else delete SORT[k];
+  const st=SORT[k];const num=typeof (tblRows(t)||[]).map(r=>cellVal(r.cells[i])).find(v=>v!=null)==="number";
+  toast(st?`Sorted by ${name}: ${num?(st.d<0?"highest first":"lowest first"):(st.d>0?"A to Z":"Z to A")}`:"Back to the normal order","good");
+  try{localStorage.setItem("tblsort",JSON.stringify(SORT))}catch(e){}applySort(t)}
+document.addEventListener("click",e=>{const th=e.target.closest("th.sortable");if(th){e.preventDefault();sortClick(th)}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("th.sortable")){e.preventDefault();sortClick(e.target)}});
+let _sortQ=0;new MutationObserver(()=>{if(_sortQ)return;_sortQ=requestAnimationFrame(()=>{_sortQ=0;prepTables()})}).observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
