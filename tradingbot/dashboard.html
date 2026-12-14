@@ -916,6 +916,10 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div class="src" data-src="prices"></div>
 </section>
 
+<section data-page="status" data-panel="health">
+  <h2>Health check <span class="hint">self-repair and problems, in plain words</span></h2>
+  <div id="healthBody" class="small muted">Checking...</div>
+</section>
 <section data-page="status" data-panel="controls">
   <h2>Controls</h2>
   <div class="row"><b>Money</b><div class="spacer"></div><button id="liveBtn" class="primary">Switch to Real</button></div>
@@ -1150,7 +1154,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -1197,7 +1201,7 @@ function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcom
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
 
 function lightSet(el,c){el.className="dot "+c}
-function render(){try{renderWW();renderUpd();renderQuick();renderAo();renderAI()}catch(e){console.error(e)}
+function render(){try{renderWW();renderUpd();renderQuick();renderAo();renderAI();renderHealth()}catch(e){console.error(e)}
   const s=S.settings, p=S.paper||{}, a=p.account||{};
   if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
   $("greet").textContent=greet(s.your_name);
@@ -1984,6 +1988,9 @@ function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W
 (function(){const cv=$("mkCanvas");if(!cv)return;const mv=e=>{const r=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;if(!MK._geo)return;MK.hover=Math.max(0,Math.min(MK._geo.n-1,Math.floor((x-8)/MK._geo.cw)));mkDraw()};
   cv.addEventListener("pointermove",mv);cv.addEventListener("pointerleave",()=>{MK.hover=-1;mkDraw()});addEventListener("resize",()=>{if(page==="market")mkDraw()})})();
 
+function renderHealth(){const H=S&&S.health;if(!H||!$("healthBody"))return;
+  $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span></div>`).join("")+
+   (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:8px">Repaired by itself: ${H.repairs.map(esc).join(" · ")}</div>`:"")}
 // ================= V2 AI Lab (desktop + iPhone share this code)
 function panicAsk(){modal(`<h2>Stop everything?</h2><p>This closes any real-money trades, switches real trading OFF and pauses the bot. Practice trades keep their history. You can resume any time.</p><div class="row"><button class="danger" onclick="panicGo(this)">Yes, stop everything</button><button onclick="closeModal()">Cancel</button></div>`)}
 async function panicGo(b){b.disabled=true;b.textContent="Stopping...";const r=await post("/api/panic",{});closeModal();toast(r.message||"Done",r.ok===false?"bad":"good");refresh()}

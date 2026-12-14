@@ -477,7 +477,7 @@ class App:
         return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
                 "ui": load_ui(), "version": __version__, "label": __label__, "update": U.status(),
                 "presets": sorted(_read_json(PRESETS_FILE, {})),
-                "paper": self.paper.status, "live": live, "ai": self.ai.status(),
+                "paper": self.paper.status, "live": live, "ai": self.ai.status(), "health": self.health(),
                 "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
                           "live": {"pct": live_today, "light": light(live_today, live.get("halted_today"))}},
                 "market": self.market, "market_light": self.market_light(),
@@ -493,6 +493,22 @@ class App:
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
                 "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
+
+    def health(self) -> dict:
+        """Plain-English self-check shown on the Bot status page."""
+        for note in safeio.repairs(clear=True):
+            self.notify("Self-repair: " + note)
+            self._repairs = (getattr(self, "_repairs", []) + [note])[-5:]
+        bdir = S.SETTINGS_FILE.with_name("settings_backups")
+        up = U.status()
+        items = [
+            {"name": "Settings file", "ok": S.SETTINGS_FILE.exists(),
+             "text": f"{len(list(bdir.glob('settings-*.toml'))) if bdir.exists() else 0} daily backups kept"},
+            {"name": "Update check", "ok": not up.get("error"), "text": up.get("error") or "Working"},
+            {"name": "Prices", "ok": (self.data or {}).get("state") == "ok", "text": (self.data or {}).get("text", "")[:120]},
+            {"name": "AI practice", "ok": self.ai.state in ("ok", "idle", "working"), "text": self.ai.error or self.ai.state},
+        ]
+        return {"items": items, "repairs": getattr(self, "_repairs", [])}
 
     def calendar(self):
         out = {}
