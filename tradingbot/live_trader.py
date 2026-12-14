@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import safeio
 from . import settings as S
 from .engine import daily_vol
 
@@ -47,7 +48,7 @@ class LiveTrader:
         self.dir.mkdir(exist_ok=True)
         self.state_path = self.dir / "state.json"
         self.settings_path = settings_path
-        self.st = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {
+        self.st = safeio.read_json(self.state_path, None) or {
             "day": "", "day_start": 0.0, "peak": 0.0, "halt_day": "", "killed": False,
             "was_enabled": False, "coins": {}, "equity_log": []}
         self.broker = None
@@ -56,7 +57,7 @@ class LiveTrader:
 
     # ------------------------------------------------------------ plumbing
     def save(self):
-        self.state_path.write_text(json.dumps(self.st, indent=1), encoding="utf-8")
+        safeio.write_json(self.state_path, self.st)
 
     def settings(self):
         return S.load(self.settings_path)

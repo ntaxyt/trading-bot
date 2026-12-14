@@ -12,6 +12,7 @@ import shutil
 import threading
 import tomllib
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .engine import PROFILES, RiskProfile
@@ -47,6 +48,8 @@ SETTINGS = {
     "live_exchange": ("bybit", "bybit (global) or bybit_eu (the European site). Must match where you made your API key.", "exchange"),
     "live_close_on_off": (False, "When you switch real-money trading off: true = also close all open trades, "
                           "false = stop opening new ones but leave current trades (with their stop losses).", "bool"),
+    "ai_paper": (True, "true = the V2 AI day-trader practises on paper (fake money) next to the bot. It never "
+                 "trades real money; it has to pass the lab's tests first.", "bool"),
     "keep_screen": (False, "true = also keep the screen switched on while the bot runs (uses more battery).", "bool"),
     "keep_awake": (True, "true = the bot keeps your computer from sleeping while it runs (it can't stop sleep "
                    "when a laptop lid is closed or the battery dies).", "bool"),
@@ -86,6 +89,8 @@ def load(path: Path = SETTINGS_FILE) -> dict:
                 shutil.copyfile(path, path.with_name(path.name + ".damaged"))
             except OSError:
                 pass
+            if not any(k in SETTINGS for k in found) and restore_latest_backup(path):
+                return load(path)  # nothing readable survived: go back to the last daily backup
             s.update({k: v for k, v in found.items() if k in SETTINGS})
             try:
                 save(s, path)
@@ -107,6 +112,38 @@ def _toml_value(v):
 
 
 _SAVE_LOCK = threading.Lock()
+BACKUP_KEEP = 14
+
+
+def _backup_dir(path: Path) -> Path:
+    return path.with_name("settings_backups")
+
+
+def _backup(path: Path) -> None:
+    """Before overwriting, keep the old file: one snapshot per day, the last 14 days."""
+    try:
+        if not path.exists() or not path.read_text(encoding="utf-8").strip():
+            return
+        d = _backup_dir(path)
+        d.mkdir(exist_ok=True)
+        snap = d / f"settings-{datetime.now(timezone.utc):%Y%m%d}.toml"
+        if not snap.exists():
+            shutil.copyfile(path, snap)
+        for old in sorted(d.glob("settings-*.toml"))[:-BACKUP_KEEP]:
+            old.unlink()
+    except OSError:
+        pass
+
+
+def restore_latest_backup(path: Path = SETTINGS_FILE) -> bool:
+    for snap in sorted(_backup_dir(path).glob("settings-*.toml"), reverse=True):
+        try:
+            tomllib.loads(snap.read_text(encoding="utf-8"))
+            shutil.copyfile(snap, path)
+            return True
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+    return False
 
 
 def save(s: dict, path: Path = SETTINGS_FILE) -> None:
@@ -120,6 +157,7 @@ def save(s: dict, path: Path = SETTINGS_FILE) -> None:
     with _SAVE_LOCK:
         tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
         tmp.write_text("\n".join(lines), encoding="utf-8")
+        _backup(path)
         os.replace(tmp, path)
 
 

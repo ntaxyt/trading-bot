@@ -19,3 +19,7 @@ update.json
 push.json
 logs/
 settings.toml.damaged
+scratch/
+settings_backups/
+*.damaged
+*.bak

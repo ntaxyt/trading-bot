@@ -7,6 +7,8 @@ Each description says exactly what unlocks it; tests check that.
 from __future__ import annotations
 
 import json
+
+from . import safeio
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -172,11 +174,11 @@ def goal_progress(goal: dict, f: Facts) -> float:
 
 
 def load_store(path: Path = ACH_FILE) -> dict:
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"unlocked": {}, "goals": []}
+    return safeio.read_json(path, None) or {"unlocked": {}, "goals": []}
 
 
 def save_store(d: dict, path: Path = ACH_FILE):
-    path.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    safeio.write_json(path, d)
 
 
 def evaluate(facts: dict, path: Path = ACH_FILE, notify=None) -> dict:

@@ -1,5 +1,22 @@
 # Results (plain English)
 
+## V2 AI day-trader lab (Dec 2026): the honest result
+
+15-minute candles, BTC and ETH, April 2024 to November 2026, machine-learning model retrained every
+30 days on past data only (labels that reach into the future are cut off). Fees and slippage included.
+Every variant was written down before running (`scripts/ai_lab.py`).
+
+| | Before fees | Cheap fees (maker) | Normal fees (taker) | Fees doubled |
+|---|---|---|---|---|
+| BTC Sharpe | 1.48 | -0.32 | **-4.46** | -10.07 |
+| ETH Sharpe | 0.65 | -0.60 | **-3.51** | -7.54 |
+
+**The model finds a small real pattern** (right 56-59% of the time when confident), but each trade gains a few
+hundredths of a percent and round-trip fees are 0.2% (taker) or 0.06% (maker). Fees eat the edge in all 12
+variants tried (only ETH with a 24-hour horizon reaches break-even; picking it afterwards would be cherry-picking).
+**Verdict: the AI stays on paper.** The dashboard's AI page shows this gate and what the model sees every 15 minutes.
+The trend team from V1 remains the only strategy that earned out of sample.
+
 All numbers are **out-of-sample**: the bot chose its settings using only the
 past, then traded months it had never seen. Fees, slippage and real futures
 funding are included. Test periods: BTC and ETH April 2020 to November 2026,

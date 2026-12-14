@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from . import safeio
 from .risk import rating
 from .traders import positions
 
@@ -24,11 +25,11 @@ COPY_FILE = Path(__file__).resolve().parent.parent / "copy_traders.json"
 
 
 def load(path: Path = COPY_FILE) -> dict:
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return safeio.read_json(path, {})
 
 
 def save(d: dict, path: Path = COPY_FILE):
-    path.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    safeio.write_json(path, d)
 
 
 def preview(profile: dict, allocation_pct: float, settings: dict, prof) -> dict:
