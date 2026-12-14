@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pandas as pd
 
+from . import safeio
 from . import __label__, __version__
 from . import achievements as A
 from . import copytrade, feeds
@@ -64,10 +65,7 @@ MANIFEST = {"name": "Trading Bot", "short_name": "Bot", "display": "standalone",
 
 
 def _read_json(p, default):
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
-        return default
+    return safeio.read_json(p, default)
 
 
 class App:
@@ -89,6 +87,8 @@ class App:
         self.paper = PaperAccount("default", offline=offline)
         self.live = LiveTrader(notify=self.notify)
         self.copier = copytrade.Copier(self.live)
+        from .aitrader import AIPaper
+        self.ai = AIPaper(offline=offline)
         self.market, self.achievements = {}, {}
         self.research_state = "idle"
         self.lock = threading.Lock()
@@ -148,6 +148,12 @@ class App:
                     traceback.print_exc()
             self.refresh_achievements()
         self.manual_tick()
+        try:
+            s = S.load()
+            if s["ai_paper"] and not self.offline:
+                self.ai.step_async(s["coins"])
+        except Exception as exc:  # noqa: BLE001
+            print(f"(AI paper trader: {exc})")
 
     def manual_tick(self):
         """Your own paper trades: stop losses and the value history (every 5 minutes)."""
@@ -471,7 +477,7 @@ class App:
         return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
                 "ui": load_ui(), "version": __version__, "label": __label__, "update": U.status(),
                 "presets": sorted(_read_json(PRESETS_FILE, {})),
-                "paper": self.paper.status, "live": live,
+                "paper": self.paper.status, "live": live, "ai": self.ai.status(), "health": self.health(),
                 "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
                           "live": {"pct": live_today, "light": light(live_today, live.get("halted_today"))}},
                 "market": self.market, "market_light": self.market_light(),
@@ -487,6 +493,22 @@ class App:
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
                 "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
+
+    def health(self) -> dict:
+        """Plain-English self-check shown on the Bot status page."""
+        for note in safeio.repairs(clear=True):
+            self.notify("Self-repair: " + note)
+            self._repairs = (getattr(self, "_repairs", []) + [note])[-5:]
+        bdir = S.SETTINGS_FILE.with_name("settings_backups")
+        up = U.status()
+        items = [
+            {"name": "Settings file", "ok": S.SETTINGS_FILE.exists(),
+             "text": f"{len(list(bdir.glob('settings-*.toml'))) if bdir.exists() else 0} daily backups kept"},
+            {"name": "Update check", "ok": not up.get("error"), "text": up.get("error") or "Working"},
+            {"name": "Prices", "ok": (self.data or {}).get("state") == "ok", "text": (self.data or {}).get("text", "")[:120]},
+            {"name": "AI practice", "ok": self.ai.state in ("ok", "idle", "working"), "text": self.ai.error or self.ai.state},
+        ]
+        return {"items": items, "repairs": getattr(self, "_repairs", [])}
 
     def calendar(self):
         out = {}
@@ -766,6 +788,19 @@ def make_handler(app: App, token: str):
                         if k != "live_enabled"]
                 app.tick(force=True)
                 return " ".join(m.split(".")[0] for m in msgs)
+            if p == "/api/panic":
+                # one tap: close real trades, switch real money off, pause the bot
+                S.set_value("live_close_on_off", "true")
+                S.set_value("live_enabled", "false")
+                S.set_value("paused", "true")
+                app.notify("PANIC BUTTON pressed: real-money trading OFF, trades closing, bot paused.")
+                app.tick(force=True)
+                return "Stopped everything: real trading is off, trades are closing, the bot is paused."
+            if p == "/api/ai":
+                if b.get("action") == "refresh":
+                    app.ai.step_async(S.load()["coins"], force=True)
+                    return "Refreshing the AI's view..."
+                raise ValueError("Unknown action.")
             if p == "/api/live":
                 if b.get("action") == "check":  # read-only: connect with that key and report the balance
                     return app.test_key(b.get("account") == "practice")
@@ -979,7 +1014,7 @@ def make_handler(app: App, token: str):
                 if "accent" in b and b["accent"] != load_ui()["accent"]:
                     cur["accent_picked"] = True
                 cur.update({k: v for k, v in b.items() if k in UI_DEFAULTS})
-                UI_FILE.write_text(json.dumps(cur, indent=1), encoding="utf-8")
+                safeio.write_json(UI_FILE, cur)
                 return "Saved."
             if p == "/api/presets":
                 pr = _read_json(PRESETS_FILE, {})
@@ -998,7 +1033,7 @@ def make_handler(app: App, token: str):
                     app.tick(force=True)
                 elif b.get("action") == "delete":
                     pr.pop(name, None)
-                PRESETS_FILE.write_text(json.dumps(pr, indent=1), encoding="utf-8")
+                safeio.write_json(PRESETS_FILE, pr)
                 return f"Preset '{name}' {b.get('action')}d."
             if p == "/api/copy":
                 cfg = copytrade.load()

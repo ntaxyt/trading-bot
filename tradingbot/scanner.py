@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
+from . import safeio
 from . import feeds
 from .data import DATA_DIR
 from .net import fetch_json
@@ -173,7 +174,7 @@ class Scanner:
         self.progress = ""
         self.lock = threading.Lock()
         try:
-            d = json.loads(SCAN_FILE.read_text(encoding="utf-8"))
+            d = safeio.read_json(SCAN_FILE, None) or {}
             self.coins, self.updated = d["coins"], d["updated"]
         except Exception:
             pass
@@ -223,7 +224,7 @@ class Scanner:
                 self.coins = coins
                 self.updated = pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds")
             DATA_DIR.mkdir(exist_ok=True)
-            SCAN_FILE.write_text(json.dumps({"coins": coins, "updated": self.updated}), encoding="utf-8")
+            safeio.write_json(SCAN_FILE, {"coins": coins, "updated": self.updated}, indent=None)
             self.state = "done"
             self.progress = (f"{len(coins):,} coins from {len(per_ex)} exchanges"
                              f"{' + CoinGecko' if gecko else ''}, {len(cand)} scored, in {time.time() - t0:.0f}s")

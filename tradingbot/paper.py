@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import safeio
 from .push import Fanout
 from . import settings as S
 from .engine import EV_DAILY, EV_KILL, EV_LIQ, EV_STOP, EV_TARGET, simulate
@@ -35,8 +36,9 @@ class PaperAccount:
         self.path = PAPER_DIR / f"{name}.json"
         self.name, self.exchange, self.offline = name, exchange, offline
         s = S.load()
-        if self.path.exists() and not reset:
-            self.st = json.loads(self.path.read_text(encoding="utf-8"))
+        loaded = None if reset else safeio.read_json(self.path, None)
+        if loaded is not None:
+            self.st = loaded
             print(f"Continuing paper account '{name}' started {self.st['start'][:16]} UTC.")
         else:
             now = pd.Timestamp.now(tz="UTC").floor("4h")
@@ -52,7 +54,7 @@ class PaperAccount:
         self._last_signals, self._frames = {}, {}
 
     def save(self):
-        self.path.write_text(json.dumps(self.st, indent=1), encoding="utf-8")
+        safeio.write_json(self.path, self.st)
 
     # ------------------------------------------------------------ settings
     def sync_settings(self) -> bool:

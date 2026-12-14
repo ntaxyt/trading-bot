@@ -728,7 +728,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 /* live dots breathe instead of flashing */
 .pill.ok i::after,.pill.load i::after{animation-duration:2.6s}
 @media (prefers-reduced-motion:reduce){.botpop,.toast,.modal>div,.tgl::after{filter:none!important;transition:none!important;animation:none!important}section:hover{transform:none}}
-</style>
+.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.aibar{position:relative;height:8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:6px 0}.aibar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.8}.aibar u{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink2)}</style>
 </head>
 <body>
 <header>
@@ -753,6 +753,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
     <div class="navlabel">Bot</div>
     <button data-page="status"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="tx">Bot status</span><span class="k">3</span></button>
     <button data-page="trades"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15l3.5-3.5 3 3L20 9"/></svg><span class="tx">Active trades</span><span class="k">4</span></button>
+    <button data-page="ai"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM10 10h4v4h-4z"/></svg><span class="tx">AI Lab</span><span class="k">V2</span></button>
     <div class="navlabel">Money</div>
     <button data-page="wallet"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 7.5 15.5 4.2a1 1 0 0 1 1.3 1V7.5M16 14h.01"/></svg><span class="tx">Wallet</span><span class="k"></span></button>
     <button data-page="copying"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h10v10H8zM5 16V6a1 1 0 0 1 1-1h10"/></svg><span class="tx">Copying</span><span class="k"></span></button>
@@ -915,9 +916,14 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div class="src" data-src="prices"></div>
 </section>
 
+<section data-page="status" data-panel="health">
+  <h2>Health check <span class="hint">self-repair and problems, in plain words</span></h2>
+  <div id="healthBody" class="small muted">Checking...</div>
+</section>
 <section data-page="status" data-panel="controls">
   <h2>Controls</h2>
   <div class="row"><b>Money</b><div class="spacer"></div><button id="liveBtn" class="primary">Switch to Real</button></div>
+  <div class="row" style="margin-top:8px"><b>Emergency</b><span class="small muted">closes real trades, real money OFF, bot paused</span><div class="spacer"></div><button class="danger" onclick="panicAsk()">Stop everything</button></div>
   <div class="small muted" id="liveMsg"></div>
   <div class="row" style="margin-top:12px"><b>Risk mode</b></div>
   <div class="seg" id="modeSeg"></div>
@@ -989,6 +995,34 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 <section data-page="market" data-panel="mymarket" class="wide">
   <h2><span id="mkMineT">Your trades</span> <span class="hint" id="mkMineH"></span></h2>
   <div id="mkMine"><p class="muted">No trades in this coin yet.</p></div>
+</section>
+<section data-page="home" data-panel="aicard" data-go="ai" style="cursor:pointer">
+  <h2>AI day-trader <span class="chip" style="background:var(--soft);border:1px solid var(--line)">V2</span></h2>
+  <div id="aiHome" class="small muted">Loading...</div>
+</section>
+<section data-page="ai" data-panel="ai" class="wide">
+  <h2>AI day-trader <span class="chip" style="background:var(--soft);border:1px solid var(--line)">V2 · PAPER ONLY</span><span class="hint">fake money, real prices. It has to pass the lab before it ever touches real money</span></h2>
+  <div id="aiVerdict"></div>
+</section>
+<section data-page="ai" data-panel="aisee" class="wide">
+  <h2>What the AI sees right now <span class="hint">updates every 15 minutes</span><span class="spacer"></span><button class="small" onclick="aiRefresh(this)">Refresh</button></h2>
+  <div id="aiSee"></div>
+</section>
+<section data-page="ai" data-panel="aipaper">
+  <h2>AI practice account</h2>
+  <div id="aiPaper"></div>
+</section>
+<section data-page="ai" data-panel="aicopilot">
+  <h2>News co-pilot <span class="hint">avoid weird days</span></h2>
+  <div id="aiNews"></div>
+</section>
+<section data-page="ai" data-panel="ailab" class="wide">
+  <h2>Lab results <span class="hint">out of sample, fees and slippage included</span></h2>
+  <div id="aiLab"></div>
+</section>
+<section data-page="ai" data-panel="aitrades" class="wide">
+  <h2>AI practice trades</h2>
+  <div id="aiTrades"></div>
 </section>
 <section data-page="scanner" data-panel="scanner" class="wide">
   <h2>Coin scanner <span class="hint">thousands of coins from 8 exchanges + CoinGecko. Click a coin for details</span></h2>
@@ -1120,7 +1154,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -1167,7 +1201,7 @@ function hideWelcome(){localStorage.setItem("hideWelcome","1");const w=$("welcom
 function greet(name){const h=new Date().getHours();const g=h<5?"Up late":h<12?"Good morning":h<18?"Good afternoon":"Good evening";return `${g}, ${name||"trader"}`}
 
 function lightSet(el,c){el.className="dot "+c}
-function render(){try{renderWW();renderUpd();renderQuick();renderAo()}catch(e){console.error(e)}
+function render(){try{renderWW();renderUpd();renderQuick();renderAo();renderAI();renderHealth()}catch(e){console.error(e)}
   const s=S.settings, p=S.paper||{}, a=p.account||{};
   if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
   $("greet").textContent=greet(s.your_name);
@@ -1366,7 +1400,7 @@ async function addCoin(sym){if(!confirm(`Add ${sym}? Paper trading restarts with
 // ================= pages, swipe, reveal
 const PAGE_ORDER=[...document.querySelectorAll("#nav button[data-page]")].map(b=>b.dataset.page);
 document.querySelectorAll("#nav button[data-page]").forEach((b,i)=>{const k=b.querySelector(".k");if(k)k.textContent=i<9?String(i+1):i===9?"0":""});
-const PAGE_NAMES={market:"Market",home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coin scanner",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings"};let page=localStorage.getItem("page")||"home";
+const PAGE_NAMES={market:"Market",home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coin scanner",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings",ai:"AI Lab"};let page=localStorage.getItem("page")||"home";
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);if(typeof sessReady!=="undefined"&&sessReady&&p!==page){SESS.scroll[page]=Math.round(scrollY);SESS.scroll[p]=0;sessSave({})}
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
@@ -1953,6 +1987,55 @@ function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W
   MK._geo={n,cw}}
 (function(){const cv=$("mkCanvas");if(!cv)return;const mv=e=>{const r=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;if(!MK._geo)return;MK.hover=Math.max(0,Math.min(MK._geo.n-1,Math.floor((x-8)/MK._geo.cw)));mkDraw()};
   cv.addEventListener("pointermove",mv);cv.addEventListener("pointerleave",()=>{MK.hover=-1;mkDraw()});addEventListener("resize",()=>{if(page==="market")mkDraw()})})();
+
+function renderHealth(){const H=S&&S.health;if(!H||!$("healthBody"))return;
+  $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span></div>`).join("")+
+   (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:8px">Repaired by itself: ${H.repairs.map(esc).join(" · ")}</div>`:"")}
+// ================= V2 AI Lab (desktop + iPhone share this code)
+function panicAsk(){modal(`<h2>Stop everything?</h2><p>This closes any real-money trades, switches real trading OFF and pauses the bot. Practice trades keep their history. You can resume any time.</p><div class="row"><button class="danger" onclick="panicGo(this)">Yes, stop everything</button><button onclick="closeModal()">Cancel</button></div>`)}
+async function panicGo(b){b.disabled=true;b.textContent="Stopping...";const r=await post("/api/panic",{});closeModal();toast(r.message||"Done",r.ok===false?"bad":"good");refresh()}
+async function aiRefresh(b){if(b){b.disabled=true;b.textContent="Refreshing..."}const r=await post("/api/ai",{action:"refresh"});toast(r.message||"Refreshing...",r.ok===false?"bad":"info");setTimeout(()=>{refresh();if(b){b.disabled=false;b.textContent="Refresh"}},4000)}
+function aiCurve(a,b){if(!a||a.length<2)return "";const all=[...a,...(b||[])],mn=Math.min(...all),mx=Math.max(...all),W=600,H=130;const X=(i,n)=>i*W/(n-1),Y=v=>H-6-(mx===mn?.5:(v-mn)/(mx-mn))*(H-12);
+  const path=(v,c,d)=>`<path d="${v.map((t,i)=>(i?"L":"M")+X(i,v.length).toFixed(1)+","+Y(t).toFixed(1)).join("")}" fill="none" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="5 4"':""} vector-effect="non-scaling-stroke"/>`;
+  return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">${b?path(b,"var(--ink2)",1):""}${path(a,"var(--bad)")}</svg></div>`}
+function sharpeCell(s){const v=s&&s.sharpe;return v==null?"-":`<span class="${v>=1?"pos":v<0?"neg":""} num">${v.toFixed(2)}</span>`}
+function renderAI(){const A=S&&S.ai;if(!A||!$("aiVerdict"))return;
+  {const cv0=((A.view||{}).coins)||{},n0=Object.keys(cv0);$("aiHome").innerHTML=`<b style="color:var(--ink)">${A.verdict&&A.verdict.passed?"Passed the lab":"Practising on fake money"}</b><br>${n0.length?n0.map(c=>`${esc(c)}: ${cv0[c].lean==="long"?"leaning up":cv0[c].lean==="short"?"leaning down":"staying out"}`).join(" · "):"Warming up..."}<br>Practice account ${pct(A.return||0)} · tap to see what it sees`}const V=A.verdict||{},L=A.lab||{};
+  $("aiVerdict").innerHTML=`<div class="pcard wide2" style="border-color:${V.passed?"var(--good)":"var(--line)"}"><span>Verdict from the lab</span><b style="font-size:19px">${V.passed?"✓ Passed":"✕ Not ready for real money"}</b><small>${esc(V.text||"")}</small></div>
+   <div style="margin-top:12px;display:grid;gap:6px">${(V.checks||[]).map(c=>`<div class="row" style="flex-wrap:wrap;gap:4px 10px"><span class="${c.ok?"pos":"neg"}">${c.ok?"✓":"✕"}</span><span>${esc(c.coin)}: ${esc(c.name)}</span><div class="spacer"></div><span class="small muted num">${esc(c.value)}</span></div>`).join("")}</div>
+   <div class="small muted" style="margin-top:10px">The AI does find a small real pattern. It just isn't big enough to pay the trading fees yet. That's why it practises on fake money until the numbers say otherwise.</div>`;
+  const cv=(A.view||{}).coins||{},names=Object.keys(cv);
+  $("aiSee").innerHTML=A.state==="error"?`<div class="small neg">${esc(A.error)}</div><div class="small muted">The AI retries by itself every minute.</div>`:
+   !names.length?`<div class="small muted">${A.state==="working"?"The AI is loading prices and training. First time takes a minute or two...":"Waiting for the first look. Press Refresh."}</div>`:
+   `<div class="aigrid">${names.map(c=>{const v=cv[c],p=v.prob_up,pc=p==null?50:p*100;
+     return `<div class="pcard"><span>${esc(c)} · ${price(v.price)}</span>
+      <b>${v.lean==="long"?"Leaning UP":v.lean==="short"?"Leaning DOWN":"Staying out"} <small class="muted">${p==null?"":Math.round(pc)+"% sure price is higher in 4h"}</small></b>
+      <div class="aibar"><i style="width:${pc}%"></i><u></u></div>
+      <small>Practice position: ${v.pos>0?"LONG":v.pos<0?"SHORT":"flat"} ${v.pos?Math.abs(v.pos).toFixed(2)+"x":""}</small>
+      <div style="margin-top:6px;display:grid;gap:4px">${(v.why||[]).map(w=>`<div class="row small"><span>${esc(w.label)}</span><div class="spacer"></div><span class="${w.push>0?"pos":"neg"} num">${w.push>0?"▲ pushes up":"▼ pushes down"} ${(Math.abs(w.push)*100).toFixed(1)}pt</span></div>`).join("")}</div></div>`}).join("")}</div>
+   <div class="small muted" style="margin-top:8px">"Pushes" = how much the model's answer would change if that signal were normal. Candle: ${names.length?new Date(cv[names[0]].candle).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</div>`;
+  const pct_=A.return||0;
+  $("aiPaper").innerHTML=`<div class="row" style="align-items:baseline;gap:10px"><b class="num" style="font-size:26px">${fmt(A.equity)}</b><span class="small muted">USDT of ${fmt(A.start_money,0)}</span><span class="num ${pct_>0?"pos":pct_<0?"neg":"muted"}">${pct(pct_)}</span></div>
+    <div class="small muted">Day ${Math.max(1,Math.ceil(A.days||0))} of practice. Fake money only.</div>${spark((A.curve||[]).map(x=>x[1]))}`;
+  const N=(A.view||{}).news||{};
+  $("aiNews").innerHTML=!N.mood?`<div class="small muted">Waiting for the first look...</div>`:
+   `<div class="row"><b>${{normal:"Normal day",careful:"Be careful",stand_aside:"Stand aside",unknown:"No news reachable"}[N.mood]||N.mood}</b><div class="spacer"></div><span class="small muted">${N.fng!=null?"Fear & Greed "+N.fng+"/100":""}</span></div>
+    ${(N.reasons||[]).map(r=>`<div class="small muted">${esc(r)}</div>`).join("")}
+    <div style="margin-top:8px;display:grid;gap:4px">${(N.headlines||[]).map(h=>`<div class="small"><span class="${h.flag==="danger"?"neg":h.flag==="good"?"pos":"muted"}">${h.flag==="danger"?"⚠":h.flag==="good"?"↑":"•"}</span> ${esc(h.title)} <span class="muted">· ${esc(h.source)}</span></div>`).join("")}</div>
+    <div class="small muted" style="margin-top:8px">${N.mood==="careful"?"The AI halves its size today.":N.mood==="stand_aside"?"The AI stays out today.":"No change to the AI's size."}</div>`;
+  const hd=L.headline||{},cols=[["gross","Before fees"],["maker","Cheap fees (maker)"],["taker","Normal fees"],["taker2x","Fees doubled"]];
+  $("aiLab").innerHTML=!Object.keys(hd).length?`<div class="small muted">No lab results yet.</div>`:
+   `<div class="small muted">Tested ${esc(L.period||"")} · the model only ever traded months it had never seen · Sharpe ≥ 1 is good</div>
+    <div class="tablewrap"><table><thead><tr><th>Coin</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th>Just holding</th></tr></thead><tbody>
+    ${Object.entries(hd).map(([c,r])=>`<tr><td><b>${esc(c)}</b></td>${cols.map(k=>`<td>${sharpeCell(r[k[0]])} <span class="small muted">${pct(r[k[0]].per_year,0)}/yr</span></td>`).join("")}<td>${sharpeCell((L.buy_hold||{})[c])}</td></tr>`).join("")}</tbody></table></div>
+    ${Object.entries(L.curves||{}).map(([c,v])=>`<div class="small muted" style="margin-top:10px">${esc(c)}: AI after normal fees (solid) vs just holding (dashed)</div>${aiCurve(v.ai,v.hold)}`).join("")}
+    <details style="margin-top:12px"><summary class="small">All 12 variants tried (none rescue it)</summary><div class="tablewrap"><table><thead><tr><th>Coin</th><th>Looks ahead</th><th>Sureness</th><th>Before fees</th><th>Cheap fees</th><th>Normal fees</th></tr></thead><tbody>
+    ${(L.grid||[]).map(r=>`<tr><td>${esc(r.coin)}</td><td>${r.horizon_hours}h</td><td>${Math.round(r.threshold*100)}%</td><td>${sharpeCell(r.gross)}</td><td>${sharpeCell(r.maker)}</td><td>${sharpeCell(r.taker)}</td></tr>`).join("")}</tbody></table></div></details>
+    <div style="margin-top:12px;display:grid;gap:6px">${(L.notes||[]).map(n=>`<div class="small muted">• ${esc(n)}</div>`).join("")}</div>`;
+  const tr=A.trades||[];
+  $("aiTrades").innerHTML=!tr.length?`<div class="small muted">No practice trades yet. The AI waits until it is at least 56% sure.</div>`:
+   `<div class="tablewrap"><table><thead><tr><th>Time</th><th>Coin</th><th>Position</th><th>Price</th><th>Why</th></tr></thead><tbody>${tr.map(x=>`<tr><td class="small">${new Date(x.time).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td><b>${esc(x.coin)}</b></td><td class="num">${x.from.toFixed(2)} → ${x.to.toFixed(2)}</td><td class="num">${price(x.price)}</td><td class="small">${esc(x.why)}</td></tr>`).join("")}</tbody></table></div>`}
+
 // ================= Always on switch (Home + top bar)
 let aoAsk=false,aoOpen=false;
 function aoState(){const p=S&&S.power||{};return {known:!!p.known||p.mac!=null,mac:!!p.mac,on:!!(p.keep&&p.lid),keep:!!p.keep,lid:!!p.lid,easy:!!p.easy,p}}

@@ -20,6 +20,7 @@ import time
 import zipfile
 from pathlib import Path
 
+from . import safeio
 from . import __label__, __version__
 from .net import fetch
 
@@ -29,7 +30,7 @@ REPO = "ntaxyt/trading-bot"
 BRANCHES = ["claude/project-thread-1lseuq", "main"]
 RESTART_CODE = 42
 KEEP = {".env", "settings.toml", "ui.json", "presets.json", "achievements.json", "copy_traders.json",
-        "remote.json", "update.json", "push.json", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git", "logs"}
+        "remote.json", "update.json", "push.json", "settings_backups", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git", "logs"}
 
 
 def vtuple(v: str) -> tuple:
@@ -37,14 +38,12 @@ def vtuple(v: str) -> tuple:
 
 
 def load() -> dict:
-    try:
-        return json.loads(FILE.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
-        return {}
+    d = safeio.read_json(FILE, {})
+    return d if isinstance(d, dict) else {}
 
 
 def save(d: dict):
-    FILE.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    safeio.write_json(FILE, d)
     try:
         os.chmod(FILE, 0o600)
     except OSError:
@@ -68,8 +67,33 @@ def _headers():
     return h
 
 
-def _get(url, timeout=30) -> bytes:
-    return fetch(url, headers=_headers(), timeout=timeout)
+def _get(url, timeout=30, tries=3) -> bytes:
+    """Download with a few quick retries, so one flaky moment doesn't show up as an error."""
+    last: Exception | None = None
+    for i in range(tries):
+        try:
+            return fetch(url, headers=_headers(), timeout=timeout)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if any(c in str(exc) for c in ("401", "403", "404")):
+                break  # retrying won't help: access problem
+            if i < tries - 1:
+                time.sleep(1.5 * (i + 1))
+    raise last  # type: ignore[misc]
+
+
+def friendly_error(err: str) -> str:
+    low = err.lower()
+    if any(k in low for k in ("404", "401", "403")):
+        return ("Couldn't see the bot's GitHub page. The repository is private, so the app needs a "
+                "read-only GitHub key (Settings > Updates).") if not load().get("token") else \
+               "GitHub refused the key. Make a new one in Settings > Updates."
+    if "429" in low or "rate limit" in low:
+        return "GitHub is limiting requests right now. It will try again in a few hours, or press Check again later."
+    if any(k in low for k in ("timed out", "timeout", "name or service", "nodename", "unreachable", "connection",
+                              "ssl", "certificate", "urlopen", "network")):
+        return "Couldn't reach GitHub (internet or Wi-Fi hiccup). Your bot is fine and keeps running. Press Check again in a minute."
+    return "Update check failed: " + err[:140]
 
 
 def remote_version(branch: str) -> str:
@@ -101,11 +125,9 @@ def check(force=False) -> dict:
             return status()
         except Exception as exc:  # noqa: BLE001
             err = str(exc)
-    if "404" in err or "401" in err or "403" in err:
-        err = ("Couldn't see the bot's GitHub page. The repository is private, so the app needs a "
-               "read-only GitHub key (Settings > Updates).") if not load().get("token") else \
-              "GitHub refused the key. Make a new one in Settings > Updates."
-    _state["error"] = err[:200]
+    _state["error"] = friendly_error(err)[:220]
+    if err:  # don't wait 3 hours to try again after a network failure: retry in 5 minutes
+        _state["checked"] = time.time() - 3 * 3600 + 300
     return status()
 
 
