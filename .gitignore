@@ -18,3 +18,4 @@ update.json
 .backup/
 push.json
 logs/
+settings.toml.damaged

@@ -7,6 +7,9 @@ Edit the file in any text editor, or use commands like
 """
 from __future__ import annotations
 
+import os
+import shutil
+import threading
 import tomllib
 from dataclasses import replace
 from pathlib import Path
@@ -67,8 +70,29 @@ def defaults() -> dict:
 def load(path: Path = SETTINGS_FILE) -> dict:
     s = defaults()
     if path.exists():
-        with open(path, "rb") as fh:
-            s.update({k: v for k, v in tomllib.load(fh).items() if k in SETTINGS})
+        text = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            found = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            # A damaged file must never stop the bot from starting: keep every line that still
+            # reads fine, put a copy of the damaged file aside, and write a clean one back.
+            found = {}
+            for line in text.splitlines():
+                try:
+                    found.update(tomllib.loads(line))
+                except tomllib.TOMLDecodeError:
+                    pass
+            try:
+                shutil.copyfile(path, path.with_name(path.name + ".damaged"))
+            except OSError:
+                pass
+            s.update({k: v for k, v in found.items() if k in SETTINGS})
+            try:
+                save(s, path)
+            except OSError:
+                pass
+            return s
+        s.update({k: v for k, v in found.items() if k in SETTINGS})
     return s
 
 
@@ -82,6 +106,9 @@ def _toml_value(v):
     return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+_SAVE_LOCK = threading.Lock()
+
+
 def save(s: dict, path: Path = SETTINGS_FILE) -> None:
     lines = ["# Trading bot settings. Edit values after the = sign, then save.",
              "# The bot reads this file every few minutes.", ""]
@@ -89,7 +116,11 @@ def save(s: dict, path: Path = SETTINGS_FILE) -> None:
         lines.append(f"# {text}")
         lines.append(f"{k} = {_toml_value(s[k])}")
         lines.append("")
-    path.write_text("\n".join(lines), encoding="utf-8")
+    # Write to a temp file and swap it in, so two saves at once can't leave a half-written file.
+    with _SAVE_LOCK:
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text("\n".join(lines), encoding="utf-8")
+        os.replace(tmp, path)
 
 
 def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = False) -> str:
