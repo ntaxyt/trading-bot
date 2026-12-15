@@ -346,7 +346,15 @@ class LiveTrader:
                 sigs[c].iloc[-1] = float(plans[c][1])
             book = G.Book(float(eq), float(max(self.st.get("peak", 0.0), eq)),
                           float(self.st.get("week_start") or eq), kill_switch_dd=prof.kill_switch_dd)
-            v = P.verdicts_now(frames, sigs, prof, lim, len(s["coins"]), book)
+            held = {}
+            for c in frames:  # open trades, scored on what their stop would cost from today's price
+                q = self.broker.position(c)
+                stop = float(self.st["coins"].get(c, {}).get("stop") or 0)
+                if q and eq > 0:
+                    px = self.broker.price(c)
+                    risk = abs(q) * (abs(px - stop) if stop > 0 else px)
+                    held[c] = (risk / eq, abs(q) * px / (eq / len(s["coins"])))
+            v = P.verdicts_now(frames, sigs, prof, lim, len(s["coins"]), book, open_risk=held)
         except Exception as exc:  # noqa: BLE001
             self.notify(f"Risk guard skipped this candle ({str(exc)[:120]}); trades use the normal sizes.")
             return {}

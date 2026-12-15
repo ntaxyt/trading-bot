@@ -216,3 +216,11 @@ def test_live_guard_failure_trades_as_before(live, monkeypatch):
     lt.monitor()
     lt.on_candle()
     assert broker.position("BTC") > 0 and any("Risk guard skipped" in m for m in msgs)
+
+
+def test_verdict_json_has_plain_types():
+    import json
+    v = G.assess_trade(prop(risk_share=np.float64(0.05)), G.Book(), G.RiskLimits())
+    v.reasons.append((np.float64(0.2) <= 0.03, "numpy bool"))
+    d = json.loads(json.dumps(v.to_dict()))
+    assert d["reasons"][-1]["ok"] is False

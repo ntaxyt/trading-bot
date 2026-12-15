@@ -597,6 +597,28 @@ body.phone .prow .acts{margin-left:0;width:100%}body.phone .prow .acts button{fl
 .prof dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px}.prof dt{color:var(--muted,var(--ink2));white-space:nowrap}.prof dd{margin:0}
 .atrisk .kv .eur{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--muted,var(--ink2));margin-top:2px}.atrisk .kv .rd{display:block;margin:6px 0 0;text-transform:none;letter-spacing:0;margin-top:6px;font-size:11.5px;line-height:1.35;color:var(--muted,var(--ink2))}
 .rnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12.5px}
+/* risk guard: score dial, reasons, per-trade checks */
+.gbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.ghead{display:flex;align-items:center;gap:14px}
+.gdial{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;
+  background:conic-gradient(var(--gc) calc(var(--gs)*1%),var(--line2) 0);position:relative}
+.gdial::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card-solid,#16181e)}
+.gdial b,.gdial span{position:relative;font-variant-numeric:tabular-nums}.gdial b{font-size:19px}.gdial span{font-size:10px;color:var(--ink2)}
+.g1{--gc:var(--good,#45C486)}.g2{--gc:var(--accent,#6CB6FF)}.g3{--gc:var(--amber,#F2B544)}.g4{--gc:var(--bad,#F2685F)}
+.ghead p{margin:3px 0 0;font-size:12px;color:var(--ink2);line-height:1.35}
+.greasons{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:12.5px;line-height:1.4}
+.greasons li{display:flex;gap:8px;align-items:flex-start}.greasons li i{font-style:normal;font-weight:700;flex:0 0 14px;text-align:center}
+.greasons li.ok i{color:var(--good,#45C486)}.greasons li.no i{color:var(--bad,#F2685F)}
+.gbox h4{margin:14px 0 6px;font-size:12px;font-weight:600;color:var(--ink2)}
+.gcoin{border-top:1px solid var(--line)}.gcoin summary{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;list-style:none;min-height:30px}
+.gcoin summary::-webkit-details-marker{display:none}.gcoin summary::after{content:"›";margin-left:4px;color:var(--ink2);transition:transform .2s}
+.gcoin[open] summary::after{transform:rotate(90deg)}.gcoin .gact{margin-left:auto;font-size:12px;color:var(--ink2);text-align:right}
+.gcoin .greasons{margin:0 0 10px}
+.gchip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;
+  font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc)}
+.gchip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gc)}
+.tcard .top .gchip{margin-left:2px}
+@media (max-width:600px){.gdial{width:54px;height:54px}.gdial b{font-size:17px}.gcoin .gact{max-width:46%}}
 .rbtn{margin-top:8px}
 .tgl{position:relative;width:52px;height:31px;border-radius:999px;background:var(--line2);border:0;padding:0;cursor:pointer;flex:none;transition:background .25s var(--ease)}
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
@@ -1723,15 +1745,26 @@ const usd=(v,r)=>`${fmt(v)} USDT${r?`<em class="eur">≈ €${fmt(v*r)}</em>`:""
 function profCards(){const cur=S.settings.mode;return Object.values(S.profiles||{}).map(p=>`<button class="prof r${RLVL[p.key]} ${p.key===cur?"sel":""}" onclick="setMode('${p.key}')" aria-pressed="${p.key===cur}">
   <span class="pt"><i></i>${esc(p.label)}${p.key===cur?"<em>✓ Active</em>":""}</span><span class="small muted">${esc(p.tagline)}</span>
   <dl>${Object.entries(p.lines).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></button>`).join("")}
+const GB={"Low":1,"Moderate":2,"High":3,"Very high":4};
+function guardOf(c){const g=S&&S.risk&&S.risk.guard;return g&&g.coins?g.coins[c]:null}
+function gChip(v){return v?`<span class="gchip g${GB[v.level]||2}" title="Risk score: ${esc(v.level)}">Risk ${v.score}</span>`:""}
+function gAct(v){return v.action==="block"?"✕ Blocked":v.action==="shrink"?`✓ Cut to ${Math.round(v.scale*100)}% size`:"✓ Full size"}
+function gList(v){return `<ul class="greasons">${(v.reasons||[]).map(r=>`<li class="${r.ok?"ok":"no"}"><i>${r.ok?"✓":"✕"}</i><span>${esc(r.text)}</span></li>`).join("")}</ul>`}
+function guardHTML(){const g=S.risk&&S.risk.guard;if(!g||!g.book)return`<div class="gbox"><p class="small muted" style="margin:0">The risk guard scores every trade after the bot's next check.</p></div>`;
+  const b=g.book,cs=Object.entries(g.coins||{});
+  return `<div class="gbox"><div class="ghead"><div class="gdial g${GB[b.level]||2}" style="--gs:${b.score}"><b>${b.score}</b><span>/100</span></div>
+   <div><b>Account risk score · ${esc(b.level)}</b><p>Checked before every trade: money at the stop losses, coins that move together, leverage near liquidation, fees, and how far the account is below its best.</p></div></div>${gList(b)}
+   <h4>Each trade the bot wants now</h4>${cs.map(([c,v])=>`<details class="gcoin"><summary><b>${esc(c)}</b>${gChip(v)}<span class="gact">${gAct(v)}</span></summary>${gList(v)}</details>`).join("")||`<p class="small muted" style="margin:0">None right now: the bot is waiting for a clear trend.</p>`}</div>`}
 function riskHTML(){const k=S.risk;if(!k)return"";const r=k.eur,pc=v=>(v*100).toFixed(v*100<1?2:1).replace(/\.0$/,"")+"%";
   return `<div class="atrisk"><div class="kv">
    <div><span>Risk per trade</span><b class="num">${usd(k.per_trade,r)}</b><p class="rd">${pc(k.per_trade_pct)} of each coin's share (${fmt(k.share)} USDT) ≈ ${pc(k.per_trade_account_pct)} of the account</p></div>
    <div><span>Total exposure</span><b class="num">${usd(k.in_trades,r)}</b><p class="rd">${k.open} open trade${k.open===1?"":"s"} · ${fmt(k.exposure)}x your balance</p></div>
    <div><span>Worst case now</span><b class="num ${k.at_risk>0?"neg":""}">${usd(k.at_risk,r)}</b><p class="rd">if every open stop loss hits · ${pc(k.at_risk_pct)} of the balance${k.no_stop?` · ✕ ${k.no_stop} without a stop loss (counted in full)`:""}</p></div>
-   <div><span>Worst case, fully invested</span><b class="num">${usd(k.worst_full,r)}</b><p class="rd">all ${k.coins} coins in trades, every stop hit at once · ≈ ${pc(k.worst_full_pct)} of ${fmt(k.money,0)} USDT</p></div>
+   <div><span>Worst case, fully invested</span><b class="num">${usd(k.worst_full,r)}</b><p class="rd">all ${k.coins} coins in trades, every stop hit at once · ≈ ${pc(k.worst_full_pct)} of ${fmt(k.money,0)} USDT${k.guard_capped?" · kept down by the risk guard":""}</p></div>
    <div><span>Daily loss cap</span><b class="num">${usd(k.daily_cap,r)}</b><p class="rd">-${pc(k.daily_cap_pct)}: the bot closes everything and waits for tomorrow</p></div>
   </div>
-  <div class="rnote">With ${k.coins} coins, “${pc(k.per_trade_pct)} risk per trade” means ${pc(k.per_trade_pct)} of <b>each coin's share</b>, not of the whole account. If every stop hit at the same time you would lose about <b>${pc(k.worst_full_pct)} of the whole account</b> (${fmt(k.worst_full)} USDT${r?`, ≈ €${fmt(k.worst_full*r)}`:""}), plus fees.</div></div>`}
+  ${guardHTML()}
+  <div class="rnote">With ${k.coins} coins, “${pc(k.per_trade_pct)} risk per trade” means ${pc(k.per_trade_pct)} of <b>each coin's share</b>, not of the whole account. If every stop hit at the same time you would lose about <b>${pc(k.worst_full_pct)} of the whole account</b>${k.guard_capped?` (the risk guard shrinks trades so it stays there, instead of ${pc(k.per_trade_pct)})`:""} (${fmt(k.worst_full)} USDT${r?`, ≈ €${fmt(k.worst_full*r)}`:""}), plus fees.</div></div>`}
 function renderTune(){const t=S.tune||{},P=t.profiles||{},on=S.settings.auto_tune,pc=v=>(v>=0?"+":"")+Math.round(v*100)+"%";
   const rows=Object.keys(RLVL).filter(k=>P[k]).map(k=>{const v=P[k],h=v.holdout,u=v.use;return `<tr><td><b>${esc(v.label)}</b></td><td>${v.accepted?"✓ Tuned":"Kept current"}</td>
    <td class="num">${pc(h.before.avg_return)} → <b>${pc(h.after.avg_return)}</b></td><td class="num">${pc(h.before.median_max_drop)} → ${pc(h.after.median_max_drop)}</td><td class="num">${h.coins_better}/${h.coins}</td>
@@ -1829,7 +1862,7 @@ function render(){try{renderWW();renderUpd();renderQuick();renderAo();renderAI()
   const h=a.history||{};$("histRisk").textContent=h.worst_drop!=null?`In historical tests, this profile's worst drop was ${pct(h.worst_drop,0)}${h.bad_day!=null?`; 1 day in 100 was ${pct(h.bad_day,1)} or worse`:""}. Expect something like that at some point.`:"";
   // trades
   const rows=[];
-  (p.positions||[]).forEach(t=>rows.push(`<tr><td>Simulated</td><td>${esc(t.coin)}</td><td>${t.side.toUpperCase()}</td><td>${fmt(t.value)}</td><td>${fmt(t.leverage)}x</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${fmt(t.at_risk)} (${fmt(t.at_risk_pct)}%)</td><td><span class="chip ${t.label.split(" ")[0]}">${t.label}</span> <button class="small" onclick="riskSheet()" title="Change the risk profile">${esc(plabel(S.settings.mode))} ▾</button></td></tr>`));
+  (p.positions||[]).forEach(t=>rows.push(`<tr><td>Simulated</td><td>${esc(t.coin)}</td><td>${t.side.toUpperCase()}</td><td>${fmt(t.value)}</td><td>${fmt(t.leverage)}x</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${fmt(t.at_risk)} (${fmt(t.at_risk_pct)}%)</td><td><span class="chip ${t.label.split(" ")[0]}">${t.label}</span> ${gChip(t.guard)} <button class="small" onclick="riskSheet()" title="Change the risk profile">${esc(plabel(S.settings.mode))} ▾</button></td></tr>`));
   (live.positions||[]).forEach(t=>rows.push(`<tr><td>${live.testnet?"Testnet":"REAL"}</td><td>${esc(t.coin)}</td><td>${t.qty>0?"LONG":"SHORT"}</td><td>${fmt(Math.abs(t.qty)*t.price)}</td><td>-</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${t.stop?fmt(Math.abs(t.qty)*Math.abs(t.price-t.stop)):"-"}</td><td></td></tr>`));
   setHTML($("tradesBody"),rows.join("")||emptyRow(10,"🌙",p.balance==null?"Trades show up here once prices load.":"No open trades. The bot is waiting for a clear trend."));
   // controls
@@ -2468,7 +2501,7 @@ async function loadTrades(){const real=document.body.classList.contains("mode-re
    ["Win rate",st.win_rate==null?"–":Math.round(st.win_rate*100)+"%",""],["Avg win",st.avg_win==null?"–":"+"+fmt(st.avg_win),"pos"],["Avg loss",st.avg_loss==null?"–":fmt(st.avg_loss),"neg"],
    ["Best",st.best==null?"–":(st.best>=0?"+":"")+fmt(st.best),st.best>0?"pos":st.best<0?"neg":""],["Worst",st.worst==null?"–":(st.worst>=0?"+":"")+fmt(st.worst),st.worst>0?"pos":st.worst<0?"neg":""],["Closed total",(st.total>=0?"+":"")+fmt(st.total),st.total>0?"pos":st.total<0?"neg":""]]
    .map(([k,v,c])=>`<div><span>${k}</span><b class="num ${c}">${v}</b></div>`).join("");
-  $("tbOpen").innerHTML=laneGroups(r.open,(t,i)=>`<div class="tcard lane-${laneOf(t)}" onclick="openTrade('o',${i})"><div class="top"><b>${esc(t.coin)}</b>${sideTag(t)}${sleeveTag(t)}<div class="pl">${plTxt(t)}</div></div>${tchart(t)}
+  $("tbOpen").innerHTML=laneGroups(r.open,(t,i)=>`<div class="tcard lane-${laneOf(t)}" onclick="openTrade('o',${i})"><div class="top"><b>${esc(t.coin)}</b>${sideTag(t)}${sleeveTag(t)}${t.sleeve==="bot"?gChip(guardOf(t.coin)):""}<div class="pl">${plTxt(t)}</div></div>${tchart(t)}
     <div class="meta"><div>Entry<b class="num">${price(t.entry)}</b></div><div>Now<b class="num">${price(t.price)}</b></div><div>Stop<b class="num">${t.stop?price(t.stop):"–"}</b></div>
     <div>In trade<b>${dur(t.opened)}</b></div><div>Size<b class="num">${fmt(t.size)}</b></div><div>Leverage<b class="num">${t.leverage?t.leverage.toFixed(2)+"x":"–"}</b></div></div>${t.sleeve==="bot"?`<button class="small rbtn" onclick="event.stopPropagation();riskSheet()" title="Change the bot's risk profile">Risk: ${esc(plabel(S.settings.mode))} ▾</button>`:""}</div>`)||`<div class="empty"><span class="e">🌙</span>No open trades. The bot is waiting for a clear trend.</div>`;
   $("tbClosed").innerHTML=r.closed.map((t,i)=>`<div class="trow lane-${laneOf(t)}" onclick="openTrade('c',${i})"><div><b>${esc(t.coin)}</b> ${sideTag(t)} ${sleeveTag(t)}<div class="small muted">${new Date(t.closed||t.opened).toLocaleDateString([],{day:"numeric",month:"short"})}</div></div>
@@ -2480,7 +2513,7 @@ function openTrade(k,i){const t=(k==="o"?TB.open:TB.closed)[i];if(!t)return;
   <div style="margin:10px 0">${tchart(t,200,true)}</div><p class="small muted">Grey dotted line: entry price. Red dashed line: stop loss. Coloured part: while the trade was open.</p>
   <div class="kv"><div><span>Profit / loss</span><b class="num ${t.pnl>0?"pos":t.pnl<0?"neg":""}">${(t.pnl>=0?"+":"")+fmt(t.pnl)} (${pct(t.pnl_pct)})</b></div><div><span>Price move</span><b class="num">${pct(t.move_pct)}</b></div><div><span>Entry</span><b class="num">${price(t.entry)}</b></div><div><span>${t.open?"Now":"Exit"}</span><b class="num">${price(t.open?t.price:t.exit)}</b></div>
    <div><span>Stop loss</span><b class="num">${t.stop?price(t.stop):"–"}</b></div><div><span>Size</span><b class="num">${fmt(t.size)} USDT</b></div><div><span>Opened</span><b>${new Date(t.opened).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</b></div><div><span>${t.open?"In trade":"Lasted"}</span><b>${dur(t.opened,t.closed)}</b></div></div>
-  <h3>Why it opened</h3><p>${esc(t.why)}</p>${t.open&&t.sleeve!=="bot"?`<h3>When it closes</h3><p>${t.sleeve==="you"?"When you sell it (Wallet page), or when its stop loss is hit.":"When the trader you copy closes it, or when its stop loss is hit."}</p>`:t.open?`<h3>When it closes</h3><p>There's no fixed profit target. The bot rides the trend until the trend team votes to exit or the stop loss is hit.</p><h3>Risk profile</h3><div class="row" style="margin:0"><b>${esc(plabel(S.settings.mode))}</b><span class="small muted">applies to every bot trade</span><div class="spacer"></div><button class="small" onclick="riskSheet()">Change ▾</button></div>`:`<h3>Why it closed</h3><p>${esc(t.exit_reason)}.</p>`}
+  <h3>Why it opened</h3><p>${esc(t.why)}</p>${t.open&&t.sleeve!=="bot"?`<h3>When it closes</h3><p>${t.sleeve==="you"?"When you sell it (Wallet page), or when its stop loss is hit.":"When the trader you copy closes it, or when its stop loss is hit."}</p>`:t.open?`<h3>When it closes</h3><p>There's no fixed profit target. The bot rides the trend until the trend team votes to exit or the stop loss is hit.</p>${guardOf(t.coin)?`<h3>Risk check ${gChip(guardOf(t.coin))}</h3><p class="small muted" style="margin:0">${gAct(guardOf(t.coin))} at the last 4-hour close.</p>${gList(guardOf(t.coin))}`:""}<h3>Risk profile</h3><div class="row" style="margin:0"><b>${esc(plabel(S.settings.mode))}</b><span class="small muted">applies to every bot trade</span><div class="spacer"></div><button class="small" onclick="riskSheet()">Change ▾</button></div>`:`<h3>Why it closed</h3><p>${esc(t.exit_reason)}.</p>`}
   <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
 // ================= iPhone: Face ID / PIN and phone access
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");

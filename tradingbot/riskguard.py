@@ -187,9 +187,10 @@ class Verdict:
         return f"{head} · risk {self.score}/100 ({self.level})" + (f" · {bad[0]}" if bad else "")
 
     def to_dict(self) -> dict:
-        return {"action": self.action, "scale": round(self.scale, 3), "score": self.score, "level": self.level,
-                "reasons": [{"ok": ok, "text": t} for ok, t in self.reasons], "summary": self.summary(),
-                "numbers": self.numbers}
+        return {"action": self.action, "scale": round(float(self.scale), 3), "score": int(self.score), "level": self.level,
+                "reasons": [{"ok": bool(ok), "text": str(t)} for ok, t in self.reasons], "summary": self.summary(),
+                "numbers": {k: (None if v is None else float(v) if isinstance(v, (int, float)) or hasattr(v, "dtype") else v)
+                            for k, v in self.numbers.items()}}
 
 
 @dataclass
@@ -377,11 +378,14 @@ def _verdict(action, scale, p, book, liq_share, cost_r, reasons):
 
 
 def assess_book(book: Book, lim: RiskLimits, daily_used: float = 0.0, n_open: int = 0,
-                gross: float = 0.0) -> Verdict:
-    """0-100 score and plain reasons for the whole account."""
+                gross: float = 0.0, open_risk: float | None = None) -> Verdict:
+    """0-100 score and plain reasons for the whole account. open_risk: share of
+    the account lost if every OPEN stop hit from today's prices (includes giving
+    back profit already made); the score uses the larger of that and the heat."""
     reasons = []
     hc = lim.heat_cap or 0.10
-    reasons.append((book.heat <= hc, f"If every stop hit at once you'd lose about {book.heat:.1%} of the account"
+    reasons.append((book.heat <= hc + 1e-9, f"Trades are sized so that all stops hit at once would cost about "
+                    f"{book.heat:.1%} of the account, measured from entry"
                     + (f" (cap {lim.heat_cap:.1%})." if lim.heat_cap else ".")))
     if lim.beta_cap:
         reasons.append((abs(book.net_beta) <= lim.beta_cap, f"Market exposure {abs(book.net_beta):.1f}x "
@@ -390,10 +394,14 @@ def assess_book(book: Book, lim: RiskLimits, daily_used: float = 0.0, n_open: in
         reasons.append((True, f"Market exposure {abs(book.net_beta):.1f}x the account."))
     reasons.append((book.dd < book.kill_switch_dd * 0.5, f"{book.dd:.1%} below the best balance "
                     f"(the bot stops at -{book.kill_switch_dd:.0%})."))
+    if open_risk is not None and open_risk > book.heat + 0.005:
+        reasons.append((open_risk <= 0.10, f"From today's prices, if every open stop hit you'd lose about {open_risk:.1%} "
+                        "of the account: open trades in profit have further to fall back to their stops."))
     reasons.append((daily_used < 0.75, f"{daily_used:.0%} of today's loss limit used."))
     am, ar = account_mult(book, lim)
     reasons += ar
-    parts = [35 * min(1.0, book.heat / 0.10), 20 * min(1.0, abs(book.net_beta) / 3.0),
+    worst = max(book.heat, open_risk or 0.0)
+    parts = [35 * min(1.0, worst / 0.10), 20 * min(1.0, abs(book.net_beta) / 3.0),
              25 * min(1.0, book.dd / max(book.kill_switch_dd, 0.05)), 10 * min(1.0, daily_used),
              10 * min(1.0, book.losing_streak / 6)]
     sc = int(round(min(100.0, sum(parts))))

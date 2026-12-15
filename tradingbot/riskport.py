@@ -400,10 +400,10 @@ def verdicts_now(frames: dict, signals: dict, prof: RiskProfile, lim: G.RiskLimi
         scale = float(mult[j]) * am
         if lim.heat_cap > 0 or lim.beta_cap > 0:
             if g < 0.999:
-                v.reasons.append((False, f"Coins tend to fall together: all stops at once would cost "
+                v.reasons.append((False, f"Coins tend to fall together: at full size all stops at once would cost "
                                   f"{heat / g:.1%} of the account (cap {lim.heat_cap:.0%}), so every trade is cut to {g:.0%}."))
             else:
-                v.reasons.append((True, f"If every stop hit at once: about {heat:.1%} of the account"
+                v.reasons.append((True, f"All the bot's stops together, from entry: about {heat:.1%} of the account"
                                   + (f" (cap {lim.heat_cap:.0%})." if lim.heat_cap else ".")))
         v.scale = scale
         v.action = G.BLOCK if scale <= 0.05 else (G.ALLOW if scale >= 0.999 else G.SHRINK)
@@ -426,4 +426,5 @@ def verdicts_now(frames: dict, signals: dict, prof: RiskProfile, lim: G.RiskLimi
                book.kill_switch_dd, heat, nb, book.stats)
     gross = float(np.sum(np.abs(s) * np.nan_to_num(np.minimum(prof.risk_per_trade / np.where(sd > 0, sd, np.inf),
                                                                 prof.max_leverage)) * mult) * w)
-    return {"coins": out, "book": G.assess_book(b, lim, n_open=len(out), gross=gross)}
+    open_total = sum(float(x[0]) for x in (open_risk or {}).values()) if open_risk else None
+    return {"coins": out, "book": G.assess_book(b, lim, n_open=len(out), gross=gross, open_risk=open_total)}
