@@ -722,8 +722,14 @@ def watchdog_install(engine: Path = ROOT, home: Path | None = None, platform: st
     engine = Path(engine)
     if platform == "darwin":
         p = agent_path(home)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(agent_plist(engine))
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(agent_plist(engine))
+        except PermissionError:
+            raise RuntimeError(
+                "macOS won't let the bot write to your LaunchAgents folder: another app's installer made it "
+                "owned by the system. Fix it once: open Terminal, run  sudo chown $USER ~/Library/LaunchAgents  "
+                "and type your Mac password, then tap Turn on again.") from None
         _logs(engine)
         dom = _gui_domain()
         run(["launchctl", "bootout", f"{dom}/{LABEL}"], capture_output=True, timeout=20)
