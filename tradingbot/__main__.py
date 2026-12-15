@@ -6,6 +6,7 @@ Command line (optional):  python -m tradingbot <command>
 
   research            Download data, test every strategy at every risk level, make the report
   research --basket   Also test the memecoin / small-coin basket
+  daytest             V3 day-trading research (5m/15m, maker fees, walk-forward, pass gates)
   analyze BTC ETH     Read the market now: what the bot would do and how much it would risk
   basket              What the memecoin / small-coin basket strategy says right now
   paper               Trade with pretend money on live prices (runs until you stop it)
@@ -41,6 +42,11 @@ def main(argv=None):
     r.add_argument("--coins", nargs="+", default=["BTC", "ETH", "BNB", "SOL"])
     r.add_argument("--basket", action="store_true", help="also test memecoins / small coins")
     r.add_argument("--no-open", action="store_true", help="don't open the report in a browser")
+
+    dt = sub.add_parser("daytest", help="V3 day-trading research: writes reports/daytrade_v3.json + .md")
+    dt.add_argument("--coins", nargs="+", default=["BTC", "ETH", "SOL", "BNB"])
+    dt.add_argument("--timeframes", nargs="+", default=["5m", "15m"], choices=["5m", "15m"])
+    dt.add_argument("--no-baseline", action="store_true", help="skip the 4h swing bot comparison")
 
     a = sub.add_parser("analyze", help="what does the market look like right now?")
     a.add_argument("coins", nargs="*", help="default: the coins in your settings")
@@ -108,6 +114,14 @@ def main(argv=None):
         print(f"\nReport saved: {out}")
         if not args.no_open:
             webbrowser.open(Path(out).as_uri())
+    elif args.cmd == "daytest":
+        from .daytrade.runner import run_all as day_run, write_reports
+        print("V3 day-trading research (first run downloads 5-minute candles; takes a while)...")
+        out = day_run([c.upper() + "USDT" for c in args.coins], args.timeframes,
+                      baseline=not args.no_baseline)
+        j, m = write_reports(out)
+        print(f"\nSaved: {j}\n       {m}")
+        print("Something passed all gates." if out["any_passed"] else "Nothing passed all gates: research lab only.")
     elif args.cmd == "analyze":
         import pandas as pd
 
