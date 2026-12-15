@@ -496,3 +496,11 @@ def test_app_safety_gate_needs_every_check(monkeypatch):
     assert "disk" in gate()[1]
     monkeypatch.setattr(A.SH, "disk_free", lambda root: 10 ** 12)
     assert gate() == (True, "All checks passed.")
+
+
+def test_watchdog_mac_folder_not_writable_explains_fix(tmp_path, monkeypatch):
+    def deny(*a, **k):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(SH.Path, "write_text", deny)
+    with pytest.raises(RuntimeError, match="sudo chown"):
+        SH.watchdog_install(tmp_path, home=tmp_path / "h", platform="darwin", run=Runner())
