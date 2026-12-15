@@ -567,6 +567,19 @@ body:not(.mode-real) .only-real,body.mode-real .only-paper{display:none!importan
 .aochip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer;white-space:nowrap;color:var(--ink2)}
 .aochip.on{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
 @media (max-width:760px){.aochip{display:none}}
+.riskchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);cursor:pointer;white-space:nowrap;color:var(--ink2)}
+.riskchip i{width:7px;height:7px;border-radius:50%;background:var(--good)}.riskchip.r2 i{background:var(--accent)}.riskchip.r3 i{background:var(--amber)}.riskchip.r4 i{background:var(--bad)}
+.riskchip.r4{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+@media (max-width:760px){.riskchip .rt{display:none}}
+.profgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px}
+.prof{text-align:left;padding:14px;border:1px solid var(--line2);border-radius:16px;background:var(--soft);display:flex;flex-direction:column;gap:4px;cursor:pointer;color:inherit;font:inherit}
+.prof:hover{border-color:var(--ink3,var(--line2))}.prof.sel{border-color:var(--fill);box-shadow:inset 0 0 0 1px var(--fill)}
+.prof .pt{display:flex;align-items:center;gap:8px;font-weight:650}.prof .pt i{width:8px;height:8px;border-radius:50%;background:var(--good)}.prof.r2 .pt i{background:var(--accent)}.prof.r3 .pt i{background:var(--amber)}.prof.r4 .pt i{background:var(--bad)}
+.prof .pt em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--good)}
+.prof dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px}.prof dt{color:var(--muted,var(--ink2));white-space:nowrap}.prof dd{margin:0}
+.atrisk .kv .eur{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--muted,var(--ink2));margin-top:2px}.atrisk .kv .rd{display:block;margin:6px 0 0;text-transform:none;letter-spacing:0;margin-top:6px;font-size:11.5px;line-height:1.35;color:var(--muted,var(--ink2))}
+.rnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12.5px}
+.rbtn{margin-top:8px}
 .tgl{position:relative;width:52px;height:31px;border-radius:999px;background:var(--line2);border:0;padding:0;cursor:pointer;flex:none;transition:background .25s var(--ease)}
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
 .tgl.on{background:var(--good)}.tgl.on::after{transform:translateX(21px)}.tgl.busy{opacity:.6;pointer-events:none}
@@ -750,7 +763,8 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div class="spacer"></div>
   <button class="updpill" id="updPill" onclick="showUpdate()" title="A new version of the bot is ready">Update available</button>
   <span class="phonebadge" title="You're viewing the bot from your phone">iPhone</span>
-  <div class="modesw" id="modeSw" title="Which money the bot trades: Paper (pretend) or Real (Bybit)"><span class="ind"></span><button data-m="paper">Paper</button><button data-m="real">Real</button></div>
+  <div class="modesw" id="modeSw" title="Which money the bot trades: Simulated or Real (Bybit)"><span class="ind"></span><button data-m="paper">Simulated</button><button data-m="real">Real</button></div>
+  <span class="riskchip" id="riskChip" onclick="riskSheet()" title="Your risk profile and what is at risk right now"><i></i><span id="riskChipT">Risk</span></span>
   <span class="pill load" id="dataPill" title="" data-go="settings:sources"><i></i><span>Connecting</span></span>
   <span class="netchip" id="netChip" onclick="netPop(event)" title="Internet on the bot's computer: ping, download and upload"><svg id="netSpark" width="44" height="16" viewBox="0 0 44 16"></svg><span class="nms" id="netMs">– ms</span><span class="nsd" id="netSd"></span></span>
   <span class="aochip" id="aoChip" onclick="aoPop(event)" title="Always on: keep the Mac awake, even with the lid closed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span id="aoChipT">Always on</span></span>
@@ -806,7 +820,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div class="hstats">
     <div data-go="day" title="Open today's journal"><span>Today</span><b class="num" id="hToday">-</b><small class="num" id="hTodayAmt"></small></div>
     <div data-go="account" title="Open your profile"><span>Since you started</span><b class="num" id="hTotal">-</b><small class="num" id="hTotalAmt"></small></div>
-    <div data-go="account:balance" title="Open your balance"><span>Balance</span><b class="num" id="hBal">-</b><small id="hMode">Paper money</small></div>
+    <div data-go="account:balance" title="Open your balance"><span>Balance</span><b class="num" id="hBal">-</b><small id="hMode">Simulated money</small></div>
   </div>
   <h3>Your last 7 days <span class="muted small" style="font-weight:400">· click a day to see what happened</span></h3>
   <div class="week" id="hWeek"></div>
@@ -821,7 +835,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <h2>Quick trade <span class="hint">tap a coin to buy or sell it</span></h2>
   <div class="qchips" id="qChips"></div>
   <div class="row" style="margin-top:10px;gap:8px"><button class="primary" onclick="quickTrade()">Buy a coin</button><button onclick="go('wallet:wallet')">Sell from my coins</button></div>
-  <p class="small muted only-paper" style="margin:8px 0 0">Paper: your own pretend wallet, separate from the bot.</p>
+  <p class="small muted only-paper" style="margin:8px 0 0">Simulated: your own wallet, separate from the bot.</p>
   <p class="small muted only-real" style="margin:8px 0 0">Real money on Bybit. From the phone, buying needs Face ID or your PIN.</p>
 </section>
 <section data-page="home" data-panel="bot" class="wide">
@@ -841,12 +855,12 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 <section data-page="home" data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
   <h2>Getting started</h2>
   <div class="welcome">
-    <div class="only-paper"><span class="n">1</span><b style="display:inline">Paper trading is on</b><div class="small muted">The bot trades <span id="wMoney">1,000</span> pretend USDT with real prices. No real money is used.</div></div>
+    <div class="only-paper"><span class="n">1</span><b style="display:inline">Simulated trading is on</b><div class="small muted">The bot trades <span id="wMoney">1,000</span> virtual USDT with real prices. No real money is used.</div></div>
     <div class="only-real"><span class="n">1</span><b style="display:inline">Real money is on</b><div class="small muted">The bot trades your Bybit account, with your daily loss limit and a stop loss on every trade.</div></div>
     <div><span class="n">2</span><b style="display:inline">It acts every 4 hours</b><div class="small muted">Next candle closes in <b id="wNext" style="display:inline">-</b>. Leave this window and the bot's terminal open.</div></div>
-    <div><span class="n">3</span><b style="display:inline">Pick your style</b><div class="small muted">Set the risk mode, coins and daily max loss in Controls below. Safe is a good start.</div></div>
-    <div class="only-paper"><span class="n">4</span><b style="display:inline">Real money later</b><div class="small muted">After 2-4 weeks of paper results, practise on Bybit with fake money first (Settings › Exchange &amp; keys).</div></div>
-    <div class="only-real"><span class="n">4</span><b style="display:inline">Switch back any time</b><div class="small muted">Press Paper at the top to go back to pretend money. Open trades on Bybit keep their stop losses.</div></div>
+    <div><span class="n">3</span><b style="display:inline">Pick your style</b><div class="small muted">Choose a risk profile and your coins in Controls below. Conservative is a good start.</div></div>
+    <div class="only-paper"><span class="n">4</span><b style="display:inline">Real money later</b><div class="small muted">After 2-4 weeks of simulated results, practise on Bybit with virtual funds first (Settings › Exchange &amp; keys).</div></div>
+    <div class="only-real"><span class="n">4</span><b style="display:inline">Switch back any time</b><div class="small muted">Press Simulated at the top to go back to virtual funds. Open trades on Bybit keep their stop losses.</div></div>
   </div>
   <div class="row" style="margin-top:12px"><button class="ghost small" onclick="hideWelcome()">Got it, hide this</button></div>
 </section>
@@ -884,7 +898,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 <section data-page="status" data-panel="today" class="wide">
   <h2>Today <span class="hint" id="nextBar"></span></h2>
   <div class="lights">
-    <div class="light"><div class="dot amber" id="dotPaper"></div><div><b>Paper money today</b><div class="big num" id="todayPaper"><span class="skel">&nbsp;</span></div></div></div>
+    <div class="light"><div class="dot amber" id="dotPaper"></div><div><b>Simulated money today</b><div class="big num" id="todayPaper"><span class="skel">&nbsp;</span></div></div></div>
     <div class="light"><div class="dot amber" id="dotLive"></div><div><b>Real money today</b><div class="big" id="todayLive">Off</div></div></div>
     <div class="light"><div class="dot amber" id="dotMarket"></div><div><b>Market conditions</b><div id="marketText" class="muted"><span class="skel">&nbsp;</span></div></div></div>
   </div>
@@ -895,7 +909,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div id="profileBox"><p class="muted">Loading your profile…</p></div>
 </section>
 <section data-page="account" data-panel="balance">
-  <h2>Balance <span class="hint">paper account</span></h2>
+  <h2>Balance <span class="hint">simulated account</span></h2>
   <div class="big num" id="bal"><span class="skel">&nbsp;</span></div>
   <div class="row"><span id="balChange" class="muted small"></span></div>
   <div class="chartbox" id="chartbox"><svg id="chart" viewBox="0 0 400 150" width="100%" height="150" preserveAspectRatio="none"></svg><div class="tip" id="tip"></div></div>
@@ -904,7 +918,10 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 </section>
 
 <section data-page="account" data-panel="risk">
-  <h2>Today's risk <span class="hint">compared with your limits</span></h2>
+  <h2>Risk right now <span class="hint" id="riskHint">your profile, open trades and limits</span></h2>
+  <div id="riskNow"></div>
+  <div class="row" style="margin:6px 0 0"><button class="small" onclick="riskSheet()">Change risk profile</button></div>
+  <h3>Today's loss limit</h3>
   <div class="row" style="margin:0;align-items:baseline"><span class="mid num" id="limUsed">0%</span><span class="muted small">of today's loss limit used</span></div><div class="small muted" id="limRoom"></div>
   <div class="bar risk"><div id="limBar" style="width:0"></div></div>
   <div id="targetBox" style="display:none;margin-top:10px"><span class="small muted">Profit target reached</span> <b id="tgtPct">0%</b><div class="bar full"><div id="tgtBar" style="width:0"></div></div></div>
@@ -938,9 +955,9 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div class="row"><b>Money</b><div class="spacer"></div><button id="liveBtn" class="primary">Switch to Real</button></div>
   <div class="row" style="margin-top:8px"><b>Emergency</b><span class="small muted">closes real trades, real money OFF, bot paused</span><div class="spacer"></div><button class="danger" onclick="panicAsk()">Stop everything</button></div>
   <div class="small muted" id="liveMsg"></div>
-  <div class="row" style="margin-top:12px"><b>Risk mode</b></div>
-  <div class="seg" id="modeSeg"></div>
-  <div class="small muted" id="modeHelp"></div>
+  <div class="row" style="margin-top:12px"><b>Risk profile</b><span class="small muted">applies to every coin from the next check</span></div>
+  <div class="profgrid" id="modeSeg"></div>
+  <div class="small muted" id="modeHelp" style="margin-top:8px"></div>
   <div class="row" style="margin-top:12px"><b>Coins</b> <span class="muted small">click to add/remove</span><div class="spacer"></div><button class="small" onclick="openPicker()">Search coins ▾</button></div>
   <div class="coins" id="coinChips"></div>
   <div class="field"><label>Max money</label><input id="f_max_money" type="number" min="10">
@@ -962,7 +979,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 
 <section data-page="journal" data-panel="calendar">
   <h2>Green and red days</h2>
-  <div class="tabs"><button class="sel" data-cal="paper">Paper</button><button data-cal="live">Real</button></div>
+  <div class="tabs"><button class="sel" data-cal="paper">Simulated</button><button data-cal="live">Real</button></div>
   <div class="cal" id="cal"></div>
   <div class="small muted" id="calInfo" style="margin-top:6px"></div>
   <div class="src" data-src="account"></div>
@@ -970,13 +987,13 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 
 <section data-page="achievements" data-panel="achievements" class="wide">
   <h2>Achievements and goals</h2>
-  <div class="tabs"><button class="sel" data-ach="paper">Paper money</button><button data-ach="real">Real money</button><button data-ach="goals">My goals</button></div>
+  <div class="tabs"><button class="sel" data-ach="paper">Simulated money</button><button data-ach="real">Real money</button><button data-ach="goals">My goals</button></div>
   <div class="ach" id="achList"></div>
   <div id="goalForm" style="display:none" class="row">
     <input id="g_name" placeholder="Goal name" style="width:150px">
     <select id="g_type"><option value="profit_pct">Grow balance by %</option><option value="green_days">Number of green days</option><option value="balance">Reach a balance of</option><option value="green_streak">Green days in a row</option></select>
     <input id="g_target" type="number" placeholder="Target" style="width:90px">
-    <select id="g_cat"><option value="paper">Paper</option><option value="real">Real</option></select>
+    <select id="g_cat"><option value="paper">Simulated</option><option value="real">Real</option></select>
     <button class="primary" onclick="addGoal()">Add goal</button>
   </div>
   <div class="src" data-src="account"></div>
@@ -1014,7 +1031,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div id="aiHome" class="small muted">Loading...</div>
 </section>
 <section data-page="ai" data-panel="ai" class="wide">
-  <h2>AI day-trader <span class="chip" style="background:var(--soft);border:1px solid var(--line)">V2 · PAPER ONLY</span><span class="hint">fake money, real prices. It has to pass the lab before it ever touches real money</span></h2>
+  <h2>AI day-trader <span class="chip" style="background:var(--soft);border:1px solid var(--line)">V2 · PAPER ONLY</span><span class="hint">virtual funds, real prices. It has to pass the lab before it ever touches real money</span></h2>
   <div id="aiVerdict"></div>
 </section>
 <section data-page="ai" data-panel="aisee" class="wide">
@@ -1082,12 +1099,12 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div id="set_awake" style="display:none"><div id="awakeBox"><p class="muted">Loading…</p></div></div>
   <div id="set_exchange" style="display:none">
     <div class="field"><label>Exchange</label><select id="x_exchange"><option value="bybit">Bybit (global)</option><option value="bybit_eu">Bybit EU</option></select>
-      <label>Exchange money</label><select id="x_testnet"><option value="true">Practice (fake money on Bybit)</option><option value="false">REAL money</option></select>
+      <label>Exchange money</label><select id="x_testnet"><option value="true">Practice (virtual funds on Bybit)</option><option value="false">REAL money</option></select>
       <label>Practice type</label><select id="x_practice"><option value="demo">Demo trading (inside your Bybit account)</option><option value="testnet">Testnet site (testnet.bybit.com)</option></select>
       <label>When switched off</label><select id="x_close"><option value="false">Keep open trades (with stops)</option><option value="true">Close all trades</option></select></div>
     <button onclick="saveExchange()">Save exchange settings</button>
-    <p class="small muted" style="margin-top:14px">Paper mode needs no key at all. Keys are only for trading on Bybit itself: a <b>practice key</b> (fake money) and a <b>real-money key</b>. Keys stay in a file on this computer only, and the bot refuses any key that can withdraw.</p>
-    <h3 style="font-size:14px;margin-top:14px">Practice key (fake money) <span class="muted small" id="keyStateP"></span></h3>
+    <p class="small muted" style="margin-top:14px">Simulated mode needs no key at all. Keys are only for trading on Bybit itself: a <b>practice key</b> (virtual funds) and a <b>real-money key</b>. Keys stay in a file on this computer only, and the bot refuses any key that can withdraw.</p>
+    <h3 style="font-size:14px;margin-top:14px">Practice key (virtual funds) <span class="muted small" id="keyStateP"></span></h3>
     <div class="field"><label>API key</label><input id="kp_key" autocomplete="off"><label>API secret</label><input id="kp_secret" type="password" autocomplete="off"></div>
     <div class="row"><button class="primary" onclick="saveKeys('practice',this)">Save practice key</button><button onclick="testKey('practice',this)">Test</button></div>
     <h3 style="font-size:14px;margin-top:18px">Real-money key <span class="muted small" id="keyState"></span></h3>
@@ -1107,7 +1124,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div id="set_tools" style="display:none">
     <div class="row"><button onclick="post('/api/research',{}).then(r=>toast(r.message))">Run all tests (backtests)</button>
       <a class="btn" href="/report" target="_blank">Open results report</a></div>
-    <div class="row"><button onclick="if(confirm('Start a fresh paper account with your current settings?')){const b={};secure(b).then(ok=>ok&&post('/api/paper_reset',b).then(r=>toast(r.message)))}">Start fresh paper account</button></div>
+    <div class="row"><button onclick="if(confirm('Start a fresh simulated account with your current settings?')){const b={};secure(b).then(ok=>ok&&post('/api/paper_reset',b).then(r=>toast(r.message)))}">Start fresh simulated account</button></div>
     <div class="small muted" id="researchState"></div>
   </div>
 </section>
@@ -1168,15 +1185,37 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coins",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
-const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
+const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coins",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Risk right now",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const RLVL={safe:1,balanced:2,aggressive:3,extreme:4};
+const PLABEL={safe:"Conservative",balanced:"Standard",aggressive:"Growth",extreme:"Maximum Growth"};
+const plabel=k=>((S&&S.profiles&&S.profiles[k])||{}).label||PLABEL[k]||cap(k);
+const usd=(v,r)=>`${fmt(v)} USDT${r?`<em class="eur">≈ €${fmt(v*r)}</em>`:""}`;
+function profCards(){const cur=S.settings.mode;return Object.values(S.profiles||{}).map(p=>`<button class="prof r${RLVL[p.key]} ${p.key===cur?"sel":""}" onclick="setMode('${p.key}')" aria-pressed="${p.key===cur}">
+  <span class="pt"><i></i>${esc(p.label)}${p.key===cur?"<em>✓ Active</em>":""}</span><span class="small muted">${esc(p.tagline)}</span>
+  <dl>${Object.entries(p.lines).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></button>`).join("")}
+function riskHTML(){const k=S.risk;if(!k)return"";const r=k.eur,pc=v=>(v*100).toFixed(v*100<1?2:1).replace(/\.0$/,"")+"%";
+  return `<div class="atrisk"><div class="kv">
+   <div><span>Risk per trade</span><b class="num">${usd(k.per_trade,r)}</b><p class="rd">${pc(k.per_trade_pct)} of each coin's share (${fmt(k.share)} USDT) ≈ ${pc(k.per_trade_account_pct)} of the account</p></div>
+   <div><span>Total exposure</span><b class="num">${usd(k.in_trades,r)}</b><p class="rd">${k.open} open trade${k.open===1?"":"s"} · ${fmt(k.exposure)}x your balance</p></div>
+   <div><span>Worst case now</span><b class="num ${k.at_risk>0?"neg":""}">${usd(k.at_risk,r)}</b><p class="rd">if every open stop loss hits · ${pc(k.at_risk_pct)} of the balance${k.no_stop?` · ✕ ${k.no_stop} without a stop loss (counted in full)`:""}</p></div>
+   <div><span>Worst case, fully invested</span><b class="num">${usd(k.worst_full,r)}</b><p class="rd">all ${k.coins} coins in trades, every stop hit at once · ≈ ${pc(k.worst_full_pct)} of ${fmt(k.money,0)} USDT</p></div>
+   <div><span>Daily loss cap</span><b class="num">${usd(k.daily_cap,r)}</b><p class="rd">-${pc(k.daily_cap_pct)}: the bot closes everything and waits for tomorrow</p></div>
+  </div>
+  <div class="rnote">With ${k.coins} coins, “${pc(k.per_trade_pct)} risk per trade” means ${pc(k.per_trade_pct)} of <b>each coin's share</b>, not of the whole account. If every stop hit at the same time you would lose about <b>${pc(k.worst_full_pct)} of the whole account</b> (${fmt(k.worst_full)} USDT${r?`, ≈ €${fmt(k.worst_full*r)}`:""}), plus fees.</div></div>`}
+function renderRisk(){const k=S.risk;if(!k)return;const c=$("riskChip");c.className="riskchip r"+(RLVL[k.key]||1);
+  $("riskChipT").innerHTML=`${esc(k.label)}<span class="rt"> · ${fmt(k.at_risk)} USDT at risk</span>`;
+  c.title=`Risk profile: ${k.label}. Worst case now: ${fmt(k.at_risk)} USDT if every open stop hits. Tap for details.`;
+  $("riskHint").textContent=`${k.label} profile · ${k.where==="simulated"?"simulated account":k.where==="practice"?"Bybit practice account":"REAL money on Bybit"}`;
+  setHTML($("riskNow"),riskHTML());if($("modal").classList.contains("show")&&$("riskSheetBody"))$("riskSheetBody").innerHTML=riskHTML()+`<h3>Choose a profile</h3><div class="profgrid">${profCards()}</div>`}
+function riskSheet(){if(!S||!S.risk)return;modal(`<div class="hdate">Risk</div><h2>${esc(S.risk.label)} profile</h2><div id="riskSheetBody">${riskHTML()}<h3>Choose a profile</h3><div class="profgrid">${profCards()}</div></div>
+  <p class="small muted">One profile runs every coin. A change applies from the bot's next check; open trades keep their current stop losses.</p><div class="row" style="margin-top:12px"><div class="spacer"></div><button onclick="closeModal()">Done</button></div>`)}
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
 async function post(u,b){let r;try{r=await fetch(u,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){return {ok:false,message:"Couldn't reach the bot. Is it still running?"}}
   try{return await r.json()}catch(e){return {ok:false,message:`The bot answered with an error (${r.status}). Try again, or restart the bot.`}}}
 function toast(t,kind){if(!t)return;kind=kind||(/achievement|unlocked/i.test(t)?"trophy":/fail|error|couldn|can't|not |missing|refus/i.test(t)?"bad":/saved|done|on\b|started|good|updated|loading again/i.test(t)?"good":"info");
   const d=document.createElement("div");d.className="toast "+kind;
-  d.innerHTML=`<span class="ic">${{good:"✓",bad:"!",trophy:"🏆",info:"i"}[kind]}</span><div>${esc(t)}</div><span class="tbar"></span>`;
+  d.innerHTML=`<span class="ic">${{good:"✓",bad:"✕",trophy:"🏆",info:"i"}[kind]}</span><div>${esc(t)}</div><span class="tbar"></span>`;
   $("toasts").appendChild(d);while($("toasts").children.length>4)$("toasts").firstChild.remove();
   setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),400)},6000)}
 // --- motion helpers
@@ -1219,7 +1258,7 @@ function render(){try{renderWW();renderUpd();renderQuick();renderAo();renderAI()
   const s=S.settings, p=S.paper||{}, a=p.account||{};
   if(firstLoad){applyUI(S.ui);fillDrawer();firstLoad=false}
   $("greet").textContent=greet(s.your_name);
-  $("subline").textContent=`${s.mode[0].toUpperCase()+s.mode.slice(1)} mode · ${s.coins.join(", ")} · ${s.paused?"⏸ Paused":"Running"}${p.updated?" · updated "+localTime(p.updated):""}`;
+  $("subline").textContent=`${plabel(s.mode)} profile · ${s.coins.join(", ")} · ${s.paused?"⏸ Paused":"Running"}${p.updated?" · updated "+localTime(p.updated):""}`;
   const D=S.data||{state:"loading"},pill=$("dataPill");
   pill.className="pill "+({ok:"ok",error:"err",loading:"load"}[D.state]||"load");
   pill.querySelector("span").textContent={ok:"Live prices",error:"Offline",loading:"Getting prices"}[D.state]||"Connecting";
@@ -1247,17 +1286,17 @@ function render(){try{renderWW();renderUpd();renderQuick();renderAo();renderAI()
   $("targetBox").style.display=s.profit_target>0?"":"none";
   if(s.profit_target>0){const r=Math.max(0,(a.today_pct||0))/(s.profit_target/100);$("tgtPct").textContent=Math.round(r*100)+"%";$("tgtBar").style.width=Math.min(100,r*100)+"%"}
   countTo($("inTrades"),a.in_trades||0,v=>fmt(v));countTo($("atRisk"),a.at_risk||0,v=>fmt(v));
-  const h=a.history||{};$("histRisk").textContent=h.worst_drop!=null?`In the tests, this mode's worst drop was ${pct(h.worst_drop,0)}${h.bad_day!=null?`; 1 day in 100 was ${pct(h.bad_day,1)} or worse`:""}. Expect something like that at some point.`:"";
+  const h=a.history||{};$("histRisk").textContent=h.worst_drop!=null?`In historical tests, this profile's worst drop was ${pct(h.worst_drop,0)}${h.bad_day!=null?`; 1 day in 100 was ${pct(h.bad_day,1)} or worse`:""}. Expect something like that at some point.`:"";
   // trades
   const rows=[];
-  (p.positions||[]).forEach(t=>rows.push(`<tr><td>Paper</td><td>${esc(t.coin)}</td><td>${t.side.toUpperCase()}</td><td>${fmt(t.value)}</td><td>${fmt(t.leverage)}x</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${fmt(t.at_risk)} (${fmt(t.at_risk_pct)}%)</td><td><span class="chip ${t.label.split(" ")[0]}">${t.label}</span></td></tr>`));
+  (p.positions||[]).forEach(t=>rows.push(`<tr><td>Simulated</td><td>${esc(t.coin)}</td><td>${t.side.toUpperCase()}</td><td>${fmt(t.value)}</td><td>${fmt(t.leverage)}x</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${fmt(t.at_risk)} (${fmt(t.at_risk_pct)}%)</td><td><span class="chip ${t.label.split(" ")[0]}">${t.label}</span> <button class="small" onclick="riskSheet()" title="Change the risk profile">${esc(plabel(S.settings.mode))} ▾</button></td></tr>`));
   (live.positions||[]).forEach(t=>rows.push(`<tr><td>${live.testnet?"Testnet":"REAL"}</td><td>${esc(t.coin)}</td><td>${t.qty>0?"LONG":"SHORT"}</td><td>${fmt(Math.abs(t.qty)*t.price)}</td><td>-</td><td>${price(t.entry)}</td><td>${price(t.price)}</td><td>${t.stop?price(t.stop):"-"}</td><td>${t.stop?fmt(Math.abs(t.qty)*Math.abs(t.price-t.stop)):"-"}</td><td></td></tr>`));
   setHTML($("tradesBody"),rows.join("")||emptyRow(10,"🌙",p.balance==null?"Trades show up here once prices load.":"No open trades. The bot is waiting for a clear trend."));
   // controls
-  $("liveBtn").textContent=live.enabled?"Switch to Paper":"Switch to Real";$("liveBtn").className=live.enabled?"":"primary";
+  $("liveBtn").textContent=live.enabled?"Switch to Simulated":"Switch to Real";$("liveBtn").className=live.enabled?"":"primary";
   $("liveMsg").textContent=(live.message||"")+` (${s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit"}, ${s.live_testnet?"testnet practice":"real money"})`;
-  $("modeSeg").innerHTML=Object.keys(MODES).map(m=>`<button class="${m===s.mode?"sel":""}" onclick="setMode('${m}')">${cap(m)}</button>`).join("");
-  $("modeHelp").textContent=MODES[s.mode];
+  setHTML($("modeSeg"),profCards());
+  $("modeHelp").textContent=s.risk_per_trade>0||s.kill_switch>0?"You have custom overrides in Settings (risk per trade or kill switch). Picking a profile resets them.":"";renderRisk();
   const favs=S.ui.favorites||[];const all=[...new Set([...favs,...s.coins])];
   $("coinChips").innerHTML=all.map(c=>`<span class="coin ${s.coins.includes(c)?"sel":""}" onclick="toggleCoin('${esc(c)}')">${favs.includes(c)?"★ ":""}${esc(c)}</span>`).join("");
   if(document.activeElement.tagName!=="INPUT"){["max_money","daily_max_loss","profit_target"].forEach(k=>$("f_"+k).value=s[k])}
@@ -1328,7 +1367,7 @@ function renderSettings(){
   const s=S.settings,ex=S.explain;const skip=["live_enabled","telegram_token","telegram_chat_id","live_exchange","live_testnet","live_close_on_off"];
   $("set_all").innerHTML=Object.keys(ex).filter(k=>!skip.includes(k)).map(k=>{let v=s[k];let input;
     if(typeof v==="boolean")input=`<select data-k="${k}"><option value="true" ${v?"selected":""}>Yes</option><option value="false" ${!v?"selected":""}>No</option></select>`;
-    else if(k==="mode")input=`<select data-k="mode">${Object.keys(MODES).map(m=>`<option value="${m}" ${m===v?"selected":""}>${cap(m)}</option>`).join("")}</select>`;
+    else if(k==="mode")input=`<select data-k="mode">${Object.keys(RLVL).map(m=>`<option value="${m}" ${m===v?"selected":""}>${esc(plabel(m))}</option>`).join("")}</select>`;
     else input=`<input data-k="${k}" value="${esc(Array.isArray(v)?v.join(" "):v)}">`;
     return `<div class="field"><label>${cap(k.replace(/_/g," "))}</label>${input}<span class="help">${esc(ex[k])}</span></div>`}).join("")+`<button class="primary" onclick="saveAll()">Save settings</button>`;
   $("x_exchange").value=s.live_exchange;$("x_testnet").value=String(s.live_testnet);$("x_practice").value=s.live_practice||"demo";$("x_close").value=String(s.live_close_on_off);
@@ -1337,11 +1376,11 @@ function renderSettings(){
 // ----- bot hero
 function renderBot(){const a=S.activity||{state:"busy",title:"Starting",lines:[]};
   const b=$("startBtn");b.className="startbtn "+a.state;
-  $("startLbl").innerHTML=a.state==="stopped"?"Start<small>paper trading</small>":a.state==="running"?"Running<small>tap to stop</small>":a.state==="error"?"Waiting<small>tap to stop</small>":"Starting<small>one moment</small>";
+  $("startLbl").innerHTML=a.state==="stopped"?"Start<small>simulated trading</small>":a.state==="running"?"Running<small>tap to stop</small>":a.state==="error"?"Waiting<small>tap to stop</small>":"Starting<small>one moment</small>";
   $("botTitle").textContent=a.title;
   const st={running:"is-running",busy:"is-busy",error:"is-error",stopped:"is-stopped"}[a.state]||"is-busy";
   $("runCard").className="runcard "+st;$("runChip").className="runchip "+st;
-  const mode=(S.home||{}).mode==="real"?((S.home||{}).testnet?"Testnet":"Real money"):"Paper";
+  const mode=(S.home||{}).mode==="real"?((S.home||{}).testnet?"Testnet":"Real money"):"Simulated";
   $("runTitle").textContent=a.state==="running"?"Running":a.state==="stopped"?"Stopped":a.state==="error"?"Waiting for prices":"Starting";
   $("runChip").querySelector("span").textContent=$("runTitle").textContent;
   $("runAct").textContent=a.state==="stopped"?"Start":"Stop";$("runAct").className="rbtn"+(a.state==="stopped"?" primary":"");
@@ -1356,7 +1395,7 @@ function srcInfo(key){const p=S.paper||{};
   if(key==="prices"){const srcs=[...new Set(Object.values(p.sources||{}).filter(Boolean))].map(FEEDNAME);
     const lc=p.last_candle?new Date(new Date(p.last_candle).getTime()+4*3600e3):null;
     return {ts:p.updated?Date.parse(p.updated):null,what:"Prices",source:srcs.join(", ")||"-",extra:lc?`latest 4-hour candle closed ${lc.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`:""}}
-  if(key==="account")return {ts:p.updated?Date.parse(p.updated):null,what:"Account",source:"your paper account on this computer"+(S.live&&S.live.enabled?" + Bybit":"")};
+  if(key==="account")return {ts:p.updated?Date.parse(p.updated):null,what:"Account",source:"your simulated account on this computer"+(S.live&&S.live.enabled?" + Bybit":"")};
   if(key==="traders"){const f=(S.feeds||[]).find(x=>x.key==="hyperliquid");return {ts:f&&f.last_ok?f.last_ok*1000:null,what:"Traders",source:"Hyperliquid public API",extra:"server refreshes every 5 min"}}
   if(key==="scan"){const ok=(S.feeds||[]).filter(f=>["binance","bybit","okx","kucoin","gate","kraken","coinbase","mexc","coingecko"].includes(f.key)&&f.status==="ok").map(f=>f.name);
     return {ts:S.scan&&S.scan.updated?Date.parse(S.scan.updated):null,what:"Scan",source:ok.join(", ")||"-",extra:"full re-scan every 30 min"}}
@@ -1365,7 +1404,7 @@ function srcInfo(key){const p=S.paper||{};
 function renderSrc(){document.querySelectorAll(".src[data-src]").forEach(el=>{const i=srcInfo(el.dataset.src);
   const html=`<span><span class="live" data-age="${i.ts||""}"></span>${i.ts?`${i.what} updated <b>${exact(i.ts)}</b> · <span data-ago="${i.ts}">${ago(i.ts)}</span>`:`${i.what}: not loaded yet`}</span><span>Source: <b>${esc(i.source)}</b></span>${i.extra?`<span>${esc(i.extra)}</span>`:""}`;
   if(el._h!==html){const changed=el._h&&el._ts!==i.ts;el._h=html;el._ts=i.ts;el.innerHTML=html;if(changed){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}})}
-let runState="busy",runMode="Paper";
+let runState="busy",runMode="Simulated";
 function tickClock(){const nc0=nextCandle();if($("runSub"))$("runSub").textContent=runState==="running"?`Next check ${nc0.at.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M$/i,m=>m.trim().toLowerCase())}`:runState==="stopped"?`${runMode} · press Start`:"One moment";
   document.title=`${{running:"● ",stopped:"○ ",error:"! "}[runState]||""}${PAGE_NAMES[page]||"Home"} · Trading Bot`;document.querySelectorAll("[data-ago]").forEach(e=>{const t=+e.dataset.ago;e.textContent=ago(t||null)});
   document.querySelectorAll(".live[data-age]").forEach(e=>{const t=+e.dataset.age;const s=t?(Date.now()-t)/1000:1e9;e.className="live"+(s<5*3600?"":s<9*3600?" old":" dead")});
@@ -1418,7 +1457,7 @@ function openApplyCoins(top20){const cur=S.settings.coins;let next;
   modal(`<h2>${top20?"Trade the top 20 coins?":"Apply your coin changes?"}</h2>
    ${added.length?`<p><b class="pos">Adding ${added.length}:</b> ${added.map(esc).join(", ")}</p>`:""}${removed.length?`<p><b class="neg">Removing ${removed.length}:</b> ${removed.map(esc).join(", ")}</p>`:""}
    <p>You'll trade <b>${next.length} coins</b>, about <b>${fmt(each,0)} USDT</b> each (your ${fmt(S.settings.max_money,0)} USDT limit is split evenly).</p>
-   <p class="small muted">Paper trading restarts with the new list, so the current paper results are cleared. ${S.settings.live_enabled?"Real-money trading picks up the new coins on its next check. ":""}Nothing is bought just by adding a coin: the bot only trades when its trend team says so.</p>
+   <p class="small muted">Simulated trading restarts with the new list, so the current simulated results are cleared. ${S.settings.live_enabled?"Real-money trading picks up the new coins on its next check. ":""}Nothing is bought just by adding a coin: the bot only trades when its trend team says so.</p>
    <div class="row"><button class="primary" id="coinApplyBtn" onclick="applyCoins(this)">Yes, apply</button><div class="spacer"></div><button onclick="closeModal()">Cancel</button></div>`)}
 async function applyCoins(btn){const r=await busy(btn,()=>post("/api/coins",window._coinApply||{}));
   if(r.ok){coinPlan={add:[],remove:[]};renderCoinBar();toast("✓ "+r.message,"good")}else toast(r.message||"That didn't work.","bad");closeModal();await refresh();if(page==="scanner")loadScan()}
@@ -1514,26 +1553,26 @@ window.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)*2||
 let tx=null,ty=null;
 window.addEventListener("touchstart",e=>{if(e.target.closest(".tablewrap,.cal,.modal,.drawer"))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 window.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>80&&Math.abs(dy)<60)stepPage(dx<0?1:-1)},{passive:true});
-// ================= Paper / Real switch
+// ================= Simulated / Real switch
 function renderMode(){const h=S.home||{},real=h.mode==="real";document.body.classList.toggle("mode-real",real);document.body.classList.toggle("testnet",real&&h.testnet);
   document.querySelectorAll("#modeSw button").forEach(b=>b.classList.toggle("sel",b.dataset.m===(real?"real":"paper")));moveInd($("modeSw"));
-  $("modeSw").title=real?(h.testnet?"Bybit with PRACTICE (fake) money":"REAL money on Bybit"):"Paper money: pretend money, real prices";
-  const mt=$("modeTag");mt.textContent=real?(h.testnet?"Practice (Demo)":"Real money"):"Paper";mt.className="modetag "+(real?(h.testnet?"practice":"real"):"paper");
+  $("modeSw").title=real?(h.testnet?"Bybit with PRACTICE (fake) money":"REAL money on Bybit"):"Simulated account: virtual funds, live prices";
+  const mt=$("modeTag");mt.textContent=real?(h.testnet?"Practice (Demo)":"Real money"):"Simulated";mt.className="modetag "+(real?(h.testnet?"practice":"real"):"paper");
   const key=real?"real":"paper";if(window._modeKey!==key){window._modeKey=key;
     const ca=document.querySelector(`[data-cal="${real?"live":"paper"}"]`);if(ca&&!ca.classList.contains("sel"))ca.click();
     const ac=document.querySelector(`[data-ach="${key}"]`);if(ac&&!ac.classList.contains("sel"))ac.click();
     if(typeof loadJournal==="function")loadJournal();lastHome=""}}
 function dayHead(d,real){const h=d.heads||{};if(real)return h.real?h.real.replace(/^Real: /,"Real money: "):"No real-money trading recorded this day.";
-  return h.paper?h.paper.replace(/^Paper: /,"Paper money: "):(d.outline||"")}
+  return h.paper?h.paper.replace(/^(Paper|Simulated): /,"Simulated account: "):(d.outline||"")}
 document.querySelectorAll("#modeSw button").forEach(b=>b.onclick=()=>{b.blur();if(!S)return;const want=b.dataset.m,now=(S.home||{}).mode;if(want===now)return;
   if(want==="real")$("liveBtn").onclick();
-  else modal(`<h2>Switch to paper money?</h2><p>Real-money trading turns off. The bot keeps paper trading with pretend money.</p>
+  else modal(`<h2>Switch to simulated money?</h2><p>Real-money trading turns off. The bot keeps simulated trading with virtual funds.</p>
   <label class="row"><input type="checkbox" id="m_close"> Also close my open real trades now</label><p class="small muted">If you leave this unticked, open real trades stay open with their stop losses on Bybit.</p>
-  <div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Paper</button><button onclick="closeModal()">Cancel</button></div>`)});
+  <div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Simulated</button><button onclick="closeModal()">Cancel</button></div>`)});
 // ================= Home
 let lastHome="";
 function renderHome(){const h=S.home||{},real=h.mode==="real",acc=real?h.real:h.paper;
-  $("hMode").textContent=real?(h.testnet?"Real mode · Bybit testnet (practice)":"Real money · Bybit"):"Paper money (pretend)";
+  $("hMode").textContent=real?(h.testnet?"Real mode · Bybit testnet (practice)":"Real money · Bybit"):"Simulated account";
   if(acc){document.body.classList.toggle("day-up",acc.today_pct>0.00005);document.body.classList.toggle("day-down",acc.today_pct<-0.00005);
     countTo($("hToday"),acc.today_pct,v=>pct(v));$("hToday").className="num "+(acc.today_pct>0.00005?"pos":acc.today_pct<-0.00005?"neg":"");
     $("hTodayAmt").textContent=(acc.today>=0?"+":"")+fmt(acc.today)+" USDT";
@@ -1565,7 +1604,7 @@ async function openDay(date){rateVal=0;modal(`<h2>${fmtDate(date)}</h2><p class=
   const tl=[...d.trades.map(t=>({time:t.time,text:`${cap(t.action)} a ${t.side.toUpperCase()} on ${t.coin}${t.price?" at "+price(t.price):""}: ${t.why}.`})),...d.events.map(e=>({time:e.time,text:e.text}))].sort((a,b)=>a.time<b.time?-1:1);
   const mk=Object.entries(d.market||{});
   modal(`<div class="hdate">${d.date===todayKey()?"Today":"Journal"}</div><h2>${fmtDate(date)}</h2>
-  ${acct("Paper",d.paper)}${acct("Real",d.real)}
+  ${acct("Simulated",d.paper)}${acct("Real",d.real)}
   <div class="ratings"><div><h3>How was your day?</h3><div class="rate" id="rateStars">${[1,2,3,4,5].map(i=>`<button aria-label="${i} star${i>1?"s":""}" data-i="${i}" class="${(d.rating||{}).stars>=i?"on":""}" onclick="pickStar(${i})">★</button>`).join("")}</div>
     <textarea class="reflect" id="rateNote" placeholder="Why was it a good or bad day? What would you do differently?">${esc((d.rating||{}).note||"")}</textarea>
     <div class="row" style="margin-top:8px"><span class="muted small" id="rateMsg">${d.rating?"Saved "+new Date(d.rating.time).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Only you see this. It's saved on your computer."}</span><div class="spacer"></div><button class="primary" onclick="saveRating('${date}')">Save</button></div></div>
@@ -1573,7 +1612,7 @@ async function openDay(date){rateVal=0;modal(`<h2>${fmtDate(date)}</h2><p class=
   <h3>Outline</h3>${r.outline.map(l=>`<p style="margin:6px 0">${esc(l)}</p>`).join("")}
   <h3>Timeline</h3>${tl.length?`<div class="timeline">${tl.map(x=>`<div><span class="muted small num">${new Date(x.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span> ${esc(x.text)}</div>`).join("")}</div>`:`<p class="muted small">Nothing happened this day.</p>`}
   ${mk.length?`<h3>Market mood</h3><table><thead><tr><th>Coin</th><th>Price</th><th>Trend</th><th>Character</th><th>Swings</th><th>Bot's vote</th></tr></thead><tbody>${mk.map(([c,m])=>`<tr><td><b>${esc(c)}</b></td><td class="num">${price(m.price)}</td><td>${cap(m.trend)}</td><td>${cap(m.character)}</td><td>${cap(m.volatility)}</td><td class="${m.signal>0?"pos":m.signal<0?"neg":""}">${m.signal>0?"Long":m.signal<0?"Short":"Stay out"}</td></tr>`).join("")}</tbody></table>`:""}
-  ${d.settings&&d.settings.mode?`<h3>Settings that day</h3><p class="small">${cap(d.settings.mode)} mode · ${(d.settings.coins||[]).join(", ")} · max money ${fmt(d.settings.max_money,0)} · daily max loss ${d.settings.daily_max_loss}%${d.settings.profit_target?" · profit target "+d.settings.profit_target+"%":""}</p>`:""}
+  ${d.settings&&d.settings.mode?`<h3>Settings that day</h3><p class="small">${plabel(d.settings.mode)} profile · ${(d.settings.coins||[]).join(", ")} · max money ${fmt(d.settings.max_money,0)} · daily max loss ${d.settings.daily_max_loss}%${d.settings.profit_target?" · profit target "+d.settings.profit_target+"%":""}</p>`:""}
   ${d.picks&&d.picks.length?`<h3>Scanner's picks that day</h3><p class="small">${d.picks.map(p=>`${esc(p.symbol)} (${esc(p.verdict)})`).join(", ")}</p>`:""}
   <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
 function starStr(n,small){n=Math.round(n||0);return "★".repeat(n)+`<span class="off">${"★".repeat(5-n)}</span>`}
@@ -1584,12 +1623,12 @@ async function saveRating(date){const stars=rateVal||document.querySelectorAll("
 // ================= where and what
 function renderWW(){if(!S)return;const s=S.settings,live=S.live||{},real=!!live.enabled,ex=s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit";
   const sig=(S.paper&&S.paper.signals)||{};const md=S.market||{};
-  const where=real?`<b>${ex}</b><small>${s.live_testnet?"Testnet: Bybit's practice money":"<span class='neg'>Real money</span>"} · spot &amp; perpetuals</small>`:`<b>Paper account</b><small>Pretend money on this computer, real prices</small>`;
+  const where=real?`<b>${ex}</b><small>${s.live_testnet?"Testnet: Bybit's practice money":"<span class='neg'>Real money</span>"} · spot &amp; perpetuals</small>`:`<b>Simulated account</b><small>Virtual funds on this computer, real prices</small>`;
   const coins=(s.coins||[]).map(c=>{const v=sig[c];const m=md[c]||{};return `<div data-go="coin:${esc(c)}"><b>${esc(c)}</b><span class="small num">${m.price?price(m.price):""}</span><span class="small ${v>0?"pos":v<0?"neg":"muted"}">${v==null?"":v>0?"Leaning long":v<0?"Leaning short":"Staying out"}</span></div>`}).join("");
   const html=`<div data-go="settings:exchange"><span>Trading on</span>${where}</div>
-   <div data-go="settings:exchange"><span>Account</span><b>${real?(S.keys.set?"API key "+esc(S.keys.key):"No API key yet"):"Paper"}</b><small>${real?"Your "+ex+" account":"Switch to Real in the top bar"}</small></div>
+   <div data-go="settings:exchange"><span>Account</span><b>${real?(S.keys.set?"API key "+esc(S.keys.key):"No API key yet"):"Simulated"}</b><small>${real?"Your "+ex+" account":"Switch to Real in the top bar"}</small></div>
    <div data-go="status:market"><span>Strategy</span><b>Trend team</b><small>5 trend rules vote at every 4-hour candle close</small></div>
-   <div data-go="status:controls"><span>Risk mode</span><b>${cap(s.mode)}</b><small>Max ${fmt(s.max_money,0)} USDT · daily max loss ${s.daily_max_loss}%</small></div>
+   <div data-go="status:controls"><span>Risk profile</span><b>${plabel(s.mode)}</b><small>Max ${fmt(s.max_money,0)} USDT · daily max loss ${s.daily_max_loss}%</small></div>
    <div data-go="settings:sources"><span>Prices from</span><b>${esc(((S.paper&&S.paper.sources)?[...new Set(Object.values(S.paper.sources).filter(Boolean))].join(", "):"")||"Binance, Bybit or OKX")}</b><small>4-hour candles</small></div>
    <div class="coins"><span>Coins it trades (${(s.coins||[]).length})</span><div class="cl">${coins||"<small>None chosen</small>"}</div></div>`;
   document.querySelectorAll(".ww").forEach(el=>{if(el._h!==html){el._h=html;el.innerHTML=html}})}
@@ -1614,7 +1653,7 @@ async function doUpdate(btn){const b={action:"install"};if(!await secure(b))retu
   if(r.ok){closeModal();let n=0;const t=setInterval(async()=>{n++;try{const s=await (await fetch("/api/hello")).json();if(s.version!==PAGE_VERSION){clearInterval(t);location.reload()}}catch(e){}if(n>60)clearInterval(t)},2000)}else btn&&btn.classList.remove("busy")}
 // ================= coin picker, favourites and watchlists
 let pickTab="all",pickT=0;
-function botTrades(){const out={};((S&&S.paper&&S.paper.positions)||[]).forEach(p=>out[p.coin]={where:"Paper",side:p.side,entry:p.entry,price:p.price});
+function botTrades(){const out={};((S&&S.paper&&S.paper.positions)||[]).forEach(p=>out[p.coin]={where:"Simulated",side:p.side,entry:p.entry,price:p.price});
   ((S&&S.live&&S.live.positions)||[]).forEach(p=>out[p.coin]={where:"Real",side:p.qty>0?"long":"short",entry:p.entry,price:p.price});return out}
 function botBadge(sym){const t=botTrades()[sym];if(!t)return "";const pl=t.entry?(t.side==="long"?1:-1)*(t.price/t.entry-1):null;
   return `<span class="inbot" title="${t.where}: ${t.side} from ${price(t.entry)}">BOT ${t.side.toUpperCase()}${pl!=null?" "+pct(pl,1):""}</span>`}
@@ -1664,8 +1703,8 @@ async function loadProfile(){let p;try{p=await get("/api/profile")}catch(e){retu
   const html=`<div class="phead"><div class="avatar">${esc(name.trim().slice(0,1).toUpperCase()||"N")}</div><div style="flex:1;min-width:200px"><h2 style="margin:0;font-size:26px">${esc(name)}</h2>
     <div class="muted">Level ${p.level} · <b style="color:var(--ink)">${esc(p.rank)}</b>${p.first_day?` · tracking since ${new Date(p.first_day+"T12:00:00Z").toLocaleDateString([],{day:"numeric",month:"long"})}`:""}</div>
     <div class="xpbar"><div style="width:${Math.round(into*100)}%"></div></div><div class="small muted">${p.xp} XP${p.next?` · ${p.next.xp-p.xp} XP to ${esc(p.next.rank)}`:" · top rank"}. XP comes from showing up, rating your days, writing reflections and achievements, never from taking risks.</div></div></div>
-   <div class="pgrid">${acctBlock("Paper money",p.paper)}${acctBlock("Real money",p.real)}
-    <div class="pcard" data-go="trades"><span>Bot's trades (paper)</span><b>${t.closed?Math.round((t.win_rate||0)*100)+"% wins":"No closed trades yet"}</b><small>${t.closed?`${t.closed} closed · avg win +${fmt(t.avg_win||0)} · avg loss ${fmt(t.avg_loss||0)}`:"Shows up after the first closed trade"}</small><a class="small" href="#" onclick="showPage('trades');return false">See all trades ›</a></div>
+   <div class="pgrid">${acctBlock("Simulated money",p.paper)}${acctBlock("Real money",p.real)}
+    <div class="pcard" data-go="trades"><span>Bot's trades (simulated)</span><b>${t.closed?Math.round((t.win_rate||0)*100)+"% wins":"No closed trades yet"}</b><small>${t.closed?`${t.closed} closed · avg win +${fmt(t.avg_win||0)} · avg loss ${fmt(t.avg_loss||0)}`:"Shows up after the first closed trade"}</small><a class="small" href="#" onclick="showPage('trades');return false">See all trades ›</a></div>
     <div class="pcard" data-go="journal"><span>Day ratings</span><b>${p.rated?`You <span class="stars">${starStr(p.avg_stars)}</span>`:"No ratings yet"}</b><small>${p.rated?`Bot ${p.avg_bot_stars} ★ on the same days · ${p.rated} rated · ${p.reflections} reflections`:"Rate a day in the Day journal"}</small><a class="small" href="#" onclick="showPage('journal');return false">Open journal ›</a></div>
     <div class="pcard" data-go="achievements"><span>Achievements</span><b>${p.achievements.unlocked} of ${p.achievements.total}</b><div class="bar" style="margin:6px 0"><div style="width:${p.achievements.total?Math.round(100*p.achievements.unlocked/p.achievements.total):0}%"></div></div><a class="small" href="#" onclick="showPage('achievements');return false">See achievements ›</a></div>
     <div class="pcard" data-go="achievements"><span>Goals</span>${p.goals.length?p.goals.slice(0,4).map(g=>`<div class="small" style="margin-top:4px">${esc(g.name)} <span class="muted">${Math.round(g.progress*100)}%</span><div class="bar" style="margin-top:3px"><div style="width:${Math.round(Math.min(1,g.progress)*100)}%"></div></div></div>`).join(""):`<b class="muted">No goals yet</b><small>Set one on the Achievements page</small>`}</div>
@@ -1674,7 +1713,7 @@ async function loadProfile(){let p;try{p=await get("/api/profile")}catch(e){retu
    </div>`;
   const box=$("profileBox");if(box._h!==html){box._h=html;box.innerHTML=html}}
 function fillTradeBox(){const real=document.body.classList.contains("mode-real");const list=[...new Set([...(S.ui.favorites||[]),...S.settings.coins,...Object.values(S.ui.lists||{}).flat()])];
-  $("tCoins").innerHTML=list.map(c=>`<option value="${esc(c)}">`).join("");$("tMode").textContent=real?"Real money: needs Real switched on and your exchange key.":"Paper: your own pretend wallet, separate from the bot's.";updateTips()}
+  $("tCoins").innerHTML=list.map(c=>`<option value="${esc(c)}">`).join("");$("tMode").textContent=real?"Real money: needs Real switched on and your exchange key.":"Simulated: your own wallet, separate from the bot's.";updateTips()}
 async function showDeposit(){const r=await post("/api/deposit",{coin:$("depCoin").value,network:$("depNet").value.trim()});if(!r.ok){$("depOut").innerHTML=`<p class="small neg">${esc(r.message)}</p>`;return}
   const d=await get("/api/deposit");$("depOut").innerHTML=`<div class="row" style="align-items:flex-start;gap:16px;margin-top:10px">${d.qr?`<div class="qr" style="width:160px;height:160px">${d.qr}</div>`:""}<div style="min-width:0"><div class="small muted">${esc(d.coin)} on ${esc(d.network||"default network")}</div><code style="word-break:break-all">${esc(d.address||"")}</code>${d.tag?`<div class="small">Memo/tag: <code>${esc(d.tag)}</code></div>`:""}
    <p class="small"><b>Only send ${esc(d.coin)} on the ${esc(d.network||"same")} network to this address.</b> Sending another coin or network can lose the money.</p><button class="small" onclick="navigator.clipboard.writeText('${esc(d.address||"")}').then(()=>toast('Address copied.','good'))">Copy address</button></div></div>`}
@@ -1688,9 +1727,9 @@ async function loadWallet(){const real=document.body.classList.contains("mode-re
   try{[w,sl]=await Promise.all([get("/api/wallet?mode="+(real?"real":"paper")),get("/api/sleeves?mode="+(real?"real":"paper"))])}catch(e){return}WAL=w;
   const r=w.eur;let bal="";
   if(w.mode==="paper"){const y=w.you,b=w.bot||{};
-    bal=`<div class="wbig"><div data-go="trades"><span>Bot's money <span class="stag stag-bot">BOT</span></span><b class="num">${b.total!=null?fmt(b.total):"–"} <small>USDT</small></b><small>${[b.total!=null?eur(b.total,r):"","pretend money the bot trades"].filter(Boolean).join(" · ")}</small></div>
+    bal=`<div class="wbig"><div data-go="trades"><span>Bot's money <span class="stag stag-bot">BOT</span></span><b class="num">${b.total!=null?fmt(b.total):"–"} <small>USDT</small></b><small>${[b.total!=null?eur(b.total,r):"","virtual funds the bot trades"].filter(Boolean).join(" · ")}</small></div>
       <div><span>Your money <span class="stag stag-you">YOU</span></span><b class="num">${fmt(y.total)} <small>USDT</small></b><small>${[eur(y.total,r),fmt(y.cash)+" free","started with "+fmt(y.start,0)].filter(Boolean).join(" · ")}</small></div></div>
-      ${y.holdings.length?`<h3>Your coins (paper)</h3><div class="tablewrap"><table><thead><tr><th>Coin</th><th>Amount</th><th>Bought at</th><th>Now</th><th>Value</th><th>Profit/loss</th><th>Stop</th><th></th></tr></thead><tbody>${y.holdings.map(h=>{const pl=h.usdt-h.qty*h.entry;return `<tr><td><b data-go="coin:${esc(h.coin)}">${esc(h.coin)}</b></td><td class="num">${fmt(h.qty,4)}</td><td class="num">${price(h.entry)}</td><td class="num">${price(h.price)}</td><td class="num">${fmt(h.usdt)}</td><td class="num ${pl>0?"pos":pl<0?"neg":""}">${(pl>=0?"+":"")+fmt(pl)}</td><td class="num">${h.stop?price(h.stop):"–"}</td><td><button class="small" onclick="sellMine('${esc(h.coin)}',0.5)">Sell half</button> <button class="small" onclick="sellMine('${esc(h.coin)}',1)">Sell all</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="small muted">You don't own any coins in your paper wallet yet. Try a small practice trade on the right.</p>`}`}
+      ${y.holdings.length?`<h3>Your coins (simulated)</h3><div class="tablewrap"><table><thead><tr><th>Coin</th><th>Amount</th><th>Bought at</th><th>Now</th><th>Value</th><th>Profit/loss</th><th>Stop</th><th></th></tr></thead><tbody>${y.holdings.map(h=>{const pl=h.usdt-h.qty*h.entry;return `<tr><td><b data-go="coin:${esc(h.coin)}">${esc(h.coin)}</b></td><td class="num">${fmt(h.qty,4)}</td><td class="num">${price(h.entry)}</td><td class="num">${price(h.price)}</td><td class="num">${fmt(h.usdt)}</td><td class="num ${pl>0?"pos":pl<0?"neg":""}">${(pl>=0?"+":"")+fmt(pl)}</td><td class="num">${h.stop?price(h.stop):"–"}</td><td><button class="small" onclick="sellMine('${esc(h.coin)}',0.5)">Sell half</button> <button class="small" onclick="sellMine('${esc(h.coin)}',1)">Sell all</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="small muted">You don't own any coins in your simulated wallet yet. Try a small practice trade on the right.</p>`}`}
   else if(!w.ready){bal=`<div class="empty"><span class="e">🔐</span>Switch to <b>Real</b> at the top and add your ${w.exchange==="bybit_eu"?"Bybit EU":"Bybit"} key in Settings to see your real wallet.<div class="row" style="justify-content:center;margin-top:10px"><button onclick="go('settings:exchange')">Add my key</button></div></div>`}
   else if(w.error){bal=`<p class="neg small">Couldn't read your balance: ${esc(w.error)}</p>`}
   else{bal=`<div class="wbig"><div><span>Total on ${w.exchange==="bybit_eu"?"Bybit EU":"Bybit"}${w.testnet?" (testnet)":""}</span><b class="num">${fmt(w.total)} <small>USDT</small></b><small>${eur(w.total,r)}${r?` · 1 USDT = €${r.toFixed(4)}`:""}</small></div></div>
@@ -1702,7 +1741,7 @@ async function loadWallet(){const real=document.body.classList.contains("mode-re
     <div id="depOut"></div>
     <div class="row" style="margin-top:10px"><a class="btn" href="${(S.settings.live_exchange==="bybit_eu")?"https://www.bybit.eu/user/assets/deposit":"https://www.bybit.com/user/assets/deposit"}" target="_blank" rel="noopener">Deposit euros (card or bank) on Bybit ↗</a></div>
     <p class="small muted">Withdrawals are never possible from this app, on purpose: the bot refuses keys that can withdraw, so nobody can empty your account through it.</p>`
-    :`<p class="small muted" style="margin-top:0">Paper money is pretend, so there's nothing to deposit. Switch to <b>Real</b> at the top to see deposits for your exchange account.</p><button class="small" onclick="if(confirm('Start your paper wallet again with 1,000 pretend USDT?'))post('/api/manual',{action:'reset',mode:'paper',coin:'USDT'}).then(r=>{toast(r.message);loadWallet()})">Reset my paper wallet</button>`);
+    :`<p class="small muted" style="margin-top:0">Simulated funds are virtual, so there's nothing to deposit. Switch to <b>Real</b> at the top to see deposits for your exchange account.</p><button class="small" onclick="if(confirm('Start your simulated wallet again with 1,000 virtual USDT?'))post('/api/manual',{action:'reset',mode:'paper',coin:'USDT'}).then(r=>{toast(r.message);loadWallet()})">Reset my simulated wallet</button>`);
   // you vs bot
   renderVs(sl,r)}
 function setBox(id,h){const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
@@ -1715,7 +1754,7 @@ function renderVs(sl,rate){const ks=Object.keys(sl.sleeves);const W=600,H=180;le
       return `<polyline points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="${sleeveCol(k,i)}" stroke-width="2" vector-effect="non-scaling-stroke"/>`}).join("")}</svg>`}
   const rows=ks.map((k,i)=>{const s=sl.sleeves[k].stats;return `<tr><td><span class="sdot" style="background:${sleeveCol(k,i)}"></span><b>${esc(sl.sleeves[k].label)}</b></td><td class="num ${s.total>0?"pos":s.total<0?"neg":""}">${(s.total>=0?"+":"")+fmt(s.total)}</td><td class="num ${s.open_pnl>0?"pos":s.open_pnl<0?"neg":""}">${(s.open_pnl>=0?"+":"")+fmt(s.open_pnl)}</td><td class="num">${s.closed}</td><td class="num">${s.win_rate==null?"–":Math.round(s.win_rate*100)+"%"}</td><td class="num">${s.best==null?"–":"+"+fmt(Math.max(0,s.best))}</td><td class="num">${s.worst==null?"–":fmt(Math.min(0,s.worst))}</td></tr>`}).join("");
   setBox("walVs",`${chart}<div class="tablewrap"><table><thead><tr><th>Who</th><th>Closed profit</th><th>Open now</th><th>Trades</th><th>Win rate</th><th>Best</th><th>Worst</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <p class="small muted">Profit from closed trades over time, in USDT. ${document.body.classList.contains("mode-real")?"Real money.":"Paper money: the bot's pretend account against your own pretend wallet."}</p>`)}
+   <p class="small muted">Profit from closed trades over time, in USDT. ${document.body.classList.contains("mode-real")?"Real money.":"Simulated: the bot's account against your own simulated wallet."}</p>`)}
 async function sellMine(coin,frac){const real=document.body.classList.contains("mode-real");if(!confirm(`Sell ${frac<1?"half of ":""}your ${coin}${real?" (REAL money)":""}?`))return;
   const r=await post("/api/manual",{action:"sell",mode:real?"real":"paper",coin,fraction:frac});toast(r.message,r.ok?"good":"bad");loadWallet()}
 async function updateTips(){const coin=($("tCoin").value||"").toUpperCase().trim();const usdt=+$("tAmt").value||0;const stop=+$("tStop").value||0;const real=document.body.classList.contains("mode-real");
@@ -1759,15 +1798,15 @@ function tchart(t,h=86,big=false){const c=t.chart;if(!c||!c.p||c.p.length<2)retu
 function dur(a,b){const h=((b?new Date(b):new Date())-new Date(a))/36e5;return h<1?Math.max(1,Math.round(h*60))+"m":h<48?Math.round(h)+"h":Math.round(h/24)+"d"}
 const sideTag=t=>`<span class="${t.side==="long"?"side-l":"side-s"}">${t.side.toUpperCase()}</span>`;
 const plTxt=t=>`<b class="num ${t.pnl>0?"pos":t.pnl<0?"neg":""}">${(t.pnl>=0?"+":"")+fmt(t.pnl)}</b><div class="small num ${t.pnl_pct>0?"pos":t.pnl_pct<0?"neg":"muted"}">${pct(t.pnl_pct)}</div>`;
-async function loadTrades(){const real=document.body.classList.contains("mode-real");let r;try{r=(await get("/api/sleeves?mode="+(real?"real":"paper"))).book}catch(e){return}const key=(real?"r":"p")+JSON.stringify(r);if(key===window._tbKey)return;window._tbKey=key;TB=r;const st=r.stats;
-  $("tbHint").textContent=real?"real money on your exchange":"paper money (pretend), real prices";
+async function loadTrades(){const real=document.body.classList.contains("mode-real");let r;try{r=(await get("/api/sleeves?mode="+(real?"real":"paper"))).book}catch(e){return}const key=(real?"r":"p")+S.settings.mode+JSON.stringify(r);if(key===window._tbKey)return;window._tbKey=key;TB=r;const st=r.stats;
+  $("tbHint").textContent=real?"real money on your exchange":"simulated account, live prices";
   $("tbStats").innerHTML=[["Open profit/loss",(st.open_pnl>=0?"+":"")+fmt(st.open_pnl),st.open_pnl>0?"pos":st.open_pnl<0?"neg":""],["Closed trades",st.closed,""],
    ["Win rate",st.win_rate==null?"–":Math.round(st.win_rate*100)+"%",""],["Avg win",st.avg_win==null?"–":"+"+fmt(st.avg_win),"pos"],["Avg loss",st.avg_loss==null?"–":fmt(st.avg_loss),"neg"],
    ["Best",st.best==null?"–":(st.best>=0?"+":"")+fmt(st.best),st.best>0?"pos":st.best<0?"neg":""],["Worst",st.worst==null?"–":(st.worst>=0?"+":"")+fmt(st.worst),st.worst>0?"pos":st.worst<0?"neg":""],["Closed total",(st.total>=0?"+":"")+fmt(st.total),st.total>0?"pos":st.total<0?"neg":""]]
    .map(([k,v,c])=>`<div><span>${k}</span><b class="num ${c}">${v}</b></div>`).join("");
   $("tbOpen").innerHTML=r.open.map((t,i)=>`<div class="tcard" onclick="openTrade('o',${i})"><div class="top"><b>${esc(t.coin)}</b>${sideTag(t)}${sleeveTag(t)}<div class="pl">${plTxt(t)}</div></div>${tchart(t)}
     <div class="meta"><div>Entry<b class="num">${price(t.entry)}</b></div><div>Now<b class="num">${price(t.price)}</b></div><div>Stop<b class="num">${t.stop?price(t.stop):"–"}</b></div>
-    <div>In trade<b>${dur(t.opened)}</b></div><div>Size<b class="num">${fmt(t.size)}</b></div><div>Leverage<b class="num">${t.leverage?t.leverage.toFixed(2)+"x":"–"}</b></div></div></div>`).join("")||`<div class="empty"><span class="e">🌙</span>No open trades. The bot is waiting for a clear trend.</div>`;
+    <div>In trade<b>${dur(t.opened)}</b></div><div>Size<b class="num">${fmt(t.size)}</b></div><div>Leverage<b class="num">${t.leverage?t.leverage.toFixed(2)+"x":"–"}</b></div></div>${t.sleeve==="bot"?`<button class="small rbtn" onclick="event.stopPropagation();riskSheet()" title="Change the bot's risk profile">Risk: ${esc(plabel(S.settings.mode))} ▾</button>`:""}</div>`).join("")||`<div class="empty"><span class="e">🌙</span>No open trades. The bot is waiting for a clear trend.</div>`;
   $("tbClosed").innerHTML=r.closed.map((t,i)=>`<div class="trow" onclick="openTrade('c',${i})"><div><b>${esc(t.coin)}</b> ${sideTag(t)} ${sleeveTag(t)}<div class="small muted">${new Date(t.closed||t.opened).toLocaleDateString([],{day:"numeric",month:"short"})}</div></div>
     <div class="hm small muted">${t.closed?dur(t.opened,t.closed):""}</div><div class="hm small num">${price(t.entry)} → ${t.exit?price(t.exit):"?"}</div><div class="hm">${tchart(t,30)}</div><div class="small muted">${esc(t.exit_reason)}</div><div style="text-align:right">${plTxt(t)}</div></div>`).join("")||`<div class="empty small muted">Closed trades appear here.</div>`}
 function openTrade(k,i){const t=(k==="o"?TB.open:TB.closed)[i];if(!t)return;
@@ -1775,7 +1814,7 @@ function openTrade(k,i){const t=(k==="o"?TB.open:TB.closed)[i];if(!t)return;
   <div style="margin:10px 0">${tchart(t,200,true)}</div><p class="small muted">Grey dotted line: entry price. Red dashed line: stop loss. Coloured part: while the trade was open.</p>
   <div class="kv"><div><span>Profit / loss</span><b class="num ${t.pnl>0?"pos":t.pnl<0?"neg":""}">${(t.pnl>=0?"+":"")+fmt(t.pnl)} (${pct(t.pnl_pct)})</b></div><div><span>Price move</span><b class="num">${pct(t.move_pct)}</b></div><div><span>Entry</span><b class="num">${price(t.entry)}</b></div><div><span>${t.open?"Now":"Exit"}</span><b class="num">${price(t.open?t.price:t.exit)}</b></div>
    <div><span>Stop loss</span><b class="num">${t.stop?price(t.stop):"–"}</b></div><div><span>Size</span><b class="num">${fmt(t.size)} USDT</b></div><div><span>Opened</span><b>${new Date(t.opened).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</b></div><div><span>${t.open?"In trade":"Lasted"}</span><b>${dur(t.opened,t.closed)}</b></div></div>
-  <h3>Why it opened</h3><p>${esc(t.why)}</p>${t.open&&t.sleeve!=="bot"?`<h3>When it closes</h3><p>${t.sleeve==="you"?"When you sell it (Wallet page), or when its stop loss is hit.":"When the trader you copy closes it, or when its stop loss is hit."}</p>`:t.open?`<h3>When it closes</h3><p>There's no fixed profit target. The bot rides the trend until the trend team votes to exit or the stop loss is hit.</p>`:`<h3>Why it closed</h3><p>${esc(t.exit_reason)}.</p>`}
+  <h3>Why it opened</h3><p>${esc(t.why)}</p>${t.open&&t.sleeve!=="bot"?`<h3>When it closes</h3><p>${t.sleeve==="you"?"When you sell it (Wallet page), or when its stop loss is hit.":"When the trader you copy closes it, or when its stop loss is hit."}</p>`:t.open?`<h3>When it closes</h3><p>There's no fixed profit target. The bot rides the trend until the trend team votes to exit or the stop loss is hit.</p><h3>Risk profile</h3><div class="row" style="margin:0"><b>${esc(plabel(S.settings.mode))}</b><span class="small muted">applies to every bot trade</span><div class="spacer"></div><button class="small" onclick="riskSheet()">Change ▾</button></div>`:`<h3>Why it closed</h3><p>${esc(t.exit_reason)}.</p>`}
   <div class="row" style="margin-top:16px"><div class="spacer"></div><button onclick="closeModal()">Close</button></div>`)}
 // ================= iPhone: Face ID / PIN and phone access
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1847,8 +1886,10 @@ async function refresh(){try{S=await get("/api/status");syncedAt=Date.now();if(l
 async function retryNow(btn){await busy(btn,()=>post("/api/retry",{}));toast("Trying again...");setTimeout(refresh,1500)}
 
 // actions
-async function setMode(m){if(m==="extreme"&&!confirm("Extreme mode fell 75-90% in tests. Are you sure?"))return;const r=await post("/api/settings",{mode:m});toast(r.message);refresh()}
-async function toggleCoin(c){let cs=S.settings.coins.slice();cs=cs.includes(c)?cs.filter(x=>x!==c):cs.concat(c);if(!cs.length)return toast("Keep at least one coin.");const r=await post("/api/settings",{coins:cs});toast(r.message+" (a fresh paper account is needed for coin changes: Settings > Tests & tools)");refresh()}
+async function setMode(m){if(S&&m===S.settings.mode){toast(`✓ ${plabel(m)} is already your risk profile.`,"good");return}
+  if(m==="extreme"&&!confirm("Maximum Growth lost 75-90% in historical tests. Switch to it anyway?"))return;
+  const r=await post("/api/settings",{mode:m});toast(r.message,r.ok===false?"bad":"good");await refresh();window._tbKey=null;if(page==="trades")loadTrades()}
+async function toggleCoin(c){let cs=S.settings.coins.slice();cs=cs.includes(c)?cs.filter(x=>x!==c):cs.concat(c);if(!cs.length)return toast("Keep at least one coin.");const r=await post("/api/settings",{coins:cs});toast(r.message+" (a fresh simulated account is needed for coin changes: Settings > Tests & tools)");refresh()}
 async function saveQuick(){const btn=event&&event.currentTarget;btn&&btn.classList.add("busy");setTimeout(()=>btn&&btn.classList.remove("busy"),600);const b={};["max_money","daily_max_loss","profit_target"].forEach(k=>b[k]=$("f_"+k).value);const r=await post("/api/settings",b);$("quickMsg").textContent=r.ok?"Saved.":r.message;refresh()}
 async function saveAll(){const b={};document.querySelectorAll("#set_all [data-k]").forEach(e=>{const k=e.dataset.k;b[k]=k==="coins"?e.value.trim().split(/[ ,]+/):e.value});const r=await post("/api/settings",b);toast(r.ok?"Settings saved.":r.message);refresh()}
 async function saveExchange(){const r=await post("/api/settings",{live_exchange:$("x_exchange").value,live_testnet:$("x_testnet").value,live_practice:$("x_practice").value,live_close_on_off:$("x_close").value});toast(r.ok?"Saved.":r.message);refresh()}
@@ -1862,8 +1903,8 @@ $("startBtn").onclick=async()=>{if(!S)return;const stop=!S.settings.paused;
   if(stop&&!confirm("Pause the bot? It closes its trades and won't open new ones until you press Start again."))return;
   $("startBtn").className="startbtn busy";$("startLbl").innerHTML="…";
   const r=await post(stop?"/api/pause":"/api/resume",{});toast(r.message||(r.ok?"Done.":"That didn't work."),r.ok?"good":"bad");refresh()};
-$("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Switch to paper money?</h2><p>Real-money trading turns off. The bot keeps paper trading with pretend money.</p>
-  <label class="row"><input type="checkbox" id="m_close"> Also close my open real trades now</label><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Paper</button><button onclick="closeModal()">Cancel</button></div>`)}
+$("liveBtn").onclick=()=>{const live=S.live;if(live.enabled){modal(`<h2>Switch to simulated money?</h2><p>Real-money trading turns off. The bot keeps simulated trading with virtual funds.</p>
+  <label class="row"><input type="checkbox" id="m_close"> Also close my open real trades now</label><div class="row" style="margin-top:14px"><button class="primary" onclick="liveOff()">Switch to Simulated</button><button onclick="closeModal()">Cancel</button></div>`)}
   else realChooser()};
 let RC={acct:null};
 function realChooser(){const s=S.settings,ex=s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit",k=S.keys||{};RC={acct:null,keys:k};
@@ -1882,7 +1923,7 @@ function rcPick(a){const s=S.settings,k=RC.keys||S.keys||{};RC.acct=a;document.q
     <li>Every 4 hours, when a candle closes, its trend team votes on ${esc((s.coins||[]).join(", ")||"your coins")}.</li>
     <li>If they agree, it buys (or sells) on Bybit by itself, using at most <b>${fmt(s.max_money,0)} USDT</b>.</li>
     <li>Every trade gets a <b>stop loss on Bybit</b> straight away, so it's protected even if your Mac sleeps.</li>
-    <li>If you lose <b>${s.daily_max_loss}%</b> in a day, it stops until tomorrow. You can Pause or switch back to Paper any time.</li></ol>
+    <li>If you lose <b>${s.daily_max_loss}%</b> in a day, it stops until tomorrow. You can Pause or switch back to Simulated any time.</li></ol>
     <p class="small muted">Risk mode: ${cap(s.mode)} (change it in Bot status › Controls). Trades show up in Market, Active trades and your journal.</p>
     <p>Type <b>${S.confirm_word}</b> to start trading with ${a==="real"?"<span class='neg'>real money</span>":"practice money"}:</p>
     <div class="row" style="gap:8px"><input id="m_confirm" autocomplete="off" style="flex:1"><button class="${a==="real"?"danger":"primary"}" onclick="liveOn()">Start</button></div></div>`;
@@ -2089,10 +2130,10 @@ function aiCurve(a,b){if(!a||a.length<2)return "";const all=[...a,...(b||[])],mn
   return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">${b?path(b,"var(--ink2)",1):""}${path(a,"var(--bad)")}</svg></div>`}
 function sharpeCell(s){const v=s&&s.sharpe;return v==null?"-":`<span class="${v>=1?"pos":v<0?"neg":""} num">${v.toFixed(2)}</span>`}
 function renderAI(){const A=S&&S.ai;if(!A||!$("aiVerdict"))return;
-  {const cv0=((A.view||{}).coins)||{},n0=Object.keys(cv0);$("aiHome").innerHTML=`<b style="color:var(--ink)">${A.verdict&&A.verdict.passed?"Passed the lab":"Practising on fake money"}</b><br>${n0.length?n0.map(c=>`${esc(c)}: ${cv0[c].lean==="long"?"leaning up":cv0[c].lean==="short"?"leaning down":"staying out"}`).join(" · "):"Warming up..."}<br>Practice account ${pct(A.return||0)} · tap to see what it sees`}const V=A.verdict||{},L=A.lab||{};
+  {const cv0=((A.view||{}).coins)||{},n0=Object.keys(cv0);$("aiHome").innerHTML=`<b style="color:var(--ink)">${A.verdict&&A.verdict.passed?"Passed the lab":"Practising on virtual funds"}</b><br>${n0.length?n0.map(c=>`${esc(c)}: ${cv0[c].lean==="long"?"leaning up":cv0[c].lean==="short"?"leaning down":"staying out"}`).join(" · "):"Warming up..."}<br>Practice account ${pct(A.return||0)} · tap to see what it sees`}const V=A.verdict||{},L=A.lab||{};
   $("aiVerdict").innerHTML=`<div class="pcard wide2" style="border-color:${V.passed?"var(--good)":"var(--line)"}"><span>Verdict from the lab</span><b style="font-size:19px">${V.passed?"✓ Passed":"✕ Not ready for real money"}</b><small>${esc(V.text||"")}</small></div>
    <div style="margin-top:12px;display:grid;gap:6px">${(V.checks||[]).map(c=>`<div class="row" style="flex-wrap:wrap;gap:4px 10px"><span class="${c.ok?"pos":"neg"}">${c.ok?"✓":"✕"}</span><span>${esc(c.coin)}: ${esc(c.name)}</span><div class="spacer"></div><span class="small muted num">${esc(c.value)}</span></div>`).join("")}</div>
-   <div class="small muted" style="margin-top:10px">The AI does find a small real pattern. It just isn't big enough to pay the trading fees yet. That's why it practises on fake money until the numbers say otherwise.</div>`;
+   <div class="small muted" style="margin-top:10px">The AI does find a small real pattern. It just isn't big enough to pay the trading fees yet. That's why it practises on virtual funds until the numbers say otherwise.</div>`;
   const cv=(A.view||{}).coins||{},names=Object.keys(cv);
   $("aiSee").innerHTML=A.state==="error"?`<div class="small neg">${esc(A.error)}</div><div class="small muted">The AI retries by itself every minute.</div>`:
    !names.length?`<div class="small muted">${A.state==="working"?"The AI is loading prices and training. First time takes a minute or two...":"Waiting for the first look. Press Refresh."}</div>`:
@@ -2105,7 +2146,7 @@ function renderAI(){const A=S&&S.ai;if(!A||!$("aiVerdict"))return;
    <div class="small muted" style="margin-top:8px">"Pushes" = how much the model's answer would change if that signal were normal. Candle: ${names.length?new Date(cv[names[0]].candle).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""}</div>`;
   const pct_=A.return||0;
   $("aiPaper").innerHTML=`<div class="row" style="align-items:baseline;gap:10px"><b class="num" style="font-size:26px">${fmt(A.equity)}</b><span class="small muted">USDT of ${fmt(A.start_money,0)}</span><span class="num ${pct_>0?"pos":pct_<0?"neg":"muted"}">${pct(pct_)}</span></div>
-    <div class="small muted">Day ${Math.max(1,Math.ceil(A.days||0))} of practice. Fake money only.</div>${spark((A.curve||[]).map(x=>x[1]))}`;
+    <div class="small muted">Day ${Math.max(1,Math.ceil(A.days||0))} of practice. Virtual funds only.</div>${spark((A.curve||[]).map(x=>x[1]))}`;
   const N=(A.view||{}).news||{};
   $("aiNews").innerHTML=!N.mood?`<div class="small muted">Waiting for the first look...</div>`:
    `<div class="row"><b>${{normal:"Normal day",careful:"Be careful",stand_aside:"Stand aside",unknown:"No news reachable"}[N.mood]||N.mood}</b><div class="spacer"></div><span class="small muted">${N.fng!=null?"Fear & Greed "+N.fng+"/100":""}</span></div>
@@ -2221,7 +2262,7 @@ document.addEventListener("click",e=>{const p=$("botPop");if(p&&p.classList.cont
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBotPop()});
 function renderBotPop(){const p=$("botPop");if(!p||!S)return;const a=S.activity||{state:"busy",title:"Starting",lines:[]};
   const h=S.home||{},real=h.mode==="real",acc=(real?h.real:h.paper)||{},stopped=a.state==="stopped";
-  const where=real?(h.testnet?"Practice money on Bybit":"REAL money on Bybit"):"Paper (pretend money)";
+  const where=real?(h.testnet?"Practice money on Bybit":"REAL money on Bybit"):"Simulated (virtual funds)";
   const sg=v=>v==null?"–":(v>=0?"+":"")+fmt(v);const cls=v=>v>0?"pos":v<0?"neg":"";
   const nc=nextCandle();
   let act;
