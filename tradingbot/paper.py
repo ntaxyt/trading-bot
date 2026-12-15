@@ -62,6 +62,7 @@ class PaperAccount:
         s = S.load()
         self.tg = Fanout(Telegram(s["telegram_token"], s["telegram_chat_id"]))  # Telegram + phone notifications
         cur = {k: s[k] for k in LIVE_KEYS}
+        cur["tuned"] = S.tuned_for(s)
         if cur != self.st["history"][-1][1]:
             t = pd.Timestamp.now(tz="UTC").floor("4h") + pd.Timedelta(hours=4)
             self.st["history"].append([t.isoformat(), cur])
@@ -75,7 +76,8 @@ class PaperAccount:
         return False
 
     def schedule(self):
-        hist = [(pd.Timestamp(t), S.profile_from({**S.load(), **v})) for t, v in self.st["history"]]
+        hist = [(pd.Timestamp(t), S.profile_from({**S.load(), **v, "tuned": v.get("tuned")}))
+                for t, v in self.st["history"]]
         paused = [(pd.Timestamp(t), v["paused"]) for t, v in self.st["history"]]
         return hist, paused
 
@@ -112,6 +114,12 @@ class PaperAccount:
             self._frames[coin] = df
             sources[coin] = df.attrs.get("source", "")
             sig = sig.where(df.index >= st_, 0.0)
+            # Weak-signal filter from the auto-tuner, exactly as it was set at each moment.
+            ms = pd.Series({pd.Timestamp(t): float((v.get("tuned") or {}).get("min_signal", 0.0))
+                            for t, v in self.st["history"]}).sort_index()
+            if (ms > 0).any():
+                floor = ms.reindex(df.index.union(ms.index)).ffill().reindex(df.index).fillna(0.0)
+                sig = sig.where(sig.abs() >= floor, 0.0)
             sig = _apply_pauses(sig, paused)
             res = simulate(df, sig, base_prof, schedule=sched)
             live = res.equity.index >= st_

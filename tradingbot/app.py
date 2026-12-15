@@ -32,6 +32,7 @@ from . import updater as U
 from . import manual as M
 from . import settings as S
 from .engine import profile_info
+from .tune import load_tuned
 from .indicators import bot_activity, market_regime
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -594,7 +595,9 @@ class App:
                 "server_time": time.time(),
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
-                "profiles": {k: profile_info(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live)}
+                "profiles": {k: profile_info(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live),
+                "tune": {**load_tuned(), "running": getattr(self, "_tuning", False),
+                         "progress": getattr(self, "_tune_msg", "")}}
 
     def risk_now(self, s: dict, acct: dict, live: dict) -> dict:
         """What is at risk right now, for the top-bar chip and the risk panel.
@@ -966,6 +969,22 @@ def make_handler(app: App, token: str):
                          if k not in skip]
                 app.tick(force=True)
                 return " ".join(m.split(".")[0] for m in msgs)
+            if p == "/api/tune":
+                if getattr(app, "_tuning", False):
+                    return "The auto-tuner is already running. Results in about an hour."
+                def _run():
+                    from .tune import tune
+                    app._tuning = True
+                    try:
+                        out = tune(log=lambda m: setattr(app, "_tune_msg", m))
+                        n = sum(v["accepted"] for v in out["profiles"].values())
+                        app.notify(f"✓ Auto-tune finished: better settings found for {n} of 4 risk profiles.")
+                    except Exception as exc:  # noqa: BLE001
+                        app.notify(f"✕ Auto-tune failed: {str(exc)[:150]}")
+                    finally:
+                        app._tuning = False
+                threading.Thread(target=_run, daemon=True).start()
+                return "✓ Auto-tune started. It tests 54 settings per profile on 8 coins; results in about an hour."
             if p == "/api/panic":
                 # one tap: close real trades, switch real money off, pause the bot
                 S.set_value("live_close_on_off", "true")
