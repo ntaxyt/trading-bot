@@ -1,0 +1,11858 @@
+{
+ "generated": "2026-12-15T16:18:37+00:00",
+ "test_window": {
+  "from": "2022-07-01",
+  "to": null
+ },
+ "method": {
+  "walk_forward": "train 180 days, trade next 30 days, repeat; sit out if nothing made money",
+  "costs": {
+   "maker_fee": 0.0002,
+   "taker_fee": 0.00055,
+   "slippage": 0.0002
+  },
+  "limits": {
+   "risk_per_trade": 0.01,
+   "max_leverage": 2.0,
+   "stop_atr": 2.0,
+   "min_stop": 0.0015,
+   "max_trades_day": 6,
+   "daily_loss_cap": 0.03,
+   "loss_streak": 3,
+   "cooldown_h": 4.0,
+   "entry_tries": 2,
+   "max_hold_h": 24.0,
+   "maker": true
+  },
+  "baseline": "4h swing bot trend ensemble, balanced profile, walk-forward"
+ },
+ "strategies": {
+  "vwap_snap": "Snap-back: buy sharp dips / sell sharp pops back to the day's average price",
+  "session_breakout": "Session breakout: join a break of the first 30-60 min range of Asia/London/NY, with volume",
+  "momentum_burst": "Momentum burst: a big, loud candle that closes at its extreme; ride it briefly",
+  "sweep_reversal": "Liquidity sweep: price pokes through a recent high/low and snaps back; fade it",
+  "regime_switch": "Regime filter: snap-back in choppy markets, momentum in trends, sit out in chaos"
+ },
+ "rows": [
+  {
+   "coin": "BTC",
+   "timeframe": "5m",
+   "strategy": "vwap_snap",
+   "per_year": -0.018955,
+   "total": -0.081085,
+   "max_drop": -0.16075,
+   "sharpe": -0.308964,
+   "trades": 91,
+   "trades_per_day": 0.056382,
+   "win_rate": 0.362637,
+   "fees_pct": 0.105515,
+   "fees_pct_per_year": 0.023878,
+   "funding_pct": -0.000442,
+   "fill_rate": 0.928571,
+   "stops": 57,
+   "daily_halts": 0,
+   "cooldowns": 11,
+   "per_year_2x": -0.046958,
+   "max_drop_2x": -0.241913,
+   "per_year_taker": -0.038071,
+   "per_year_no_fees": 0.009823,
+   "sat_out": 0.87037,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-03-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-04-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "5m",
+   "strategy": "session_breakout",
+   "per_year": -0.1225,
+   "total": -0.438674,
+   "max_drop": -0.485272,
+   "sharpe": -0.830476,
+   "trades": 418,
+   "trades_per_day": 0.258984,
+   "win_rate": 0.263158,
+   "fees_pct": 0.487429,
+   "fees_pct_per_year": 0.110306,
+   "funding_pct": 0.000295,
+   "fill_rate": 0.983529,
+   "stops": 257,
+   "daily_halts": 0,
+   "cooldowns": 76,
+   "per_year_2x": -0.232214,
+   "max_drop_2x": -0.708266,
+   "per_year_taker": -0.211494,
+   "per_year_no_fees": 0.004712,
+   "sat_out": 0.703704,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2023-11-23",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "5m",
+   "strategy": "momentum_burst",
+   "per_year": -0.062637,
+   "total": -0.248613,
+   "max_drop": -0.259982,
+   "sharpe": -0.963089,
+   "trades": 115,
+   "trades_per_day": 0.071252,
+   "win_rate": 0.269565,
+   "fees_pct": 0.141813,
+   "fees_pct_per_year": 0.032093,
+   "funding_pct": -0.000526,
+   "fill_rate": 0.927419,
+   "stops": 77,
+   "daily_halts": 1,
+   "cooldowns": 19,
+   "per_year_2x": -0.095173,
+   "max_drop_2x": -0.364262,
+   "per_year_taker": -0.094295,
+   "per_year_no_fees": -0.025105,
+   "sat_out": 0.962963,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "5m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.035121,
+   "total": -0.146138,
+   "max_drop": -0.184861,
+   "sharpe": -0.547642,
+   "trades": 188,
+   "trades_per_day": 0.116481,
+   "win_rate": 0.43617,
+   "fees_pct": 0.185733,
+   "fees_pct_per_year": 0.042032,
+   "funding_pct": 0.000591,
+   "fill_rate": 0.989474,
+   "stops": 89,
+   "daily_halts": 1,
+   "cooldowns": 19,
+   "per_year_2x": -0.082083,
+   "max_drop_2x": -0.319673,
+   "per_year_taker": -0.091724,
+   "per_year_no_fees": 0.008588,
+   "sat_out": 0.907407,
+   "choices": [
+    [
+     "2022-07-01",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-10-29",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "5m",
+   "strategy": "regime_switch",
+   "per_year": 0.0,
+   "total": 0.0,
+   "max_drop": 0.0,
+   "sharpe": 0.0,
+   "trades": 0,
+   "trades_per_day": 0.0,
+   "win_rate": null,
+   "fees_pct": 0.0,
+   "fees_pct_per_year": 0.0,
+   "funding_pct": 0.0,
+   "fill_rate": null,
+   "stops": 0,
+   "daily_halts": 0,
+   "cooldowns": 0,
+   "per_year_2x": 0.0,
+   "max_drop_2x": 0.0,
+   "per_year_taker": 0.0,
+   "per_year_no_fees": 0.0,
+   "sat_out": 1.0,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "5m",
+   "strategy": "auto",
+   "per_year": -0.19034,
+   "total": -0.606631,
+   "max_drop": -0.634959,
+   "sharpe": -1.245293,
+   "trades": 580,
+   "trades_per_day": 0.359356,
+   "win_rate": 0.275862,
+   "fees_pct": 0.679302,
+   "fees_pct_per_year": 0.153727,
+   "funding_pct": -0.001285,
+   "fill_rate": 0.971524,
+   "stops": 362,
+   "daily_halts": 0,
+   "cooldowns": 100,
+   "per_year_2x": -0.328432,
+   "max_drop_2x": -0.837737,
+   "per_year_taker": -0.308221,
+   "per_year_no_fees": -0.025732,
+   "sat_out": 0.555556,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2023-11-23",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-03-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-04-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2025-11-12",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-12-12",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "5m",
+   "strategy": "vwap_snap",
+   "per_year": -0.001143,
+   "total": -0.00504,
+   "max_drop": -0.03082,
+   "sharpe": -0.072056,
+   "trades": 12,
+   "trades_per_day": 0.007435,
+   "win_rate": 0.416667,
+   "fees_pct": 0.014308,
+   "fees_pct_per_year": 0.003238,
+   "funding_pct": -0.000417,
+   "fill_rate": 1.0,
+   "stops": 7,
+   "daily_halts": 0,
+   "cooldowns": 1,
+   "per_year_2x": -0.005022,
+   "max_drop_2x": -0.039719,
+   "per_year_taker": -0.004594,
+   "per_year_no_fees": 0.002746,
+   "sat_out": 0.981481,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "5m",
+   "strategy": "session_breakout",
+   "per_year": -0.166305,
+   "total": -0.552347,
+   "max_drop": -0.662692,
+   "sharpe": -0.585437,
+   "trades": 932,
+   "trades_per_day": 0.577449,
+   "win_rate": 0.285408,
+   "fees_pct": 0.98625,
+   "fees_pct_per_year": 0.22319,
+   "funding_pct": -0.000443,
+   "fill_rate": 0.958848,
+   "stops": 578,
+   "daily_halts": 0,
+   "cooldowns": 148,
+   "per_year_2x": -0.363669,
+   "max_drop_2x": -0.886314,
+   "per_year_taker": -0.333327,
+   "per_year_no_fees": 0.091826,
+   "sat_out": 0.388889,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-05-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-01-16",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=60)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "5m",
+   "strategy": "momentum_burst",
+   "per_year": -0.148706,
+   "total": -0.509058,
+   "max_drop": -0.526725,
+   "sharpe": -0.583535,
+   "trades": 892,
+   "trades_per_day": 0.552665,
+   "win_rate": 0.326233,
+   "fees_pct": 0.909249,
+   "fees_pct_per_year": 0.205764,
+   "funding_pct": -0.000508,
+   "fill_rate": 0.969565,
+   "stops": 507,
+   "daily_halts": 27,
+   "cooldowns": 123,
+   "per_year_2x": -0.32161,
+   "max_drop_2x": -0.82626,
+   "per_year_taker": -0.309064,
+   "per_year_no_fees": 0.084347,
+   "sat_out": 0.685185,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2022-07-31",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-08-30",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-06-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "5m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.026457,
+   "total": -0.111736,
+   "max_drop": -0.133801,
+   "sharpe": -0.705952,
+   "trades": 34,
+   "trades_per_day": 0.021066,
+   "win_rate": 0.235294,
+   "fees_pct": 0.039583,
+   "fees_pct_per_year": 0.008958,
+   "funding_pct": 0.00044,
+   "fill_rate": 0.971429,
+   "stops": 24,
+   "daily_halts": 0,
+   "cooldowns": 5,
+   "per_year_2x": -0.03724,
+   "max_drop_2x": -0.174441,
+   "per_year_taker": -0.034486,
+   "per_year_no_fees": -0.015571,
+   "sat_out": 0.981481,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "5m",
+   "strategy": "regime_switch",
+   "per_year": -0.021154,
+   "total": -0.090154,
+   "max_drop": -0.181475,
+   "sharpe": -0.244368,
+   "trades": 265,
+   "trades_per_day": 0.164189,
+   "win_rate": 0.407547,
+   "fees_pct": 0.216488,
+   "fees_pct_per_year": 0.048992,
+   "funding_pct": 7.7e-05,
+   "fill_rate": 0.949821,
+   "stops": 60,
+   "daily_halts": 1,
+   "cooldowns": 25,
+   "per_year_2x": -0.070936,
+   "max_drop_2x": -0.334171,
+   "per_year_taker": -0.091263,
+   "per_year_no_fees": 0.032808,
+   "sat_out": 0.888889,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-05-16",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-06-15",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-07-15",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-08-14",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-09-13",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "5m",
+   "strategy": "auto",
+   "per_year": -0.160415,
+   "total": -0.538203,
+   "max_drop": -0.62268,
+   "sharpe": -0.420262,
+   "trades": 1469,
+   "trades_per_day": 0.910163,
+   "win_rate": 0.31518,
+   "fees_pct": 1.495602,
+   "fees_pct_per_year": 0.338457,
+   "funding_pct": 0.000676,
+   "fill_rate": 0.960131,
+   "stops": 823,
+   "daily_halts": 14,
+   "cooldowns": 213,
+   "per_year_2x": -0.430345,
+   "max_drop_2x": -0.925678,
+   "per_year_taker": -0.412207,
+   "per_year_no_fees": 0.262429,
+   "sat_out": 0.240741,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2022-07-31",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-05-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-01-16",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-05-16",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-06-15",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=60)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "5m",
+   "strategy": "vwap_snap",
+   "per_year": 0.004005,
+   "total": 0.017821,
+   "max_drop": -0.087907,
+   "sharpe": 0.091149,
+   "trades": 117,
+   "trades_per_day": 0.072491,
+   "win_rate": 0.42735,
+   "fees_pct": 0.091943,
+   "fees_pct_per_year": 0.020807,
+   "funding_pct": -0.000825,
+   "fill_rate": 0.959016,
+   "stops": 64,
+   "daily_halts": 0,
+   "cooldowns": 10,
+   "per_year_2x": -0.02109,
+   "max_drop_2x": -0.15102,
+   "per_year_taker": -0.004713,
+   "per_year_no_fees": 0.031827,
+   "sat_out": 0.722222,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-12-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-01-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-02-26",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-03-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-04-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-05-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-08-25",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-09-24",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-10-24",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-11-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "5m",
+   "strategy": "session_breakout",
+   "per_year": -0.236936,
+   "total": -0.697273,
+   "max_drop": -0.776463,
+   "sharpe": -0.823395,
+   "trades": 1013,
+   "trades_per_day": 0.627635,
+   "win_rate": 0.293189,
+   "fees_pct": 0.909153,
+   "fees_pct_per_year": 0.205743,
+   "funding_pct": 0.003516,
+   "fill_rate": 0.927656,
+   "stops": 640,
+   "daily_halts": 0,
+   "cooldowns": 157,
+   "per_year_2x": -0.40515,
+   "max_drop_2x": -0.911167,
+   "per_year_taker": -0.357367,
+   "per_year_no_fees": -0.020059,
+   "sat_out": 0.333333,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-04-27",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2023-11-23",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2023-12-23",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-08-14",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-09-13",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=30)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "5m",
+   "strategy": "momentum_burst",
+   "per_year": -0.116394,
+   "total": -0.421206,
+   "max_drop": -0.50162,
+   "sharpe": -0.544943,
+   "trades": 499,
+   "trades_per_day": 0.30917,
+   "win_rate": 0.294589,
+   "fees_pct": 0.480673,
+   "fees_pct_per_year": 0.108777,
+   "funding_pct": 0.005019,
+   "fill_rate": 0.96332,
+   "stops": 319,
+   "daily_halts": 11,
+   "cooldowns": 76,
+   "per_year_2x": -0.222572,
+   "max_drop_2x": -0.704531,
+   "per_year_taker": -0.202782,
+   "per_year_no_fees": 0.004587,
+   "sat_out": 0.722222,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-11-28",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-04-16",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-05-16",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-06-15",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "5m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.095132,
+   "total": -0.357084,
+   "max_drop": -0.362176,
+   "sharpe": -1.204329,
+   "trades": 213,
+   "trades_per_day": 0.131971,
+   "win_rate": 0.384977,
+   "fees_pct": 0.157311,
+   "fees_pct_per_year": 0.0356,
+   "funding_pct": -0.002611,
+   "fill_rate": 0.959459,
+   "stops": 111,
+   "daily_halts": 6,
+   "cooldowns": 25,
+   "per_year_2x": -0.131068,
+   "max_drop_2x": -0.466524,
+   "per_year_taker": -0.124397,
+   "per_year_no_fees": -0.052751,
+   "sat_out": 0.925926,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sweep_reversal(lookback_h=12, hold_h=2)"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sweep_reversal(lookback_h=12, hold_h=2)"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "5m",
+   "strategy": "regime_switch",
+   "per_year": 0.0,
+   "total": 0.0,
+   "max_drop": 0.0,
+   "sharpe": 0.0,
+   "trades": 0,
+   "trades_per_day": 0.0,
+   "win_rate": null,
+   "fees_pct": 0.0,
+   "fees_pct_per_year": 0.0,
+   "funding_pct": 0.0,
+   "fill_rate": null,
+   "stops": 0,
+   "daily_halts": 0,
+   "cooldowns": 0,
+   "per_year_2x": 0.0,
+   "max_drop_2x": 0.0,
+   "per_year_taker": 0.0,
+   "per_year_no_fees": 0.0,
+   "sat_out": 1.0,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "5m",
+   "strategy": "auto",
+   "per_year": -0.182154,
+   "total": -0.588751,
+   "max_drop": -0.683056,
+   "sharpe": -0.607222,
+   "trades": 961,
+   "trades_per_day": 0.595416,
+   "win_rate": 0.314256,
+   "fees_pct": 0.861218,
+   "fees_pct_per_year": 0.194895,
+   "funding_pct": 0.010666,
+   "fill_rate": 0.938477,
+   "stops": 597,
+   "daily_halts": 4,
+   "cooldowns": 141,
+   "per_year_2x": -0.356471,
+   "max_drop_2x": -0.874245,
+   "per_year_taker": -0.296483,
+   "per_year_no_fees": 0.034196,
+   "sat_out": 0.222222,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-12-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-01-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-02-26",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-03-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-04-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-05-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-10-24",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-11-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-04-16",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-05-16",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-06-15",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=30)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "5m",
+   "strategy": "vwap_snap",
+   "per_year": -0.061892,
+   "total": -0.245971,
+   "max_drop": -0.264285,
+   "sharpe": -1.39485,
+   "trades": 90,
+   "trades_per_day": 0.055762,
+   "win_rate": 0.288889,
+   "fees_pct": 0.113165,
+   "fees_pct_per_year": 0.025609,
+   "funding_pct": 0.002399,
+   "fill_rate": 0.927835,
+   "stops": 63,
+   "daily_halts": 0,
+   "cooldowns": 16,
+   "per_year_2x": -0.092386,
+   "max_drop_2x": -0.362208,
+   "per_year_taker": -0.085461,
+   "per_year_no_fees": -0.031656,
+   "sat_out": 0.944444,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-04-21",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "5m",
+   "strategy": "session_breakout",
+   "per_year": -0.166666,
+   "total": -0.553204,
+   "max_drop": -0.572822,
+   "sharpe": -1.393453,
+   "trades": 400,
+   "trades_per_day": 0.247832,
+   "win_rate": 0.27,
+   "fees_pct": 0.469069,
+   "fees_pct_per_year": 0.106151,
+   "funding_pct": 0.000247,
+   "fill_rate": 0.917431,
+   "stops": 255,
+   "daily_halts": 0,
+   "cooldowns": 70,
+   "per_year_2x": -0.268374,
+   "max_drop_2x": -0.749022,
+   "per_year_taker": -0.232873,
+   "per_year_no_fees": -0.051948,
+   "sat_out": 0.722222,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-02-26",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=london, range_min=60)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "5m",
+   "strategy": "momentum_burst",
+   "per_year": -0.028599,
+   "total": -0.12034,
+   "max_drop": -0.157325,
+   "sharpe": -0.442118,
+   "trades": 56,
+   "trades_per_day": 0.034696,
+   "win_rate": 0.232143,
+   "fees_pct": 0.059839,
+   "fees_pct_per_year": 0.013542,
+   "funding_pct": 0.000256,
+   "fill_rate": 0.949153,
+   "stops": 37,
+   "daily_halts": 4,
+   "cooldowns": 11,
+   "per_year_2x": -0.04394,
+   "max_drop_2x": -0.206373,
+   "per_year_taker": -0.036737,
+   "per_year_no_fees": -0.015334,
+   "sat_out": 0.981481,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "5m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.055763,
+   "total": -0.223957,
+   "max_drop": -0.257817,
+   "sharpe": -0.910473,
+   "trades": 212,
+   "trades_per_day": 0.131351,
+   "win_rate": 0.367925,
+   "fees_pct": 0.248201,
+   "fees_pct_per_year": 0.056168,
+   "funding_pct": -0.010002,
+   "fill_rate": 0.887029,
+   "stops": 115,
+   "daily_halts": 0,
+   "cooldowns": 22,
+   "per_year_2x": -0.123913,
+   "max_drop_2x": -0.45033,
+   "per_year_taker": -0.121111,
+   "per_year_no_fees": 0.008655,
+   "sat_out": 0.87037,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-04-27",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-05-27",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-06-26",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-07-26",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-08-25",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "5m",
+   "strategy": "regime_switch",
+   "per_year": 0.0,
+   "total": 0.0,
+   "max_drop": 0.0,
+   "sharpe": 0.0,
+   "trades": 0,
+   "trades_per_day": 0.0,
+   "win_rate": null,
+   "fees_pct": 0.0,
+   "fees_pct_per_year": 0.0,
+   "funding_pct": 0.0,
+   "fill_rate": null,
+   "stops": 0,
+   "daily_halts": 0,
+   "cooldowns": 0,
+   "per_year_2x": 0.0,
+   "max_drop_2x": 0.0,
+   "per_year_taker": 0.0,
+   "per_year_no_fees": 0.0,
+   "sat_out": 1.0,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "5m",
+   "strategy": "auto",
+   "per_year": -0.262946,
+   "total": -0.740286,
+   "max_drop": -0.749332,
+   "sharpe": -2.019644,
+   "trades": 701,
+   "trades_per_day": 0.434326,
+   "win_rate": 0.300999,
+   "fees_pct": 0.829824,
+   "fees_pct_per_year": 0.18779,
+   "funding_pct": -0.007356,
+   "fill_rate": 0.909209,
+   "stops": 433,
+   "daily_halts": 0,
+   "cooldowns": 107,
+   "per_year_2x": -0.419044,
+   "max_drop_2x": -0.909405,
+   "per_year_taker": -0.384094,
+   "per_year_no_fees": -0.075535,
+   "sat_out": 0.537037,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-02-26",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-03-28",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-04-27",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-05-27",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-06-26",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-07-26",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-08-25",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-04-21",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=london, range_min=60)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "15m",
+   "strategy": "vwap_snap",
+   "per_year": -0.056142,
+   "total": -0.225333,
+   "max_drop": -0.249343,
+   "sharpe": -0.61796,
+   "trades": 268,
+   "trades_per_day": 0.166048,
+   "win_rate": 0.470149,
+   "fees_pct": 0.225673,
+   "fees_pct_per_year": 0.05107,
+   "funding_pct": -0.002711,
+   "fill_rate": 0.985294,
+   "stops": 134,
+   "daily_halts": 1,
+   "cooldowns": 16,
+   "per_year_2x": -0.110897,
+   "max_drop_2x": -0.406969,
+   "per_year_taker": -0.130567,
+   "per_year_no_fees": 0.001292,
+   "sat_out": 0.685185,
+   "choices": [
+    [
+     "2022-07-01",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-10-29",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-11-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-12-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-01-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-02-26",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2023-11-23",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-09-18",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-10-18",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-11-17",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-12-17",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "15m",
+   "strategy": "session_breakout",
+   "per_year": -0.081145,
+   "total": -0.311991,
+   "max_drop": -0.457065,
+   "sharpe": -0.415891,
+   "trades": 751,
+   "trades_per_day": 0.465307,
+   "win_rate": 0.378162,
+   "fees_pct": 0.588689,
+   "fees_pct_per_year": 0.133222,
+   "funding_pct": -0.002955,
+   "fill_rate": 0.977865,
+   "stops": 290,
+   "daily_halts": 0,
+   "cooldowns": 87,
+   "per_year_2x": -0.212273,
+   "max_drop_2x": -0.722184,
+   "per_year_taker": -0.224281,
+   "per_year_no_fees": 0.071614,
+   "sat_out": 0.333333,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-02-26",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-11-23",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-12-23",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "15m",
+   "strategy": "momentum_burst",
+   "per_year": -0.120321,
+   "total": -0.432487,
+   "max_drop": -0.486527,
+   "sharpe": -0.723411,
+   "trades": 797,
+   "trades_per_day": 0.493807,
+   "win_rate": 0.395232,
+   "fees_pct": 0.67657,
+   "fees_pct_per_year": 0.15311,
+   "funding_pct": 5.8e-05,
+   "fill_rate": 0.976716,
+   "stops": 352,
+   "daily_halts": 6,
+   "cooldowns": 94,
+   "per_year_2x": -0.256545,
+   "max_drop_2x": -0.739433,
+   "per_year_taker": -0.26081,
+   "per_year_no_fees": 0.047702,
+   "sat_out": 0.388889,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-07-31",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-08-30",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-09-29",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2022-10-29",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-01-27",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-02-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-03-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-04-27",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-05-27",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-06-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-07-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-05-16",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-06-15",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-06-10",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "15m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.021664,
+   "total": -0.092245,
+   "max_drop": -0.148074,
+   "sharpe": -0.558451,
+   "trades": 62,
+   "trades_per_day": 0.038414,
+   "win_rate": 0.451613,
+   "fees_pct": 0.052261,
+   "fees_pct_per_year": 0.011827,
+   "funding_pct": -0.000986,
+   "fill_rate": 0.96875,
+   "stops": 28,
+   "daily_halts": 0,
+   "cooldowns": 5,
+   "per_year_2x": -0.032407,
+   "max_drop_2x": -0.173925,
+   "per_year_taker": -0.035681,
+   "per_year_no_fees": -0.008072,
+   "sat_out": 0.962963,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "15m",
+   "strategy": "regime_switch",
+   "per_year": -0.011887,
+   "total": -0.051471,
+   "max_drop": -0.17469,
+   "sharpe": -0.154325,
+   "trades": 224,
+   "trades_per_day": 0.138787,
+   "win_rate": 0.383929,
+   "fees_pct": 0.138927,
+   "fees_pct_per_year": 0.03144,
+   "funding_pct": -0.000403,
+   "fill_rate": 1.0,
+   "stops": 31,
+   "daily_halts": 0,
+   "cooldowns": 26,
+   "per_year_2x": -0.044416,
+   "max_drop_2x": -0.274027,
+   "per_year_taker": -0.07827,
+   "per_year_no_fees": 0.022886,
+   "sat_out": 0.87037,
+   "choices": [
+    [
+     "2022-07-01",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-07-31",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-08-30",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-09-29",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-10-29",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-11-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-12-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BTC",
+   "timeframe": "15m",
+   "strategy": "auto",
+   "per_year": -0.169059,
+   "total": -0.558845,
+   "max_drop": -0.608458,
+   "sharpe": -0.842695,
+   "trades": 1055,
+   "trades_per_day": 0.65366,
+   "win_rate": 0.382938,
+   "fees_pct": 0.893256,
+   "fees_pct_per_year": 0.202146,
+   "funding_pct": -0.003569,
+   "fill_rate": 0.976852,
+   "stops": 454,
+   "daily_halts": 3,
+   "cooldowns": 123,
+   "per_year_2x": -0.342269,
+   "max_drop_2x": -0.858576,
+   "per_year_taker": -0.340239,
+   "per_year_no_fees": 0.053414,
+   "sat_out": 0.111111,
+   "choices": [
+    [
+     "2022-07-01",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-02-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-03-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-04-27",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-05-27",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-06-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-11-23",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-12-23",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-10-18",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-05-16",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-06-15",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "15m",
+   "strategy": "vwap_snap",
+   "per_year": -0.070168,
+   "total": -0.274925,
+   "max_drop": -0.29383,
+   "sharpe": -1.605333,
+   "trades": 103,
+   "trades_per_day": 0.063817,
+   "win_rate": 0.427184,
+   "fees_pct": 0.06608,
+   "fees_pct_per_year": 0.014954,
+   "funding_pct": -0.000787,
+   "fill_rate": 0.980952,
+   "stops": 52,
+   "daily_halts": 1,
+   "cooldowns": 12,
+   "per_year_2x": -0.086457,
+   "max_drop_2x": -0.342758,
+   "per_year_taker": -0.089325,
+   "per_year_no_fees": -0.053607,
+   "sat_out": 0.87037,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-01-16",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2025-02-15",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2026-04-11",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "15m",
+   "strategy": "session_breakout",
+   "per_year": -0.089172,
+   "total": -0.338157,
+   "max_drop": -0.583658,
+   "sharpe": -0.403784,
+   "trades": 860,
+   "trades_per_day": 0.532841,
+   "win_rate": 0.380233,
+   "fees_pct": 0.586322,
+   "fees_pct_per_year": 0.132686,
+   "funding_pct": 0.003827,
+   "fill_rate": 0.970655,
+   "stops": 332,
+   "daily_halts": 0,
+   "cooldowns": 105,
+   "per_year_2x": -0.218475,
+   "max_drop_2x": -0.733021,
+   "per_year_taker": -0.232736,
+   "per_year_no_fees": 0.061352,
+   "sat_out": 0.296296,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-04-27",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-05-27",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-05-21",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=30)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "15m",
+   "strategy": "momentum_burst",
+   "per_year": -0.088899,
+   "total": -0.337281,
+   "max_drop": -0.424561,
+   "sharpe": -0.404183,
+   "trades": 952,
+   "trades_per_day": 0.589843,
+   "win_rate": 0.402311,
+   "fees_pct": 0.617649,
+   "fees_pct_per_year": 0.139776,
+   "funding_pct": 0.003275,
+   "fill_rate": 0.970438,
+   "stops": 357,
+   "daily_halts": 6,
+   "cooldowns": 103,
+   "per_year_2x": -0.227582,
+   "max_drop_2x": -0.70294,
+   "per_year_taker": -0.201715,
+   "per_year_no_fees": 0.066043,
+   "sat_out": 0.425926,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2022-07-31",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-08-30",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-09-29",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-10-29",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-11-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-12-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-01-27",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-02-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-03-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-04-27",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-06-20",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-07-20",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-06-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-10-08",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "15m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.088308,
+   "total": -0.335377,
+   "max_drop": -0.369413,
+   "sharpe": -1.079976,
+   "trades": 276,
+   "trades_per_day": 0.171005,
+   "win_rate": 0.449275,
+   "fees_pct": 0.21923,
+   "fees_pct_per_year": 0.049612,
+   "funding_pct": -0.001779,
+   "fill_rate": 0.982206,
+   "stops": 136,
+   "daily_halts": 3,
+   "cooldowns": 27,
+   "per_year_2x": -0.140486,
+   "max_drop_2x": -0.512548,
+   "per_year_taker": -0.139226,
+   "per_year_no_fees": -0.032509,
+   "sat_out": 0.833333,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-08-25",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2026-01-11",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2026-02-10",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-10-08",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "15m",
+   "strategy": "regime_switch",
+   "per_year": -0.089946,
+   "total": -0.340638,
+   "max_drop": -0.405964,
+   "sharpe": -0.716185,
+   "trades": 654,
+   "trades_per_day": 0.405207,
+   "win_rate": 0.409786,
+   "fees_pct": 0.376108,
+   "fees_pct_per_year": 0.085114,
+   "funding_pct": 0.002143,
+   "fill_rate": 0.964602,
+   "stops": 115,
+   "daily_halts": 0,
+   "cooldowns": 68,
+   "per_year_2x": -0.167477,
+   "max_drop_2x": -0.583887,
+   "per_year_taker": -0.211452,
+   "per_year_no_fees": -0.001332,
+   "sat_out": 0.611111,
+   "choices": [
+    [
+     "2022-07-01",
+     "regime_switch(mr_k=2.5, trend_leg=london)"
+    ],
+    [
+     "2022-07-31",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-08-30",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-09-29",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-10-29",
+     "regime_switch(mr_k=2.0, trend_leg=ny)"
+    ],
+    [
+     "2022-11-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-12-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-01-27",
+     "regime_switch(mr_k=2.5, trend_leg=burst)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2024-09-18",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2024-10-18",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-01-11",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-02-10",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-03-12",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-04-11",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-05-11",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-06-10",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-07-10",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "ETH",
+   "timeframe": "15m",
+   "strategy": "auto",
+   "per_year": -0.111742,
+   "total": -0.407619,
+   "max_drop": -0.620415,
+   "sharpe": -0.425695,
+   "trades": 1161,
+   "trades_per_day": 0.719335,
+   "win_rate": 0.38932,
+   "fees_pct": 0.769865,
+   "fees_pct_per_year": 0.174222,
+   "funding_pct": 0.004643,
+   "fill_rate": 0.974811,
+   "stops": 461,
+   "daily_halts": 5,
+   "cooldowns": 139,
+   "per_year_2x": -0.273801,
+   "max_drop_2x": -0.798256,
+   "per_year_taker": -0.279231,
+   "per_year_no_fees": 0.083021,
+   "sat_out": 0.12963,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2022-11-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-12-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-01-27",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-02-26",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-03-28",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-04-27",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-05-27",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-11-17",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2024-12-17",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2025-01-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-02-15",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-08-14",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-09-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-05-11",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=30)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "15m",
+   "strategy": "vwap_snap",
+   "per_year": -0.101649,
+   "total": -0.377292,
+   "max_drop": -0.397447,
+   "sharpe": -1.337131,
+   "trades": 301,
+   "trades_per_day": 0.186494,
+   "win_rate": 0.471761,
+   "fees_pct": 0.153073,
+   "fees_pct_per_year": 0.034641,
+   "funding_pct": 0.000499,
+   "fill_rate": 0.964744,
+   "stops": 147,
+   "daily_halts": 2,
+   "cooldowns": 23,
+   "per_year_2x": -0.142181,
+   "max_drop_2x": -0.506375,
+   "per_year_taker": -0.142673,
+   "per_year_no_fees": -0.064254,
+   "sat_out": 0.666667,
+   "choices": [
+    [
+     "2022-07-01",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-07-31",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2023-02-26",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-03-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-11-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "vwap_snap(anchor=bb, k=2.0)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-11-17",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-12-17",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-01-16",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-02-15",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "vwap_snap(anchor=vwap, k=2.5)"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "15m",
+   "strategy": "session_breakout",
+   "per_year": -0.079625,
+   "total": -0.306949,
+   "max_drop": -0.440405,
+   "sharpe": -0.354635,
+   "trades": 1017,
+   "trades_per_day": 0.630116,
+   "win_rate": 0.409046,
+   "fees_pct": 0.493869,
+   "fees_pct_per_year": 0.111764,
+   "funding_pct": -0.00079,
+   "fill_rate": 0.957627,
+   "stops": 349,
+   "daily_halts": 0,
+   "cooldowns": 101,
+   "per_year_2x": -0.190109,
+   "max_drop_2x": -0.625201,
+   "per_year_taker": -0.196176,
+   "per_year_no_fees": 0.045825,
+   "sat_out": 0.185185,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-12-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-04-27",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-05-27",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-11-23",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-12-23",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-01-22",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2024-02-21",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-05-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-06-15",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-08-14",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2025-11-12",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-04-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=30)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "15m",
+   "strategy": "momentum_burst",
+   "per_year": -0.055968,
+   "total": -0.2247,
+   "max_drop": -0.266179,
+   "sharpe": -0.410314,
+   "trades": 406,
+   "trades_per_day": 0.251551,
+   "win_rate": 0.384236,
+   "fees_pct": 0.201324,
+   "fees_pct_per_year": 0.04556,
+   "funding_pct": 0.001405,
+   "fill_rate": 0.966667,
+   "stops": 175,
+   "daily_halts": 4,
+   "cooldowns": 44,
+   "per_year_2x": -0.106074,
+   "max_drop_2x": -0.409606,
+   "per_year_taker": -0.087111,
+   "per_year_no_fees": 0.004631,
+   "sat_out": 0.62963,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=2.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-07-26",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-08-25",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-09-24",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-10-24",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-11-23",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-12-23",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-10-18",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2026-01-11",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-06-10",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "15m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.108013,
+   "total": -0.39655,
+   "max_drop": -0.415205,
+   "sharpe": -1.412985,
+   "trades": 290,
+   "trades_per_day": 0.179679,
+   "win_rate": 0.451724,
+   "fees_pct": 0.140848,
+   "fees_pct_per_year": 0.031874,
+   "funding_pct": 0.002872,
+   "fill_rate": 0.95082,
+   "stops": 136,
+   "daily_halts": 1,
+   "cooldowns": 25,
+   "per_year_2x": -0.139961,
+   "max_drop_2x": -0.501095,
+   "per_year_taker": -0.123194,
+   "per_year_no_fees": -0.07364,
+   "sat_out": 0.851852,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2022-12-28",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2023-01-27",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2023-02-26",
+     "sweep_reversal(lookback_h=12, hold_h=6)"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2025-04-16",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "15m",
+   "strategy": "regime_switch",
+   "per_year": -0.042831,
+   "total": -0.175878,
+   "max_drop": -0.348447,
+   "sharpe": -0.447609,
+   "trades": 489,
+   "trades_per_day": 0.302976,
+   "win_rate": 0.443763,
+   "fees_pct": 0.201499,
+   "fees_pct_per_year": 0.0456,
+   "funding_pct": -0.002067,
+   "fill_rate": 0.942197,
+   "stops": 66,
+   "daily_halts": 0,
+   "cooldowns": 46,
+   "per_year_2x": -0.089574,
+   "max_drop_2x": -0.429272,
+   "per_year_taker": -0.102279,
+   "per_year_no_fees": 0.003456,
+   "sat_out": 0.740741,
+   "choices": [
+    [
+     "2022-07-01",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-07-31",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-08-30",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-09-29",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-10-29",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-11-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-12-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-01-27",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-02-26",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-03-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "regime_switch(mr_k=2.0, trend_leg=london)"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "regime_switch(mr_k=2.5, trend_leg=burst)"
+    ],
+    [
+     "2026-05-11",
+     "regime_switch(mr_k=2.5, trend_leg=burst)"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "SOL",
+   "timeframe": "15m",
+   "strategy": "auto",
+   "per_year": -0.146126,
+   "total": -0.502449,
+   "max_drop": -0.595904,
+   "sharpe": -0.753459,
+   "trades": 1092,
+   "trades_per_day": 0.676584,
+   "win_rate": 0.403846,
+   "fees_pct": 0.529658,
+   "fees_pct_per_year": 0.119863,
+   "funding_pct": 0.001475,
+   "fill_rate": 0.957895,
+   "stops": 371,
+   "daily_halts": 3,
+   "cooldowns": 118,
+   "per_year_2x": -0.256081,
+   "max_drop_2x": -0.741335,
+   "per_year_taker": -0.247667,
+   "per_year_no_fees": -0.011661,
+   "sat_out": 0.037037,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-09-29",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2022-12-28",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-01-27",
+     "regime_switch(mr_k=2.5, trend_leg=ny)"
+    ],
+    [
+     "2023-02-26",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-03-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-04-27",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-05-27",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-11-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-12-23",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-01-22",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-02-21",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2024-03-22",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2024-04-21",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2024-05-21",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-06-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-07-20",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2024-11-17",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2024-12-17",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-01-16",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-02-15",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-03-17",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-06-15",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-08-14",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2025-11-12",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2025-12-12",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2026-01-11",
+     "session_breakout(session=asia, range_min=30)"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-03-12",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-06-10",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=30)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "15m",
+   "strategy": "vwap_snap",
+   "per_year": -0.045882,
+   "total": -0.187423,
+   "max_drop": -0.230419,
+   "sharpe": -0.986316,
+   "trades": 98,
+   "trades_per_day": 0.060719,
+   "win_rate": 0.44898,
+   "fees_pct": 0.086302,
+   "fees_pct_per_year": 0.01953,
+   "funding_pct": -0.001156,
+   "fill_rate": 0.942308,
+   "stops": 51,
+   "daily_halts": 0,
+   "cooldowns": 9,
+   "per_year_2x": -0.067952,
+   "max_drop_2x": -0.302756,
+   "per_year_taker": -0.060169,
+   "per_year_no_fees": -0.02332,
+   "sat_out": 0.851852,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-09-29",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2022-10-29",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-11-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-12-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-01-27",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "15m",
+   "strategy": "session_breakout",
+   "per_year": -0.169595,
+   "total": -0.560101,
+   "max_drop": -0.612053,
+   "sharpe": -1.419665,
+   "trades": 555,
+   "trades_per_day": 0.343868,
+   "win_rate": 0.378378,
+   "fees_pct": 0.448407,
+   "fees_pct_per_year": 0.101476,
+   "funding_pct": 0.004903,
+   "fill_rate": 0.958549,
+   "stops": 194,
+   "daily_halts": 0,
+   "cooldowns": 65,
+   "per_year_2x": -0.26167,
+   "max_drop_2x": -0.744644,
+   "per_year_taker": -0.276015,
+   "per_year_no_fees": -0.067298,
+   "sat_out": 0.537037,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-09-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-10-29",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2023-07-26",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-08-25",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2023-09-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-06-15",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=60)"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "15m",
+   "strategy": "momentum_burst",
+   "per_year": -0.12161,
+   "total": -0.436153,
+   "max_drop": -0.507729,
+   "sharpe": -1.085915,
+   "trades": 402,
+   "trades_per_day": 0.249072,
+   "win_rate": 0.373134,
+   "fees_pct": 0.304636,
+   "fees_pct_per_year": 0.06894,
+   "funding_pct": 0.004116,
+   "fill_rate": 0.954869,
+   "stops": 177,
+   "daily_halts": 0,
+   "cooldowns": 50,
+   "per_year_2x": -0.188192,
+   "max_drop_2x": -0.615718,
+   "per_year_taker": -0.15946,
+   "per_year_no_fees": -0.051705,
+   "sat_out": 0.574074,
+   "choices": [
+    [
+     "2022-07-01",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-07-31",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=1)"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2022-12-28",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-01-27",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-02-26",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-03-28",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-04-27",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-05-27",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2023-06-26",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2023-07-26",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-08-25",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-09-24",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-06-20",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-07-20",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-08-19",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-07-10",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "15m",
+   "strategy": "sweep_reversal",
+   "per_year": -0.055639,
+   "total": -0.223507,
+   "max_drop": -0.273339,
+   "sharpe": -0.97566,
+   "trades": 167,
+   "trades_per_day": 0.10347,
+   "win_rate": 0.45509,
+   "fees_pct": 0.127179,
+   "fees_pct_per_year": 0.028781,
+   "funding_pct": -0.002413,
+   "fill_rate": 0.917582,
+   "stops": 64,
+   "daily_halts": 1,
+   "cooldowns": 16,
+   "per_year_2x": -0.08559,
+   "max_drop_2x": -0.364944,
+   "per_year_taker": -0.082846,
+   "per_year_no_fees": -0.023464,
+   "sat_out": 0.888889,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-08-30",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-05-11",
+     "sweep_reversal(lookback_h=24, hold_h=6)"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "sit out"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "15m",
+   "strategy": "regime_switch",
+   "per_year": -0.027194,
+   "total": -0.114701,
+   "max_drop": -0.126136,
+   "sharpe": -1.4057,
+   "trades": 46,
+   "trades_per_day": 0.028501,
+   "win_rate": 0.347826,
+   "fees_pct": 0.044857,
+   "fees_pct_per_year": 0.010151,
+   "funding_pct": -8.9e-05,
+   "fill_rate": 0.92,
+   "stops": 11,
+   "daily_halts": 0,
+   "cooldowns": 6,
+   "per_year_2x": -0.040221,
+   "max_drop_2x": -0.172939,
+   "per_year_taker": -0.045051,
+   "per_year_no_fees": -0.01817,
+   "sat_out": 0.981481,
+   "choices": [
+    [
+     "2022-07-01",
+     "sit out"
+    ],
+    [
+     "2022-07-31",
+     "sit out"
+    ],
+    [
+     "2022-08-30",
+     "sit out"
+    ],
+    [
+     "2022-09-29",
+     "sit out"
+    ],
+    [
+     "2022-10-29",
+     "sit out"
+    ],
+    [
+     "2022-11-28",
+     "sit out"
+    ],
+    [
+     "2022-12-28",
+     "sit out"
+    ],
+    [
+     "2023-01-27",
+     "sit out"
+    ],
+    [
+     "2023-02-26",
+     "sit out"
+    ],
+    [
+     "2023-03-28",
+     "sit out"
+    ],
+    [
+     "2023-04-27",
+     "sit out"
+    ],
+    [
+     "2023-05-27",
+     "sit out"
+    ],
+    [
+     "2023-06-26",
+     "sit out"
+    ],
+    [
+     "2023-07-26",
+     "sit out"
+    ],
+    [
+     "2023-08-25",
+     "sit out"
+    ],
+    [
+     "2023-09-24",
+     "sit out"
+    ],
+    [
+     "2023-10-24",
+     "sit out"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "sit out"
+    ],
+    [
+     "2024-06-20",
+     "sit out"
+    ],
+    [
+     "2024-07-20",
+     "sit out"
+    ],
+    [
+     "2024-08-19",
+     "sit out"
+    ],
+    [
+     "2024-09-18",
+     "sit out"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "sit out"
+    ],
+    [
+     "2025-05-16",
+     "sit out"
+    ],
+    [
+     "2025-06-15",
+     "sit out"
+    ],
+    [
+     "2025-07-15",
+     "sit out"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "sit out"
+    ],
+    [
+     "2025-11-12",
+     "sit out"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "sit out"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "sit out"
+    ],
+    [
+     "2026-05-11",
+     "sit out"
+    ],
+    [
+     "2026-06-10",
+     "sit out"
+    ],
+    [
+     "2026-07-10",
+     "sit out"
+    ],
+    [
+     "2026-08-09",
+     "sit out"
+    ],
+    [
+     "2026-09-08",
+     "sit out"
+    ],
+    [
+     "2026-10-08",
+     "regime_switch(mr_k=2.5, trend_leg=london)"
+    ],
+    [
+     "2026-11-07",
+     "sit out"
+    ]
+   ],
+   "passes_gates": false
+  },
+  {
+   "coin": "BNB",
+   "timeframe": "15m",
+   "strategy": "auto",
+   "per_year": -0.194038,
+   "total": -0.614506,
+   "max_drop": -0.660032,
+   "sharpe": -1.444257,
+   "trades": 698,
+   "trades_per_day": 0.432469,
+   "win_rate": 0.39255,
+   "fees_pct": 0.564568,
+   "fees_pct_per_year": 0.127763,
+   "funding_pct": 0.002949,
+   "fill_rate": 0.96011,
+   "stops": 281,
+   "daily_halts": 0,
+   "cooldowns": 82,
+   "per_year_2x": -0.304668,
+   "max_drop_2x": -0.804117,
+   "per_year_taker": -0.290543,
+   "per_year_no_fees": -0.069112,
+   "sat_out": 0.314815,
+   "choices": [
+    [
+     "2022-07-01",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-07-31",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2022-08-30",
+     "sweep_reversal(lookback_h=24, hold_h=2)"
+    ],
+    [
+     "2022-09-29",
+     "vwap_snap(anchor=bb, k=3.0)"
+    ],
+    [
+     "2022-10-29",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-11-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2022-12-28",
+     "vwap_snap(anchor=vwap, k=3.0)"
+    ],
+    [
+     "2023-01-27",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-02-26",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-03-28",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-04-27",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-05-27",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2023-06-26",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2023-07-26",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-08-25",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-09-24",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2023-10-24",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2023-11-23",
+     "sit out"
+    ],
+    [
+     "2023-12-23",
+     "sit out"
+    ],
+    [
+     "2024-01-22",
+     "sit out"
+    ],
+    [
+     "2024-02-21",
+     "sit out"
+    ],
+    [
+     "2024-03-22",
+     "sit out"
+    ],
+    [
+     "2024-04-21",
+     "sit out"
+    ],
+    [
+     "2024-05-21",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-06-20",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-07-20",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-08-19",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2024-09-18",
+     "session_breakout(session=ny, range_min=30)"
+    ],
+    [
+     "2024-10-18",
+     "sit out"
+    ],
+    [
+     "2024-11-17",
+     "sit out"
+    ],
+    [
+     "2024-12-17",
+     "sit out"
+    ],
+    [
+     "2025-01-16",
+     "sit out"
+    ],
+    [
+     "2025-02-15",
+     "sit out"
+    ],
+    [
+     "2025-03-17",
+     "sit out"
+    ],
+    [
+     "2025-04-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-05-16",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2025-06-15",
+     "session_breakout(session=london, range_min=30)"
+    ],
+    [
+     "2025-07-15",
+     "session_breakout(session=asia, range_min=60)"
+    ],
+    [
+     "2025-08-14",
+     "sit out"
+    ],
+    [
+     "2025-09-13",
+     "sit out"
+    ],
+    [
+     "2025-10-13",
+     "momentum_burst(range_mult=3.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2025-11-12",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=1)"
+    ],
+    [
+     "2025-12-12",
+     "sit out"
+    ],
+    [
+     "2026-01-11",
+     "sit out"
+    ],
+    [
+     "2026-02-10",
+     "momentum_burst(range_mult=3.0, vol_mult=2.0, hold_h=4)"
+    ],
+    [
+     "2026-03-12",
+     "sit out"
+    ],
+    [
+     "2026-04-11",
+     "momentum_burst(range_mult=2.0, vol_mult=3.0, hold_h=4)"
+    ],
+    [
+     "2026-05-11",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-06-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-07-10",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-08-09",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-09-08",
+     "session_breakout(session=london, range_min=60)"
+    ],
+    [
+     "2026-10-08",
+     "session_breakout(session=ny, range_min=60)"
+    ],
+    [
+     "2026-11-07",
+     "session_breakout(session=ny, range_min=60)"
+    ]
+   ],
+   "passes_gates": false
+  }
+ ],
+ "baseline": {
+  "BTC": {
+   "total": 0.284772,
+   "per_year": 0.058352,
+   "max_drop": -0.196124,
+   "sharpe": 0.480257,
+   "years": 4.418435
+  },
+  "ETH": {
+   "total": 0.149629,
+   "per_year": 0.032062,
+   "max_drop": -0.215379,
+   "sharpe": 0.307728,
+   "years": 4.418435
+  },
+  "SOL": {
+   "total": 0.49014,
+   "per_year": 0.112129,
+   "max_drop": -0.12327,
+   "sharpe": 0.952225,
+   "years": 3.753137
+  },
+  "BNB": {
+   "total": 0.427188,
+   "per_year": 0.083834,
+   "max_drop": -0.19172,
+   "sharpe": 0.623704,
+   "years": 4.418435
+  }
+ },
+ "gates": {
+  "vwap_snap@5m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [
+    "SOL"
+   ],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "session_breakout@5m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "momentum_burst@5m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "sweep_reversal@5m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "regime_switch@5m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "auto@5m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "vwap_snap@15m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "session_breakout@15m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "momentum_burst@15m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "sweep_reversal@15m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "regime_switch@15m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  },
+  "auto@15m": {
+   "profitable": false,
+   "profitable_2x_fees": false,
+   "beats_swing_bot": false,
+   "need": 3,
+   "coins_profitable": [],
+   "coins_profitable_2x": [],
+   "coins_beating_swing": [],
+   "passed": false
+  }
+ },
+ "any_passed": false,
+ "runtime_min": 0.390831
+}
