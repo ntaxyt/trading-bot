@@ -115,7 +115,6 @@ section h2 .hint::first-letter{text-transform:uppercase}
 .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0;border:1px solid var(--line)}
 .bar > div{height:100%;width:0;border-radius:99px;background:var(--fill);transition:width 1.1s var(--ease);position:relative;overflow:hidden}
 .bar > div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sheen 2.8s ease-in-out infinite}
-  .hgreet .wave,.hgreet img{-webkit-text-fill-color:initial}
 @keyframes sheen{60%,100%{transform:translateX(100%)}}
 .bar.risk > div{background:linear-gradient(90deg,var(--good),var(--amber) 60%,var(--bad))}
 .bar.full > div{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 70%,#fff),var(--good))}
@@ -994,59 +993,6 @@ section.rv.in{transition:opacity .8s var(--glide),transform .8s var(--spring),bo
 @media (max-width:760px),(pointer:coarse){main.enter>section{animation-duration:.45s;animation-delay:calc(var(--i,0) * 35ms)}main.enter .hstats>div,main.enter .week>*{animation:none}}
 @media (prefers-reduced-motion:reduce){main.enter>section,main.enter .hstats>div,main.enter .week>*,main.enter :is(.chartbox svg,.tcard svg,.trow svg),.startbtn::before,.num.bump{animation:none!important;clip-path:none!important}}
 
-/* ================= V2.6 futuristic layer: same graphite, more depth and light ================= */
-:root{--glow:#9fb8ff;--glow2:#7ee0d6;--hair:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 38%,rgba(159,184,255,.10) 70%,rgba(255,255,255,.16))}
-body.theme-light{--glow:#4f6bd8;--glow2:#1aa39a;--hair:linear-gradient(135deg,rgba(16,24,40,.16),rgba(16,24,40,.04) 40%,rgba(79,107,216,.14) 70%,rgba(16,24,40,.10))}
-/* fine blueprint grid that fades out toward the edges */
-html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.55;
-  background-image:linear-gradient(color-mix(in srgb,var(--ink) 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 4%,transparent) 1px,transparent 1px);
-  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 75% 60% at 50% 30%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 75% 60% at 50% 30%,#000 20%,transparent 75%);
-  animation:gridDrift 60s linear infinite}
-@keyframes gridDrift{to{background-position:44px 44px,44px 44px}}
-/* cards: glass with a light hairline edge and a soft top glint */
-section{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 2.5%,transparent),transparent 40%),var(--card)}
-section::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:var(--hair);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9;transition:opacity .4s}
-section:hover{border-color:transparent;box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--glow) 18%,transparent),0 24px 60px -30px color-mix(in srgb,var(--glow) 45%,transparent)}
-section > h2:first-child::before{content:"";width:6px;height:6px;border-radius:2px;align-self:center;background:var(--glow);box-shadow:0 0 10px var(--glow);opacity:.85}
-/* headings and big numbers: crisp, slight light sweep */
-.pagetitle,.hgreet{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 40%,color-mix(in srgb,var(--glow) 70%,var(--ink)) 50%,var(--ink) 60%,var(--ink) 100%);background-size:250% 100%;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sheen 9s var(--ease) infinite}
-@keyframes sheen{0%,70%{background-position:100% 0}100%{background-position:-50% 0}}
-.big,.hstats b,.wbig b,.tstats b,.mkstats .px{letter-spacing:-.02em}
-/* sidebar: active item gets a lit rail */
-.side{border-right:1px solid transparent;background-clip:padding-box;box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ink) 7%,transparent)}
-.side .nav .ind::before{background:linear-gradient(180deg,var(--glow),var(--glow2));box-shadow:0 0 12px var(--glow)}
-.side .nav button.sel{color:var(--ink)}
-/* tabs and buttons: precise, with a cool focus light */
-.tabs button.sel{box-shadow:0 1px 2px rgba(0,0,0,.25),0 6px 16px -8px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.09)!important}
-button.primary{box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 8px 22px -12px color-mix(in srgb,var(--glow) 70%,transparent)}
-button.primary:hover{box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 10px 28px -10px color-mix(in srgb,var(--glow) 85%,transparent)}
-input:focus,select:focus{border-color:color-mix(in srgb,var(--glow) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 16%,transparent)}
-/* status lights glow */
-.pill.ok i,.pill.load i{box-shadow:0 0 8px currentColor}
-.pill,.badge{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-/* header: thin light line under it when scrolled */
-header.scrolled{border-bottom-color:transparent;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 12px 30px -24px color-mix(in srgb,var(--glow) 60%,transparent)}
-/* tables: row hover scan line */
-table tbody tr{transition:background .25s}
-table tbody tr:hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 7%,transparent),transparent)}
-/* modal: deeper glass */
-#modal .box,#modal .sheet,#modalBody{box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px color-mix(in srgb,var(--glow) 14%,transparent)}
-body.phone html::before,body.phone::before{opacity:.35}
-/* signature: a slow light travels around the main Home card */
-@property --orbit{syntax:"<angle>";inherits:false;initial-value:0deg}
-section.home:has(.hgreet)::before{background:conic-gradient(from var(--orbit),rgba(255,255,255,.05) 0deg,color-mix(in srgb,var(--glow) 75%,transparent) 40deg,color-mix(in srgb,var(--glow2) 55%,transparent) 70deg,rgba(255,255,255,.05) 120deg,rgba(255,255,255,.05) 360deg);
-  opacity:1;animation:orbit 14s linear infinite}
-@keyframes orbit{to{--orbit:360deg}}
-.hstats > div{position:relative;overflow:hidden;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent)}
-.hstats > div::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--ink) 2.2%,transparent) 3px 4px)}
-@media (prefers-reduced-motion:reduce){section.home:has(.hgreet)::before{animation:none}}
-/* top bar fits mid-size windows: drop the duplicate profile tag and the latency chip, let the risk chip shorten */
-@media (min-width:701px) and (max-width:1240px){#modeTag,#netChip{display:none!important}}
-#riskChip{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (prefers-reduced-motion:reduce){html::before{animation:none}.pagetitle,.hgreet{animation:none;-webkit-text-fill-color:currentColor;background:none}}
 
 /* ================= V2.7 iPhone polish ================= */
 .chk{display:grid;grid-template-columns:18px 1fr auto;align-items:baseline;gap:2px 10px}
@@ -1079,12 +1025,170 @@ input::placeholder{text-transform:none;letter-spacing:0}
   .chk{grid-template-columns:18px 1fr}
   .chk > .num{grid-column:2;justify-self:start}
 }
+/* =====================================================================
+   V2.8 "Instrument": graphite, Apple-native type, fewer boxes.
+   One bold element: the signal board. Everything else stays quiet.
+   ===================================================================== */
+body{--bg:#1C1D20;--bg2:#1F2023;--card:#24252A;--card-solid:#24252A;--raised:#2B2C31;--soft:rgba(255,255,255,.045);
+  --line:#2E2F34;--line2:#3A3B41;--ink:#ECEDEF;--ink2:#9A9CA3;--ink3:#6E7077;--accent:#8FB3FF;--good:#4CC38A;--bad:#F0716B;--amber:#E8B04A;
+  --fill:#ECEDEF;--on-fill:#1C1D20;--shadow:none;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  --font-d:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --r-panel:20px;--r-ctl:12px}
+body.theme-light{--bg:#F2F2F4;--bg2:#ECECEF;--card:#FFFFFF;--card-solid:#FFFFFF;--raised:#F7F7F9;--soft:rgba(20,22,28,.04);--line:#E3E3E7;--line2:#D3D3D9;
+  --ink:#1C1D20;--ink2:#6B6D74;--ink3:#9A9CA3;--accent:#3E6FD8;--good:#1E9E63;--bad:#D9443D;--fill:#1C1D20;--on-fill:#fff}
+body{background:var(--bg)!important;font-family:var(--font)}
+body::before,body::after,section::after{display:none!important}
+.num,.figures b,.big,.mid,.hstats b,.tstats b,.wbig b,.mkstats .px,.sig .px{font-family:var(--font-d);font-variant-numeric:tabular-nums}
+
+/* ---------- shell: no sidebar, top navigation ---------- */
+.side,.scrim2,.menubtn{display:none!important}
+header,main,.banner{margin-left:0!important}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 28px!important;min-height:60px;flex-wrap:nowrap;
+  background:color-mix(in srgb,var(--bg) 82%,transparent)!important;backdrop-filter:saturate(1.4) blur(20px);-webkit-backdrop-filter:saturate(1.4) blur(20px);
+  border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+header .pagetitle,#modeTag,header .phonebadge,#dataPill,#netChip,#aoChip,header > .iconbtn:not(.menubtn){display:none!important}
+.brandmark{display:flex;align-items:center;gap:9px;cursor:pointer;color:var(--ink);text-decoration:none;flex:none;margin-right:10px}
+.brandmark b{font-weight:650;font-size:15px;letter-spacing:-.01em}
+.bm-glyph{display:inline-flex;align-items:flex-end;gap:2px;height:18px}
+.bm-glyph i{display:block;width:4px;border-radius:2px;background:var(--ink)}
+.bm-glyph i:nth-child(1){height:8px;opacity:.55}.bm-glyph i:nth-child(2){height:13px;opacity:.8}.bm-glyph i:nth-child(3){height:18px}
+.topnav{display:flex;gap:2px;flex:none}
+.topnav button{background:none!important;border:0!important;box-shadow:none!important;border-radius:9px;padding:7px 12px;font-size:14px;font-weight:550;color:var(--ink2);min-height:0}
+.topnav button:hover{color:var(--ink);background:var(--soft)!important}
+.topnav button.sel{color:var(--ink);background:var(--raised)!important}
+header .spacer{flex:1}
+.modesw{flex:none;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.modesw .ind{display:none!important}
+.modesw button{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink2)}
+.modesw button.sel{background:var(--raised)!important;color:var(--ink)}
+body.mode-real .modesw button.sel[data-m=real]{background:color-mix(in srgb,var(--bad) 22%,var(--raised))!important}
+#riskChip{max-width:240px}
+.morepop{position:fixed;z-index:40;width:240px;padding:6px;border-radius:14px;background:var(--raised);border:1px solid var(--line2);
+  box-shadow:0 18px 50px -12px rgba(0,0,0,.55);display:none}
+.morepop.show{display:block;animation:popin .16s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-4px)}}
+.morepop .mg{display:flex;flex-direction:column;padding:4px 0;border-bottom:1px solid var(--line)}.morepop .mg:last-child{border-bottom:0}
+.morepop .mg > span{font-size:12px;color:var(--ink3);padding:4px 10px 2px}
+.morepop button{justify-content:flex-start;background:none!important;border:0!important;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:500;color:var(--ink)}
+.morepop button:hover,.morepop button.sel{background:var(--soft)!important}
+@media (max-width:1180px){.brandmark b{display:none}#riskChip{max-width:150px}}
+@media (min-width:761px) and (max-width:1020px){header{flex-wrap:wrap!important;row-gap:8px}.topnav{order:9;width:100%;overflow-x:auto}}
+
+/* no per-section fade-ins: content is there the moment a page opens */
+main > section.rv,main > section.rv.in{opacity:1!important;transform:none!important;transition:none!important}
+main.go-left section,main.go-right section{animation:none!important}
+main.go-left,main.go-right{animation:pagein .22s ease-out}
+@keyframes pagein{from{opacity:.4}}
+/* ---------- page canvas ---------- */
+main{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;column-gap:40px!important;row-gap:0!important;
+  max-width:1240px!important;margin:0 auto!important;padding:8px 40px 80px!important}
+main > section{grid-column:span 6;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:28px 0 32px!important;border-top:1px solid var(--line)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+main > section.wide{grid-column:1/-1}
+main > section::before{display:none!important}
+.pagehead{grid-column:1/-1;padding:28px 0 6px}
+.pagehead h1{margin:0;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.025em}
+body[data-page=home] .pagehead{display:none}
+main > .pagehead + section,main > section:first-of-type{border-top:0!important}
+section h2{font-size:21px!important;font-weight:650!important;letter-spacing:-.015em!important;margin:0 0 18px!important;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section h2::before{display:none!important}
+section h2 .hint{font-size:13px;font-weight:400;color:var(--ink2);opacity:1}
+section h3{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.src{color:var(--ink3);font-size:12px}
+
+/* ---------- groups instead of boxes: one rounded surface, rows split by hairlines ---------- */
+.hstats,.tstats,.kv,.spec,.figures{display:grid;gap:1px!important;background:var(--line)!important;border-radius:var(--r-panel);overflow:hidden;border:1px solid var(--line)}
+.hstats > div,.tstats > div,.kv > div,.spec > div,.figures > div{background:var(--card)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.tcard,.rcard,.pcard,.prof,.prow,.mkbox,.latest,.welcome > div,.steps li,.aobox,.rnote,.reflect,.achv,.day{
+  background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:16px}
+button,.btn{border-radius:var(--r-ctl)}
+button.primary{background:var(--fill)!important;color:var(--on-fill)!important;border-color:transparent!important;box-shadow:none!important}
+input,select{background:var(--card)!important;border:1px solid var(--line2)!important;border-radius:var(--r-ctl)}
+input:focus,select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)!important;outline:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{background:var(--card)!important;border:1px solid var(--line)!important}
+.tabs button.sel{background:var(--raised)!important;box-shadow:none!important}
+.pill,.badge,.riskchip,.runchip{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important}
+table thead th{color:var(--ink3);font-weight:500;text-transform:none;letter-spacing:0;font-size:12px;border-bottom:1px solid var(--line)}
+table tbody tr{border-bottom:1px solid var(--line)}
+table tbody tr:hover{background:var(--soft)!important}
+.small.muted,.muted{color:var(--ink2)}
+
+/* ---------- Overview hero: the bot's status, said plainly ---------- */
+section.ihero{padding:44px 0 36px!important}
+.ihero .hline{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;color:var(--ink2);font-size:14px}
+.ihero .hline #greet{color:var(--ink);font-weight:600}
+.ihero .hclock{margin-left:auto;font-family:var(--font-d);font-variant-numeric:tabular-nums}
+.statement{margin:18px 0 0;max-width:22ch;text-wrap:balance;font-size:clamp(34px,5.2vw,60px);line-height:1.02;font-weight:700;letter-spacing:-.035em;color:var(--ink)}
+.statement2{margin:14px 0 30px;max-width:60ch;font-size:17px;line-height:1.45;color:var(--ink2)}
+.figures{grid-template-columns:repeat(3,minmax(0,1fr))}
+.figures > div{padding:16px 18px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.figures > div:hover{background:var(--raised)!important}
+.figures span{font-size:13px;color:var(--ink2)}
+.figures b{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.figures small{font-size:13px;color:var(--ink2)}
+.ihero .weekh{margin:30px 0 10px;font-size:15px}
+.ihero .week{gap:8px}
+.ihero .week > *{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+.ihero .latest{margin-top:14px}
+
+/* ---------- the signal board (the one bold element) ---------- */
+.sigboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));column-gap:36px}
+.sig{display:grid;grid-template-columns:62px minmax(90px,1fr) 118px 84px;align-items:center;gap:14px;width:100%;padding:11px 2px!important;
+  background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;text-align:left;min-height:0}
+.sig:hover{background:var(--soft)!important}
+.sig b{font-size:14px;font-weight:650;letter-spacing:.01em}
+.sig .meter{position:relative;height:6px;border-radius:3px;background:var(--line)}
+.sig .meter::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink3)}
+.sig .meter i{position:absolute;top:0;bottom:0;border-radius:3px;transition:width .5s ease-out}
+.sig .meter i.up{background:var(--good)}.sig .meter i.dn{background:var(--bad)}
+.sig .lean{font-size:13px;white-space:nowrap}
+.sig .px{font-size:13px;color:var(--ink2);text-align:right}
+.spec{grid-template-columns:repeat(5,minmax(0,1fr))}
+.spec > div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.spec > div:hover{background:var(--raised)!important}
+.spec span{font-size:12px;color:var(--ink2)}.spec b{font-size:15px;font-weight:600}.spec small{font-size:12px;color:var(--ink3)}
+
+/* ---------- bottom tab bar (iPhone) ---------- */
+.tabbar{background:color-mix(in srgb,var(--raised) 88%,transparent)!important;border:1px solid var(--line2)!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)!important;
+  backdrop-filter:saturate(1.4) blur(20px)!important;-webkit-backdrop-filter:saturate(1.4) blur(20px)!important}
+.tabbar button.sel{color:var(--ink)!important}
+.tabbar .tbplus{background:var(--fill)!important;color:var(--on-fill)!important;box-shadow:none!important}
+
+/* ---------- phone ---------- */
+@media (max-width:760px){
+  .brandmark,.topnav{display:none!important}
+  header .pagetitle{display:block!important;font-size:20px;font-weight:700;letter-spacing:-.02em}
+  main{display:block!important;padding:0 18px 110px!important}
+  main > section{padding:24px 0 26px!important}
+  .pagehead{display:none}
+  section.ihero{padding:22px 0 26px!important}
+  .ihero .hclock{display:none}
+  .statement{font-size:34px;max-width:none}
+  .statement2{font-size:16px;margin-bottom:22px}
+  .figures{grid-template-columns:1fr 1fr}
+  .figures > div:last-child{grid-column:1/-1}
+  .figures b{font-size:24px}
+  .sigboard{grid-template-columns:1fr}
+  .sig{grid-template-columns:54px 1fr 108px;gap:12px}
+  .sig .px{display:none}
+  .spec{grid-template-columns:1fr 1fr}
+  .spec > div:last-child{grid-column:1/-1}
+  section h2{font-size:19px!important}
+  section h2 .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sig .meter i{transition:none}.morepop.show{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <button class="iconbtn menubtn" onclick="document.body.classList.toggle('side-open')" title="Menu">☰</button>
-  <div class="pagetitle" id="pageTitle">Home</div><span class="modetag" id="modeTag"></span>
+  <a class="brandmark" onclick="showPage('home')" title="Overview"><span class="bm-glyph" aria-hidden="true"><i></i><i></i><i></i></span><b>Trading Bot</b></a>
+  <div class="pagetitle" id="pageTitle">Overview</div><span class="modetag" id="modeTag"></span>
+  <nav class="topnav" id="topnav" aria-label="Main">
+    <button data-nav="home">Overview</button><button data-nav="status">Bot</button><button data-nav="trades">Trades</button><button data-nav="market">Markets</button><button data-nav="wallet">Wallet</button><button data-nav="ai">Lab</button><button data-nav="more" id="tnMore" aria-haspopup="true">More</button>
+  </nav>
   <div class="spacer"></div>
   <button class="updpill" id="updPill" onclick="showUpdate()" title="A new version of the bot is ready">Update available</button>
   <span class="phonebadge" title="You're viewing the bot from your phone">iPhone</span>
@@ -1130,24 +1234,21 @@ input::placeholder{text-transform:none;letter-spacing:0}
 <div class="scrim2" onclick="document.body.classList.remove('side-open')"></div>
 <div class="banner" id="banner"><span style="font-size:20px">📡</span><div style="flex:1"><b>Can't get prices right now.</b> <span class="small muted" id="bannerText"></span></div><button onclick="retryNow(this)">Try again</button></div>
 <main id="grid">
+<div class="pagehead" id="pageHead"><h1 id="bigTitle">Overview</h1></div>
 <div class="battbar" id="battBar"></div>
 <div class="practicebar"><span>🧪 <b>Practice money.</b> You're trading Bybit <b>Demo</b> funds, not your real balance.</span><button onclick="realChooser()">Use real money…</button></div>
 
-<section data-page="home" data-panel="home" class="wide home">
-  <div class="homegrid">
-    <div>
-      <div class="hdate" id="hDate"></div>
-      <h1 class="hgreet"><span id="greet">Hello</span> <span class="wave">👋</span></h1>
-      <div class="sub muted"><span id="subline">Starting up...</span></div>
-    </div>
-    <div class="hclock"><div class="t num" id="hClock">--:--:--</div><div class="small muted" id="hTz"></div></div>
-  </div>
-  <div class="hstats">
+<section data-page="home" data-panel="home" class="wide home ihero">
+  <div class="hline"><span id="greet">Hello</span><span id="hDate"></span><span class="hclock"><span class="num" id="hClock">--:--</span> <span id="hTz"></span></span></div>
+  <h1 class="statement" id="statement">Connecting to your bot…</h1>
+  <p class="statement2" id="statement2"></p>
+  <p class="hsub" id="subline" hidden></p>
+  <div class="figures">
     <div data-go="day" title="Open today's journal"><span>Today</span><b class="num" id="hToday">-</b><small class="num" id="hTodayAmt"></small></div>
     <div data-go="account" title="Open your profile"><span>Since you started</span><b class="num" id="hTotal">-</b><small class="num" id="hTotalAmt"></small></div>
     <div data-go="account:balance" title="Open your balance"><span>Balance</span><b class="num" id="hBal">-</b><small id="hMode">Simulated money</small></div>
   </div>
-  <h3>Your last 7 days <span class="muted small" style="font-weight:400">· click a day to see what happened</span></h3>
+  <h3 class="weekh">Last 7 days</h3>
   <div class="week" id="hWeek"></div>
   <div class="latest" id="hLatest"></div>
   <div class="src" data-src="account"></div>
@@ -1173,9 +1274,9 @@ input::placeholder{text-transform:none;letter-spacing:0}
   <div class="src" data-src="prices"></div>
 </section>
 
-<section data-page="home" data-panel="whatwhere" class="wide">
-  <h2>Where and what <span class="hint">where the bot trades, and on what</span></h2>
-  <div class="ww"></div>
+<section data-page="home" data-panel="signals" class="wide">
+  <h2>What the bot thinks <span class="hint">each coin's trend vote, from short on the left to long on the right; strongest first</span></h2>
+  <div class="sigboard"></div>
 </section>
 <section data-page="home" data-panel="welcome" class="wide" id="welcomePanel" style="display:none">
   <h2>Getting started</h2>
@@ -1216,9 +1317,13 @@ input::placeholder{text-transform:none;letter-spacing:0}
   <h2>Traders you copy <span class="hint">each with its own budget and results</span></h2>
   <div id="copyBox"><p class="muted">Loading…</p></div>
 </section>
-<section data-page="status" data-panel="whatwhere2" class="wide">
-  <h2>Where and what <span class="hint">where the bot trades, and on what</span></h2>
-  <div class="ww"></div>
+<section data-page="status" data-panel="setup" class="wide">
+  <h2>Setup <span class="hint">tap anything to change it</span></h2>
+  <div class="spec"></div>
+</section>
+<section data-page="status" data-panel="signals2" class="wide">
+  <h2>What the bot thinks <span class="hint">each coin's trend vote, from short on the left to long on the right</span></h2>
+  <div class="sigboard"></div>
 </section>
 <section data-page="status" data-panel="today" class="wide">
   <h2>Today <span class="hint" id="nextBar"></span></h2>
@@ -1496,6 +1601,12 @@ input::placeholder{text-transform:none;letter-spacing:0}
 </nav>
 <div class="offbanner" id="offBanner"></div>
 <div class="botpop" id="botPop" onclick="event.stopPropagation()"></div>
+<div class="morepop" id="morePop" onclick="event.stopPropagation()" role="menu">
+  <div class="mg"><span>Money</span><button data-nav="copying">Copying</button></div>
+  <div class="mg"><span>Markets</span><button data-nav="scanner">Coins</button><button data-nav="traders">Top traders</button></div>
+  <div class="mg"><span>You</span><button data-nav="account">My profile</button><button data-nav="journal">Day journal</button><button data-nav="achievements">Achievements</button></div>
+  <div class="mg"><button data-nav="settings">Settings</button><button onclick="showKeys()">Keyboard shortcuts</button></div>
+</div>
 <div class="botpop netpop" id="netPop" onclick="event.stopPropagation()"></div>
 <div class="botpop" id="aoPop" onclick="event.stopPropagation()"></div>
 <div class="qscrim" id="qScrim" onclick="closeSheet()"></div>
@@ -1866,11 +1977,11 @@ async function openCoin(sym){cdTf=localStorage.getItem("cdTf")||"1d";modal(`<h2>
 // ================= pages, swipe, reveal
 const PAGE_ORDER=[...document.querySelectorAll("#nav button[data-page]")].map(b=>b.dataset.page);
 document.querySelectorAll("#nav button[data-page]").forEach((b,i)=>{const k=b.querySelector(".k");if(k)k.textContent=i<9?String(i+1):i===9?"0":""});
-const PAGE_NAMES={market:"Market",home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coins",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings",ai:"AI Lab"};let page=localStorage.getItem("page")||"home";
+const PAGE_NAMES={market:"Markets",home:"Overview",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot",trades:"Trades",scanner:"Coins",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings",ai:"Lab"};let page=localStorage.getItem("page")||"home";
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);if(typeof sessReady!=="undefined"&&sessReady&&p!==page){SESS.scroll[page]=Math.round(scrollY);SESS.scroll[p]=0;sessSave({})}
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
-  $("pageTitle").textContent=PAGE_NAMES[p];if(typeof syncTabbar==="function")syncTabbar();if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="account")loadProfile();if(p==="market")mkOpen();document.body.classList.remove("side-open");
+  $("pageTitle").textContent=PAGE_NAMES[p];$("bigTitle").textContent=PAGE_NAMES[p];document.body.dataset.page=p;syncTopnav();if(typeof syncTabbar==="function")syncTabbar();if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="account")loadProfile();if(p==="market")mkOpen();document.body.classList.remove("side-open");
   updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
   window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
 function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
@@ -1961,17 +2072,41 @@ function pickStar(i){rateVal=i;document.querySelectorAll("#rateStars button").fo
 async function saveRating(date){const stars=rateVal||document.querySelectorAll("#rateStars button.on").length;if(!stars){$("rateMsg").textContent="Pick 1 to 5 stars first.";return}
   const r=await post("/api/rate",{date,stars,note:$("rateNote").value});$("rateMsg").textContent=r.ok?"Saved just now":r.message;if(r.ok){toast(r.message,"good");loadJournal()}}
 // ================= where and what
+function nextCandle(){const n=new Date();return new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),Math.floor(n.getUTCHours()/4)*4+4))}
+function leanWord(v){if(v==null)return["No vote yet","muted"];const a=Math.abs(v);if(a<.1)return["Staying out","muted"];return[(a>=.6?"Strongly ":"Leaning ")+(v>0?"long":"short"),v>0?"pos":"neg"]}
 function renderWW(){if(!S)return;const s=S.settings,live=S.live||{},real=!!live.enabled,ex=s.live_exchange==="bybit_eu"?"Bybit EU":"Bybit";
-  const sig=(S.paper&&S.paper.signals)||{};const md=S.market||{};
-  const where=real?`<b>${ex}</b><small>${s.live_testnet?"Testnet: Bybit's practice money":"<span class='neg'>Real money</span>"} · spot &amp; perpetuals</small>`:`<b>Simulated account</b><small>Virtual funds on this computer, real prices</small>`;
-  const coins=(s.coins||[]).map(c=>{const v=sig[c];const m=md[c]||{};return `<div data-go="coin:${esc(c)}"><b>${esc(c)}</b><span class="small num">${m.price?price(m.price):""}</span><span class="small ${v>0?"pos":v<0?"neg":"muted"}">${v==null?"":v>0?"Leaning long":v<0?"Leaning short":"Staying out"}</span></div>`}).join("");
-  const html=`<div data-go="settings:exchange"><span>Trading on</span>${where}</div>
-   <div data-go="settings:exchange"><span>Account</span><b>${real?(S.keys.set?"API key "+esc(S.keys.key):"No API key yet"):"Simulated"}</b><small>${real?"Your "+ex+" account":"Switch to Real in the top bar"}</small></div>
-   <div data-go="status:market"><span>Strategy</span><b>Trend team</b><small>7 trend rules vote at every 4-hour candle close</small></div>
-   <div data-go="status:controls"><span>Risk profile</span><b>${plabel(s.mode)}</b><small>Max ${fmt(s.max_money,0)} USDT · daily max loss ${s.daily_max_loss}%</small></div>
-   <div data-go="settings:sources"><span>Prices from</span><b>${esc(((S.paper&&S.paper.sources)?[...new Set(Object.values(S.paper.sources).filter(Boolean))].join(", "):"")||"Binance, Bybit or OKX")}</b><small>4-hour candles</small></div>
-   <div class="coins"><span>Coins it trades (${(s.coins||[]).length})</span><div class="cl">${coins||"<small>None chosen</small>"}</div></div>`;
-  document.querySelectorAll(".ww").forEach(el=>{if(el._h!==html){el._h=html;el.innerHTML=html}})}
+  const sig=(S.paper&&S.paper.signals)||{};const md=S.market||{};const coins=s.coins||[];
+  // the sentence at the top of Overview
+  const pos=real?(live.positions||[]):((S.paper&&S.paper.positions)||[]);const at=nextCandle().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  const st=$("statement");if(st){let a,b;
+    if(s.paused){a="The bot is paused.";b="Nothing new is bought or sold until you start it again."}
+    else{a=(pos.length?`${pos.length} trade${pos.length>1?"s":""} open`:"No trades open")+`, watching ${coins.length} coin${coins.length===1?"":"s"}.`;
+      const lean=coins.filter(c=>Math.abs(sig[c]||0)>=.1).length;b=`Next decision at ${at}, when the 4-hour candle closes. ${lean?`${lean} of them lean one way right now.`:"None of them shows a clear trend yet."}`}
+    if(st.textContent!==a)st.textContent=a;if($("statement2").textContent!==b)$("statement2").textContent=b}
+  // signal board
+  const rows=coins.map(c=>({c,v:sig[c],p:(md[c]||{}).price})).sort((x,y)=>Math.abs(y.v||0)-Math.abs(x.v||0));
+  const board=rows.length?rows.map(r=>{const v=r.v==null?null:Math.max(-1,Math.min(1,r.v));const[w,cls]=leanWord(v);const pct=v==null?0:Math.abs(v)*50;
+    return `<button class="sig" data-go="coin:${esc(r.c)}" title="${esc(r.c)}: ${w}${v!=null?" ("+v.toFixed(2)+")":""}"><b>${esc(r.c)}</b><span class="meter" aria-hidden="true"><i class="${v>0?"up":"dn"}" style="${v>0?"left":"right"}:50%;width:${pct}%"></i></span><span class="lean ${cls}">${w}</span><span class="px num">${r.p?price(r.p):""}</span></button>`}).join("")
+    :`<p class="muted">No coins chosen yet. Add some in Coins.</p>`;
+  document.querySelectorAll(".sigboard").forEach(el=>{if(el._h!==board){el._h=board;el.innerHTML=board}});
+  // setup (Bot page)
+  const src=((S.paper&&S.paper.sources)?[...new Set(Object.values(S.paper.sources).filter(Boolean))].join(", "):"")||"Binance, Bybit or OKX";
+  const spec=`<div data-go="settings:exchange"><span>Trading on</span><b>${real?esc(ex)+(s.live_testnet?" practice":" (real money)"):"Simulated account"}</b><small>${real?(S.keys&&S.keys.set?"API key "+esc(S.keys.key):"No API key yet"):"Virtual money, real prices"}</small></div>
+   <div data-go="status:market"><span>Strategy</span><b>Trend team</b><small>7 rules vote every 4 hours</small></div>
+   <div data-go="settings:profiles"><span>Risk profile</span><b>${esc(plabel(s.mode))}</b><small>Up to ${fmt(s.max_money,0)} USDT, daily cap ${s.daily_max_loss}%</small></div>
+   <div data-go="scanner"><span>Coins</span><b>${coins.length}</b><small>Tap to add or remove</small></div>
+   <div data-go="settings:sources"><span>Prices from</span><b>${esc(src)}</b><small>4-hour candles</small></div>`;
+  document.querySelectorAll(".spec").forEach(el=>{if(el._h!==spec){el._h=spec;el.innerHTML=spec}})}
+// ================= top navigation
+const TOPNAV=["home","status","trades","market","wallet","ai"];
+function syncTopnav(){document.querySelectorAll("#topnav [data-nav]").forEach(b=>b.classList.toggle("sel",b.dataset.nav===page||(b.dataset.nav==="more"&&!TOPNAV.includes(page))));
+  document.querySelectorAll("#morePop [data-nav]").forEach(b=>b.classList.toggle("sel",b.dataset.nav===page))}
+function closeMore(){$("morePop").classList.remove("show");$("tnMore").setAttribute("aria-expanded","false")}
+document.querySelectorAll("#topnav [data-nav],#morePop [data-nav]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const p=b.dataset.nav;
+  if(p==="more"){const m=$("morePop"),r=b.getBoundingClientRect();m.style.left=Math.min(innerWidth-260,r.left)+"px";m.style.top=(r.bottom+8)+"px";const open=!m.classList.contains("show");m.classList.toggle("show",open);b.setAttribute("aria-expanded",String(open));return}
+  closeMore();showPage(p)}));
+document.addEventListener("click",()=>$("morePop").classList.contains("show")&&closeMore());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMore()});
 // ================= editable risk profiles
 const PF_ORDER=["risk_per_trade","stop_vol_mult","max_leverage","daily_loss_limit","kill_switch_dd"];
 const PF_HELP={risk_per_trade:"What one stopped-out trade may cost, as a share of that coin's money",stop_vol_mult:"How far the stop loss sits, in multiples of the coin's normal daily move",max_leverage:"Biggest position compared with the money behind it",daily_loss_limit:"Stops trading for the rest of the day after this loss",kill_switch_dd:"Stops the bot completely after this drop from its best level"};
