@@ -138,7 +138,7 @@ def status() -> dict:
             "current_label": __label__, "latest_label": _state.get("latest_label") or (f"build {latest}" if latest else None),
             "available": bool(latest and vtuple(latest) > vtuple(__version__) and latest != load().get("bad_version")),
             "rolled_back": load().get("bad_version"), "busy": _state["busy"],
-            "token_set": bool(load().get("token")), "checked": _state["checked"]}
+            "token_set": bool(load().get("token")), "checked": _state["checked"], "auto": auto_on()}
 
 
 def _download(branch: str) -> bytes:
@@ -188,6 +188,34 @@ def install(zip_bytes: bytes, root: Path = ROOT) -> str:
     (root / "update_pending.json").write_text(json.dumps(
         {"from": __version__, "to": new_ver, "backup": str(bak), "added": added, "time": time.time(), "starts": 0}))
     return new_ver
+
+
+def auto_on() -> bool:
+    """Auto-updates are on unless you switched them off."""
+    return load().get("auto", True) is not False
+
+
+def set_auto(on: bool):
+    d = load()
+    d["auto"] = bool(on)
+    save(d)
+
+
+def _near_candle_close(now: float | None = None) -> bool:
+    """True in the 10 minutes after a 4-hour candle closes (00, 04, 08... UTC), when the bot trades."""
+    t = time.gmtime(now if now is not None else time.time())
+    return t.tm_hour % 4 == 0 and t.tm_min < 10
+
+
+def auto_tick(now: float | None = None) -> str | None:
+    """Install a new version by itself if auto-updates are on. Returns the new version, or None."""
+    if not auto_on() or _state["busy"] or _near_candle_close(now):
+        return None
+    if (ROOT / "update_pending.json").exists():  # the last update hasn't passed its health check yet
+        return None
+    if not status()["available"]:
+        return None
+    return update_now()
 
 
 def update_now() -> str:
