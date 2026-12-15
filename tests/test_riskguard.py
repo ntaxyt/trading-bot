@@ -194,11 +194,12 @@ def test_live_gate_scale_only_shrinks(live):
     lt, broker, _ = live
     lt.monitor()
     s, prof = lt.settings(), lt.profile(lt.settings())
-    lt._trade_coin("BTC", s, prof, 500.0, scale=1.0)
-    full = abs(broker.position("BTC"))
-    lt._trade_coin("ETH", s, prof, 500.0, scale=5.0)     # a bigger number is ignored
-    lt._trade_coin("ETH", s, prof, 500.0, scale=0.0)     # blocked: no position
+    lt._trade_coin("ETH", s, prof, 500.0, scale=1.0)
+    full = abs(broker.position("ETH"))
+    lt._trade_coin("ETH", s, prof, 500.0, scale=0.0)     # blocked: closes, no position
     assert full > 0 and broker.position("ETH") == 0
+    lt._trade_coin("ETH", s, prof, 500.0, scale=5.0)     # a bigger number is ignored: same size as 1.0
+    assert abs(broker.position("ETH")) == pytest.approx(full, rel=0.02)
 
 
 def test_live_on_candle_records_verdicts(live):
@@ -224,3 +225,29 @@ def test_verdict_json_has_plain_types():
     v.reasons.append((np.float64(0.2) <= 0.03, "numpy bool"))
     d = json.loads(json.dumps(v.to_dict()))
     assert d["reasons"][-1]["ok"] is False
+
+
+def test_paper_guard_keeps_each_profile_for_its_own_time(tmp_path, monkeypatch):
+    """Switching profile must not re-shape trades made under the old one."""
+    import tradingbot.paper as PA
+    fr = frames(k=4, common=0.95)
+    sig = {c: pd.Series(1.0, index=df.index) for c, df in fr.items()}
+    prep = {c: (c + "USDT", fr[c], fr[c].index[0], sig[c], {}) for c in fr}
+    acct = PA.PaperAccount.__new__(PA.PaperAccount)
+    acct.st = {"guard_since": fr["BTC"].index[0].isoformat()}
+    t_switch = fr["BTC"].index[1000]
+    ext, safe = PROFILES["extreme"], PROFILES["safe"]
+    only_ext, *_ = acct._guard(prep, ext, 0.25, [(fr["BTC"].index[0], ext)])
+    both, *_ = acct._guard(prep, safe, 0.25, [(fr["BTC"].index[0], ext), (t_switch, safe)])
+    before = fr["BTC"].index < t_switch
+    assert np.allclose(both["BTC"][before].values, only_ext["BTC"][before].values)
+    assert (only_ext["BTC"][before] < 1).any()             # Maximum Growth's heat cap was cutting
+
+
+def test_overlay_weight_is_the_accounts_share():
+    fr = frames(k=4, common=0.95)
+    sig = {c: pd.Series(1.0, index=df.index) for c, df in fr.items()}
+    lim = G.limits_for("extreme")
+    four = P.overlay(fr, sig, PROFILES["extreme"], lim).mult.values
+    of_twenty = P.overlay(fr, sig, PROFILES["extreme"], lim, weight=1 / 20).mult.values
+    assert (of_twenty >= four - 1e-12).all() and (of_twenty > four).any()  # 4 of 20 coins: less heat, less cut

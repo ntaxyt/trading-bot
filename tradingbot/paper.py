@@ -126,7 +126,8 @@ class PaperAccount:
                 sig = sig.where(sig.abs() >= floor, 0.0)
             sig = _apply_pauses(sig, paused)
             prep[coin] = (sym, df, st_, sig, parts)
-        guarded, ov, feats, lim = self._guard(prep, cur_prof, len(coins))
+        weight = per_coin / money if money > 0 else 1.0 / len(coins)
+        guarded, ov, feats, lim = self._guard(prep, cur_prof, weight, hist)
         for coin, (sym, df, st_, sig, parts) in prep.items():
             res = simulate(df, guarded.get(coin, sig), base_prof, schedule=sched)
             live = res.equity.index >= st_
@@ -191,9 +192,11 @@ class PaperAccount:
         return report
 
     # ------------------------------------------------------------ risk guard
-    def _guard(self, prep, prof, n_coins):
+    def _guard(self, prep, prof, weight, hist=()):
         """The risk guard's size multipliers, applied from the day the guard was
-        switched on (older paper history stays exactly as it was traded)."""
+        switched on (older paper history stays exactly as it was traded). Each
+        stretch of time uses the profile that was in force then, so changing the
+        profile never rewrites what the paper account already did."""
         from . import riskguard as G, riskport as P
         lim = G.limits_for(prof.name)
         since = pd.Timestamp(self.st.setdefault("guard_since", pd.Timestamp.now(tz="UTC").floor("4h").isoformat()))
@@ -203,10 +206,20 @@ class PaperAccount:
             frames = {c: p[1] for c, p in prep.items()}
             sigs = {c: p[3] for c, p in prep.items()}
             feats = P.features(frames, prof)
-            ov = P.overlay(frames, sigs, prof, lim, feats)
+            ov = P.overlay(frames, sigs, prof, lim, feats, weight=weight)
+            segs = sorted(hist, key=lambda x: x[0]) or [(since, prof)]
+            mult = ov.mult.copy()
+            cache = {prof: ov.mult}
+            for n, (t, pr) in enumerate(segs):
+                end = segs[n + 1][0] if n + 1 < len(segs) else None
+                if pr not in cache:
+                    cache[pr] = P.overlay(frames, sigs, pr, G.limits_for(pr.name), P.features(frames, pr),
+                                          weight=weight).mult
+                m = (mult.index >= pd.Timestamp(t)) & ((mult.index < pd.Timestamp(end)) if end is not None else True)
+                mult.loc[m] = cache[pr].loc[m].values
             out = {}
             for c, (_, df, _, sig, _) in prep.items():
-                m = ov.mult[c].reindex(df.index).fillna(1.0)
+                m = mult[c].reindex(df.index).fillna(1.0)
                 out[c] = sig * m.where(df.index >= since, 1.0)
             return out, ov, feats, lim
         except Exception as exc:  # noqa: BLE001  (the guard can only shrink trades; on a bug, trade as before)
@@ -230,7 +243,7 @@ class PaperAccount:
             tot = float(total.iloc[-1])
             held = {r.coin: (r.at_risk / tot, r.leverage) for r in risks if r.side != "none"} if tot > 0 else {}
             v = P.verdicts_now({c: p[1] for c, p in prep.items()}, {c: p[3] for c, p in prep.items()}, prof, lim,
-                               n_coins, book, feats, ov, held)
+                               n_coins, book, feats, ov, held, weight=(1.0 / n_coins) * (1 - (self.st["fixed"]["basket_share"] / 100 if self.st["fixed"]["basket"] else 0.0)))
             out = {"coins": {c: x.to_dict() for c, x in v["coins"].items()}, "book": v["book"].to_dict(),
                    "limits": lim.describe(), "since": self.st.get("guard_since")}
             self._log_guard(feats.index[-1], v["coins"])

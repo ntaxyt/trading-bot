@@ -150,13 +150,15 @@ class Overlay:
 
 
 def overlay(frames: dict, signals: dict, prof: RiskProfile, lim: G.RiskLimits,
-            feats: Features | None = None, stats: dict | None = None) -> Overlay:
+            feats: Features | None = None, stats: dict | None = None, weight: float | None = None) -> Overlay:
     """Multipliers in [0, 1] for each coin's signal. `stats`: coin -> list of
-    per-bar trade_stats (for the Kelly ceiling), or None."""
+    per-bar trade_stats (for the Kelly ceiling), or None. `weight`: each coin's
+    share of the whole account (default 1 / number of coins given); pass it when
+    some coins have no prices or part of the money sits elsewhere."""
     f = feats or features(frames, prof)
     idx, coins = f.index, f.coins
     n, k = len(idx), len(coins)
-    w = 1.0 / k
+    w = float(weight) if weight else 1.0 / k
     s = np.column_stack([signals[c].reindex(idx).fillna(0.0).clip(-1, 1).values for c in coins])
     sd = f.sd
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -363,19 +365,19 @@ def fast_sim(df: pd.DataFrame, prof: RiskProfile):
 # ---------------------------------------------------------------- the latest candle
 def verdicts_now(frames: dict, signals: dict, prof: RiskProfile, lim: G.RiskLimits, n_coins: int | None = None,
                  book: G.Book | None = None, feats: Features | None = None, ov: Overlay | None = None,
-                 open_risk: dict | None = None) -> dict:
+                 open_risk: dict | None = None, weight: float | None = None) -> dict:
     """Verdict for every coin the bot wants to hold at the latest candle, plus
     one for the whole account. The size multiplier is the same one the
     simulator and the real trader apply (overlay), so the numbers always agree.
     open_risk: coin -> (share of the account lost if its stop is hit from the
     current price, leverage) for trades already open: they are scored on that."""
     f = feats or features(frames, prof)
-    ov = ov or overlay(frames, signals, prof, lim, f)
+    ov = ov or overlay(frames, signals, prof, lim, f, weight=weight or 1.0 / max(n_coins or len(f.coins), len(f.coins)))
     coins, i = f.coins, len(f.index) - 1
     k = len(coins)
-    w = 1.0 / max(n_coins or k, k)
+    w = float(weight) if weight else 1.0 / max(n_coins or k, k)
     book = book or G.Book(kill_switch_dd=prof.kill_switch_dd)
-    s = np.array([float(signals[c].reindex(f.index).ffill().iloc[i] or 0.0) for c in coins])
+    s = np.nan_to_num(np.array([float(signals[c].reindex(f.index).ffill().iloc[i]) for c in coins]), nan=0.0)
     sd = f.sd[i]
     C = np.where(np.isnan(f.corr[i]), 1.0, f.corr[i])
     mult = ov.mult.iloc[i].values

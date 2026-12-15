@@ -354,7 +354,8 @@ class LiveTrader:
                     px = self.broker.price(c)
                     risk = abs(q) * (abs(px - stop) if stop > 0 else px)
                     held[c] = (risk / eq, abs(q) * px / (eq / len(s["coins"])))
-            v = P.verdicts_now(frames, sigs, prof, lim, len(s["coins"]), book, open_risk=held)
+            weight = (min(float(s["max_money"]), eq) / len(s["coins"])) / eq if eq > 0 else None
+            v = P.verdicts_now(frames, sigs, prof, lim, len(s["coins"]), book, open_risk=held, weight=weight)
         except Exception as exc:  # noqa: BLE001
             self.notify(f"Risk guard skipped this candle ({str(exc)[:120]}); trades use the normal sizes.")
             return {}
