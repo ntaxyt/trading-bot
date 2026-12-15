@@ -1075,6 +1075,10 @@ body.mode-real.testnet .modesw button.sel[data-m=real]{background:var(--amber)!i
 .balchip b{font-size:15px;font-weight:650}.balchip small{font-size:11px;color:var(--ink2)}.balchip span{font-size:12px;margin-left:3px}
 body.mode-real:not(.testnet) .balchip{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
 @media (max-width:760px){.balchip{order:2;margin-left:auto}header .spacer{display:none}}
+/* data sources: one home (Settings > Data sources); elsewhere only a warning when prices fail */
+body:not(.show-src) main > section:not([data-panel=sources]) .src{display:none!important}
+header #dataPill.err{display:inline-flex!important;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent)!important}
+header #dataPill.err span{display:inline!important}
 /* ---------- dock: the same navigation on Mac and iPhone ---------- */
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:2px;padding:6px;border-radius:22px;
   background:color-mix(in srgb,var(--raised) 86%,transparent);border:1px solid var(--line2);box-shadow:0 14px 40px -12px rgba(0,0,0,.65);
