@@ -94,7 +94,8 @@ class LiveTrader:
     def _team_signal(df, prof):
         from .live import ensemble_signal
         sig, _ = ensemble_signal(df, prof, df.index[-1] - pd.Timedelta(days=100))
-        return float(sig.iloc[-1])
+        v = float(sig.iloc[-1])
+        return v if abs(v) >= S.signal_filter(S.load()) else 0.0  # auto-tuner's weak-signal filter
 
     def profile(self, s):
         prof = S.profile_from(s)
