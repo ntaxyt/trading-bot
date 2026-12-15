@@ -165,6 +165,15 @@ def start_serve(port=PORT_DEFAULT) -> str:
     raise RuntimeError(f"Tailscale couldn't share the dashboard. Tailscale said: {text.strip()[:240] or 'nothing'}")
 
 
+def serving(port=PORT_DEFAULT) -> bool:
+    """Is Tailscale still sharing the dashboard with your phone?"""
+    try:
+        code, text = _run(["serve", "status"], timeout=15)
+    except Exception:  # noqa: BLE001
+        return False
+    return code == 0 and (f"127.0.0.1:{port}" in text or f"localhost:{port}" in text)
+
+
 def stop_serve(port=PORT_DEFAULT):
     try:
         _run(["serve", "--https=443", f"http://127.0.0.1:{port}", "off"])

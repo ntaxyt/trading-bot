@@ -200,6 +200,9 @@ def _real_guard(lt, coin):
 def real_buy(lt, coin: str, usdt: float, stop_pct: float | None = None) -> str:
     coin = coin.upper()
     s = _real_guard(lt, coin)
+    if getattr(lt, "hold", False):
+        raise ValueError("Hold on: the bot is finishing its safety check after starting (usually under a minute). "
+                         "Try again shortly.")
     b = lt.broker
     usdt = float(usdt)
     if usdt <= 0:

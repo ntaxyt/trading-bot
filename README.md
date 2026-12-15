@@ -197,6 +197,27 @@ moves and step aside (or short) in crashes, instead of predicting every wiggle.
 
 None of this guarantees future profits. Markets change.
 
+## If anything goes wrong: it fixes itself
+
+Open **Bot status > Health check**. Every repair shows there in plain words (✓ fixed, ✕ needs you),
+as a pop-up, in Activity, and on Telegram if you set it up.
+
+* **Watchdog** (turn it on in Health check): restarts the bot if it crashes or freezes, and starts
+  it when you log in. Mac: a login item (launchd). Windows: a logon task.
+* **Crash or freeze**: started again within seconds. Open trades keep their stop losses on the exchange.
+* **Real money after a restart**: no new real trades until the health check passes (exchange
+  connected, live prices, enough disk) and every open trade's stop loss is re-confirmed.
+* **Damaged files**: restored from the last good copy (a backup plus a week of daily copies).
+* **Broken Python setup / missing packages**: reinstalled, or rebuilt from scratch.
+* **Bad update**: if a new version won't start or fails its health check, the old one comes back.
+* **Internet or exchange down**: waits and tries again (up to every 10 minutes) instead of switching off.
+* **Big logs / full disk**: logs rotate; old leftovers are removed when space runs low.
+* **Phone link (Tailscale) drops**: reconnected automatically.
+* **Port busy / stale lock**: a frozen old copy is stopped; another program on the port gets the
+  dashboard moved to the next free port.
+
+Pressing **Quit** really stops the bot: the watchdog waits until you open it again.
+
 ## Memecoins and small coins (experimental)
 
 `research --basket` tests 34 memecoins and small coins **including ones that

@@ -22,33 +22,11 @@ if not defined PY (
   exit /b 1
 )
 
-if not exist ".venv\Scripts\python.exe" (
-  echo First start: setting things up. This takes 2-5 minutes, only once...
-  %PY% -m venv .venv || goto :fail
-)
-
-set "TRADINGBOT_LAUNCHER=loop"
-:run
-rem Install or update the bot's tools when needed.
-set "NEED=0"
-if not exist ".venv\.installed" set "NEED=1"
-if exist ".venv\.installed" (
-  for /f %%i in ('".venv\Scripts\python.exe" -c "import os; print(int(os.path.getmtime('requirements.txt') > os.path.getmtime('.venv/.installed')))"') do set "NEED=%%i"
-)
-if "%NEED%"=="1" (
-  ".venv\Scripts\python.exe" -m pip install --upgrade pip >nul
-  ".venv\Scripts\python.exe" -m pip install -r requirements.txt || goto :fail
-  echo done> ".venv\.installed"
-)
-
 echo.
 echo The dashboard opens in your browser. Keep this window open while the bot runs.
-".venv\Scripts\python.exe" -m tradingbot start
-if "%ERRORLEVEL%"=="42" (
-  echo Updated. Restarting the bot...
-  set "TRADINGBOT_RESTARTED=1"
-  goto :run
-)
+rem The supervisor keeps the bot running: restarts it after a crash or freeze, repairs a broken
+rem .venv, rolls back an update that fails its health check, and rotates the logs.
+%PY% -m tradingbot.selfheal supervise --console --open || goto :fail
 echo.
 echo The bot has stopped.
 pause

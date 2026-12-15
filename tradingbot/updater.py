@@ -30,7 +30,8 @@ REPO = "ntaxyt/trading-bot"
 BRANCHES = ["claude/project-thread-1lseuq", "main"]
 RESTART_CODE = 42
 KEEP = {".env", "settings.toml", "ui.json", "presets.json", "achievements.json", "copy_traders.json",
-        "remote.json", "update.json", "push.json", "settings_backups", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git", "logs"}
+        "remote.json", "update.json", "push.json", "settings_backups", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git", "logs",
+        "update_pending.json", ".venv.broken", ".snapshots"}
 
 
 def vtuple(v: str) -> tuple:
@@ -135,7 +136,8 @@ def status() -> dict:
     latest = _state["latest"]
     return {"current": __version__, "latest": latest, "branch": _state["branch"], "error": _state["error"],
             "current_label": __label__, "latest_label": _state.get("latest_label") or (f"build {latest}" if latest else None),
-            "available": bool(latest and vtuple(latest) > vtuple(__version__)), "busy": _state["busy"],
+            "available": bool(latest and vtuple(latest) > vtuple(__version__) and latest != load().get("bad_version")),
+            "rolled_back": load().get("bad_version"), "busy": _state["busy"],
             "token_set": bool(load().get("token")), "checked": _state["checked"]}
 
 
@@ -155,6 +157,7 @@ def install(zip_bytes: bytes, root: Path = ROOT) -> str:
     # backup of the current code (not your data)
     bak = root / ".backup" / time.strftime(f"%Y%m%d-%H%M%S-v{__version__}")
     bak.mkdir(parents=True, exist_ok=True)
+    added = []
     for name in names:
         rel = name[len(top):]
         if not rel or rel.endswith("/"):
@@ -166,6 +169,8 @@ def install(zip_bytes: bytes, root: Path = ROOT) -> str:
         if dest.exists():
             (bak / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dest, bak / rel)
+        else:
+            added.append(rel)
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(dest.name + ".new")
         tmp.write_bytes(z.read(name))
@@ -179,6 +184,9 @@ def install(zip_bytes: bytes, root: Path = ROOT) -> str:
     olds = sorted((root / ".backup").iterdir())
     for o in olds[:-5]:  # keep the last 5 backups
         shutil.rmtree(o, ignore_errors=True)
+    # Until the new version passes its health check, the supervisor can put this backup back.
+    (root / "update_pending.json").write_text(json.dumps(
+        {"from": __version__, "to": new_ver, "backup": str(bak), "added": added, "time": time.time(), "starts": 0}))
     return new_ver
 
 

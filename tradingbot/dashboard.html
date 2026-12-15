@@ -1224,7 +1224,7 @@ function riskSheet(){if(!S||!S.risk)return;modal(`<div class="hdate">Risk</div><
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
 async function post(u,b){let r;try{r=await fetch(u,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){return {ok:false,message:"Couldn't reach the bot. Is it still running?"}}
   try{return await r.json()}catch(e){return {ok:false,message:`The bot answered with an error (${r.status}). Try again, or restart the bot.`}}}
-function toast(t,kind){if(!t)return;kind=kind||(/achievement|unlocked/i.test(t)?"trophy":/fail|error|couldn|can't|not |missing|refus/i.test(t)?"bad":/saved|done|on\b|started|good|updated|loading again/i.test(t)?"good":"info");
+function toast(t,kind){if(!t)return;kind=kind||(/^✕/.test(t)?"bad":/^✓/.test(t)?"good":/achievement|unlocked/i.test(t)?"trophy":/fail|error|couldn|can't|not |missing|refus/i.test(t)?"bad":/saved|done|on\b|started|good|updated|loading again/i.test(t)?"good":"info");
   const d=document.createElement("div");d.className="toast "+kind;
   d.innerHTML=`<span class="ic">${{good:"✓",bad:"✕",trophy:"🏆",info:"i"}[kind]}</span><div>${esc(t)}</div><span class="tbar"></span>`;
   $("toasts").appendChild(d);while($("toasts").children.length>4)$("toasts").firstChild.remove();
@@ -2130,8 +2130,10 @@ function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W
   cv.addEventListener("pointermove",mv);cv.addEventListener("pointerleave",()=>{MK.hover=-1;mkDraw()});addEventListener("resize",()=>{if(page==="market")mkDraw()})})();
 
 function renderHealth(){const H=S&&S.health;if(!H||!$("healthBody"))return;
-  $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span></div>`).join("")+
-   (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:8px">Repaired by itself: ${H.repairs.map(esc).join(" · ")}</div>`:"")}
+  $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span>${i.key==="watchdog"&&i.supported?`<button class="small" onclick="setWatchdog(${!i.on},this)">${i.on?"Turn off":"Turn on"}</button>`:""}</div>`).join("")+
+   (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:10px"><b>Fixed by itself</b>${H.repairs.map(r=>`<div class="${r[0]==="✕"?"neg":"muted"}" style="margin-top:4px">${esc(r)}</div>`).join("")}</div>`:"")}
+async function setWatchdog(on,b){if(!on&&!confirm("Turn the watchdog off? The bot then won't restart by itself after a crash or start when you log in."))return;
+  b.disabled=true;const r=await post("/api/watchdog",{on});toast(r.message||(r.ok===false?"✕ That didn't work.":"✓ Done"),r.ok===false?"bad":"good");await refresh()}
 // ================= V2 AI Lab (desktop + iPhone share this code)
 function panicAsk(){modal(`<h2>Stop everything?</h2><p>This closes any real-money trades, switches real trading OFF and pauses the bot. Practice trades keep their history. You can resume any time.</p><div class="row"><button class="danger" onclick="panicGo(this)">Yes, stop everything</button><button onclick="closeModal()">Cancel</button></div>`)}
 async function panicGo(b){b.disabled=true;b.textContent="Stopping...";const r=await post("/api/panic",{});closeModal();toast(r.message||"Done",r.ok===false?"bad":"good");refresh()}

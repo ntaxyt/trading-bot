@@ -23,3 +23,6 @@ scratch/
 settings_backups/
 *.damaged
 *.bak
+update_pending.json
+.venv.broken/
+.snapshots/

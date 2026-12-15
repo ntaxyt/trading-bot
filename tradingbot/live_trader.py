@@ -9,6 +9,10 @@ Safety layers:
 * Checked every minute: daily loss limit, daily profit target (if set) and
   the kill switch. The kill switch also turns real-money trading off.
 * Never uses more than `max_money`, split across your coins.
+* After the app starts (including after a crash) it HOLDS: no new real trades until the app's
+  health check passes, and first it re-confirms every open position's stop loss on the exchange.
+* If the exchange or the internet can't be reached, it waits and tries again (30 s, 1 min, 2 min
+  ... up to 10 min) instead of switching off. Open trades keep their exchange-side stop losses.
 * If futures/leverage aren't available to your account (e.g. some EU
   accounts), it falls back to spot: no leverage, no short selling.
 
@@ -19,6 +23,7 @@ from __future__ import annotations
 
 import csv
 import json
+import time
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,9 +42,22 @@ def _now():
     return datetime.now(timezone.utc)
 
 
+NET_WORDS = ("network", "timed out", "timeout", "connection", "unreachable", "temporarily", "name resolution",
+             "nodename", "getaddrinfo", "ssl", "503", "502", "504", "ddos", "exchangenotavailable", "max retries")
+
+
+def is_network_error(exc: Exception) -> bool:
+    """A lost internet/exchange connection (try again later), as opposed to a key problem."""
+    names = " ".join(c.__name__ for c in type(exc).__mro__).lower()
+    if any(k in names for k in ("authentication", "permissiondenied", "accountsuspended", "invalidnonce")):
+        return False
+    return any(k in names for k in ("networkerror", "timeout", "connectionerror", "exchangenotavailable",
+                                    "ddosprotection", "urlerror")) or any(k in str(exc).lower() for k in NET_WORDS)
+
+
 class LiveTrader:
     def __init__(self, broker_factory=None, data_fn=None, signal_fn=None, notify=print,
-                 state_dir: Path = LIVE_DIR, settings_path: Path = S.SETTINGS_FILE):
+                 state_dir: Path = LIVE_DIR, settings_path: Path = S.SETTINGS_FILE, hold: bool = False):
         self.broker_factory = broker_factory or self._bybit_factory
         self.data_fn = data_fn or self._market_data
         self.signal_fn = signal_fn or self._team_signal
@@ -54,6 +72,10 @@ class LiveTrader:
         self.broker = None
         self.market = None
         self.status_msg = "Real-money trading is off."
+        # Safety hold: no NEW real trades until the app's health check passes (set on every app start).
+        self.hold = hold
+        self.stops_checked = not hold
+        self.net_fails, self.retry_at = 0, 0.0
 
     # ------------------------------------------------------------ plumbing
     def save(self):
@@ -117,6 +139,9 @@ class LiveTrader:
                 b = self.broker_factory(s, "spot")
                 kc = b.check(s["coins"])
         except Exception as exc:
+            if is_network_error(exc):
+                self._net_down(exc)
+                return False
             self._disable(f"Could not connect to the exchange: {exc}")
             return False
         if not kc.ok:
@@ -125,10 +150,70 @@ class LiveTrader:
         for w in kc.warnings:
             self.notify("Warning: " + w)
         self.broker, self.market = b, b.market
+        self._net_up()
         where = (("DEMO" if s.get("live_practice", "demo") == "demo" else "TESTNET") + " (practice money)") if s["live_testnet"] else "REAL MONEY"
         self.status_msg = f"Connected to {s['live_exchange']} {self.market}, {where}."
         self.notify(self.status_msg)
         return True
+
+    def _net_down(self, exc):
+        """Lost the exchange or the internet: wait and try again (30 s, 1, 2, 4, 8, then every 10 min)."""
+        self.net_fails += 1
+        wait = min(600, 30 * 2 ** (self.net_fails - 1))
+        self.retry_at = time.time() + wait
+        self.broker = None
+        self.status_msg = f"Can't reach the exchange right now. Trying again in {wait // 60 or wait} {'min' if wait >= 60 else 's'}."
+        if self.net_fails == 1 or self.net_fails % 6 == 0:
+            self.notify(f"✕ Can't reach the exchange ({str(exc)[:120]}). Real-money trading waits and tries again "
+                        "by itself. Open trades keep their stop losses on the exchange.")
+
+    def _net_up(self):
+        if self.net_fails:
+            self.notify("✓ Exchange connection is back. Real-money trading carries on.")
+        self.net_fails, self.retry_at = 0, 0.0
+
+    def protect_open_positions(self, s) -> bool:
+        """After a restart: make sure every open position still has its stop loss on the exchange.
+        Places the recorded stop again (a duplicate reduce-only stop is harmless); a position with no
+        usable stop gets a safety stop 5% away; one already past its stop is closed, as the stop would have."""
+        b = self.broker
+        for coin in sorted(set(s["coins"]) | set(self.st["coins"])):
+            try:
+                q = b.position(coin)
+                c = self.st["coins"].setdefault(coin, {"dir": 0, "stop": 0.0, "entry": 0.0, "stopped_dir": 0})
+                if not q:
+                    if c.get("dir"):
+                        c.update(dir=0, stop=0.0)
+                    continue
+                px = b.price(coin)
+                stop = float(c.get("stop") or 0)
+                if stop > 0 and ((q > 0 and stop >= px) or (q < 0 and stop <= px)):
+                    b.order(coin, -q, reduce_only=True)
+                    self.log_order(coin, -q, px, "stop (after restart)")
+                    c.update(dir=0, stop=0.0)
+                    self.notify(f"✓ {coin}: price had passed its stop loss while the bot was down, so the trade "
+                                "was closed, as the stop would have done.")
+                    continue
+                if stop <= 0:
+                    stop = px * (0.95 if q > 0 else 1.05)
+                    self.notify(f"✓ {coin}: an open trade had no stop loss on record, so a safety stop was set 5% away.")
+                b.place_stop(coin, q, stop)
+                c.update(dir=int(np.sign(q)), stop=stop)
+                self.notify(f"✓ {coin}: stop loss confirmed on the exchange at {stop:,.6g}.")
+            except Exception as exc:  # noqa: BLE001
+                self.notify(f"✕ {coin}: couldn't confirm its stop loss yet ({str(exc)[:120]}). No new real trades "
+                            "until it is confirmed. Trying again in a minute.")
+                return False
+        self.stops_checked = True
+        self.save()
+        return True
+
+    def release_hold(self):
+        """Called by the app when its health check passes."""
+        if self.hold:
+            self.hold = False
+            if self.settings()["live_enabled"]:
+                self.notify("✓ Health check passed after start-up: real-money trading may open new trades again.")
 
     def _disable(self, reason):
         S.set_value("live_enabled", "false", self.settings_path)
@@ -169,6 +254,8 @@ class LiveTrader:
                 self.save()
             return
         if not self.st["was_enabled"] or self.broker is None:
+            if time.time() < self.retry_at:
+                return  # waiting after a lost connection
             if not self.connect(s):
                 return
             first = not self.st["was_enabled"]
@@ -176,12 +263,18 @@ class LiveTrader:
             if first:
                 self.st["killed"] = False
                 self.st["peak"] = 0.0  # fresh kill-switch reference
+        if self.hold and not self.stops_checked:
+            self.protect_open_positions(s)
         prof = self.profile(s)
         try:
             eq = self.broker.equity(s["coins"])
         except Exception as exc:
+            if is_network_error(exc):
+                self._net_down(exc)
+                return
             self.notify(f"Could not read balance ({exc}); will retry.")
             return
+        self._net_up()
         today = _now().strftime("%Y-%m-%d")
         if self.st["day"] != today:
             self.st.update(day=today, day_start=eq)
@@ -213,7 +306,7 @@ class LiveTrader:
     def on_candle(self):
         """Run when a new 4-hour candle closes: follow the team signal."""
         s = self.settings()
-        if not (s["live_enabled"] and self.broker) or s["paused"] or self.st["killed"]:
+        if not (s["live_enabled"] and self.broker) or s["paused"] or self.st["killed"] or self.hold:
             return
         if self.st["halt_day"] == _now().strftime("%Y-%m-%d"):
             return
