@@ -1071,6 +1071,10 @@ body.mode-real.testnet .modesw button.sel[data-m=real]{background:var(--amber)!i
 .pill,.badge,.riskchip,.runchip{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important}
 @media (max-width:1100px){.brandmark b,.moneysw .ml{display:none}#riskChip{max-width:160px}}
 
+.balchip{display:inline-flex;align-items:baseline;gap:5px;flex:none;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.balchip b{font-size:15px;font-weight:650}.balchip small{font-size:11px;color:var(--ink2)}.balchip span{font-size:12px;margin-left:3px}
+body.mode-real:not(.testnet) .balchip{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+@media (max-width:760px){.balchip{order:2;margin-left:auto}header .spacer{display:none}}
 /* ---------- dock: the same navigation on Mac and iPhone ---------- */
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:2px;padding:6px;border-radius:22px;
   background:color-mix(in srgb,var(--raised) 86%,transparent);border:1px solid var(--line2);box-shadow:0 14px 40px -12px rgba(0,0,0,.65);
@@ -1273,6 +1277,7 @@ body.bot-paused .core .arc,body.bot-paused .core .head{stroke:var(--ink3);fill:v
   <div class="moneysw" title="Which money the bot and your own trades use"><span class="ml">Money</span><div class="modesw" id="modeSw" title="Which money the bot trades: Simulated or Real (Bybit)"><span class="ind"></span><button data-m="paper">Simulated</button><button data-m="real">Real</button></div></div>
   <div class="spacer"></div>
   <button class="updpill" id="updPill" onclick="showUpdate()" title="A new version of the bot is ready">Update available</button>
+  <span class="balchip" id="balChip" data-go="journal:balance" title="Your balance, with today's change"><b class="num" id="balAmt">–</b><small>USDT</small><span class="num" id="balDay"></span></span>
   <span class="riskchip" id="riskChip" onclick="riskSheet()" title="Your risk profile and what is at risk right now"><i></i><span id="riskChipT">Risk</span></span>
   <span class="pill load" id="dataPill" title="" data-go="settings:sources"><i></i><span>Connecting</span></span><span class="netchip" id="netChip" onclick="netPop(event)" title="Internet on the bot's computer: ping, download and upload"><svg id="netSpark" width="44" height="16" viewBox="0 0 44 16"></svg><span class="nms" id="netMs">– ms</span><span class="nsd" id="netSd"></span></span><span class="aochip" id="aoChip" onclick="aoPop(event)" title="Always on: keep the Mac awake, even with the lid closed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span id="aoChipT">Always on</span></span>
   <span class="runchip" id="runChip" onclick="botPop(event)" title="Quick look at your bot"><i class="rdot"></i><span>Running</span></span>
@@ -2111,7 +2116,7 @@ function renderHome(){const h=S.home||{},real=h.mode==="real",acc=real?h.real:h.
     countTo($("hToday"),acc.today_pct,v=>pct(v));$("hToday").className="num "+(acc.today_pct>0.00005?"pos":acc.today_pct<-0.00005?"neg":"");
     $("hTodayAmt").textContent=(acc.today>=0?"+":"")+fmt(acc.today)+" USDT";
     countTo($("hTotal"),acc.total_pct,v=>pct(v));$("hTotal").className="num "+(acc.total_pct>0.00005?"pos":acc.total_pct<-0.00005?"neg":"");
-    $("hTotalAmt").textContent=(acc.total>=0?"+":"")+fmt(acc.total)+" USDT";countTo($("hBal"),acc.balance,v=>fmt(v))}
+    $("hTotalAmt").textContent=(acc.total>=0?"+":"")+fmt(acc.total)+" USDT";countTo($("hBal"),acc.balance,v=>fmt(v));$("balAmt").textContent=fmt(acc.balance);$("balDay").textContent=pct(acc.today_pct);$("balDay").className="num "+(acc.today_pct>0.00005?"pos":acc.today_pct<-0.00005?"neg":"muted")}
   else{["hToday","hTotal","hBal"].forEach(k=>$(k).innerHTML='<span class="skel">&nbsp;</span>');$("hTodayAmt").textContent=real?"Waiting for your Bybit balance":"Waiting for prices"}
   const days=h.week||[],map=Object.fromEntries(days.map(d=>[d.date,d]));const cells=[];
   for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const key=dt.toISOString().slice(0,10);const d=map[key];const a=d&&(real?d.real:d.paper)||{};
