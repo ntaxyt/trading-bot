@@ -31,6 +31,12 @@ from .engine import RiskProfile, SimResult, daily_vol, simulate
 CORR_DAYS = 30
 
 
+def _utc64(x) -> np.ndarray:
+    """datetime64 (UTC, no timezone) from a time Series or index, tz-aware or not."""
+    x = pd.DatetimeIndex(x)
+    return (x.tz_convert(None) if x.tz is not None else x).to_numpy()
+
+
 def _day(index) -> np.ndarray:
     return ((index - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(days=1)).values.astype(np.int64)
 
@@ -124,8 +130,8 @@ def rolling_stats(trades: pd.DataFrame, index: pd.DatetimeIndex, window: int = 1
     if trades.empty:
         return [None] * len(index)
     t = trades.sort_values("time", kind="stable")
-    times, rs = t["time"].values, t["r"].values
-    pos = np.searchsorted(times, index.values, side="left")
+    times, rs = _utc64(t["time"]), t["r"].values
+    pos = np.searchsorted(times, _utc64(index), side="left")
     cache, out = {}, []
     for p in pos:
         if p not in cache:
@@ -218,9 +224,10 @@ def account_rules(daily_eq: pd.Series, trades: pd.DataFrame, lim: G.RiskLimits) 
     peak = -np.inf
     week_start = eq[0]
     tr = trades.sort_values("time", kind="stable") if not trades.empty else trades
-    tdays = tr["time"].dt.floor("1D").values if not tr.empty else np.array([], dtype="datetime64[ns]")
+    tdays = _utc64(tr["time"].dt.floor("1D")) if not tr.empty else np.array([], dtype="datetime64[ns]")
     pnls = tr["pnl"].values if not tr.empty else np.array([])
     ti, streak, cool_until = 0, 0, -1
+    day64 = _utc64(days)
     for d in range(1, len(days)):
         prev = eq[d - 1]
         peak = max(peak, prev)
@@ -232,7 +239,7 @@ def account_rules(daily_eq: pd.Series, trades: pd.DataFrame, lim: G.RiskLimits) 
         if lim.weekly_loss_limit > 0 and week_start > 0 and prev / week_start - 1 <= -lim.weekly_loss_limit:
             m = 0.0
         if lim.streak_n > 0:
-            while ti < len(pnls) and tdays[ti] < days[d].to_datetime64():
+            while ti < len(pnls) and tdays[ti] < day64[d]:
                 streak = streak + 1 if pnls[ti] < 0 else 0
                 if streak >= lim.streak_n:
                     cool_until = d + int(np.ceil(lim.streak_days)) - 1

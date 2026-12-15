@@ -278,6 +278,9 @@ class LiveTrader:
         today = _now().strftime("%Y-%m-%d")
         if self.st["day"] != today:
             self.st.update(day=today, day_start=eq)
+        week = _now().strftime("%G-W%V")
+        if self.st.get("week") != week:
+            self.st.update(week=week, week_start=eq)
         self.st["peak"] = max(self.st["peak"], eq)
         self.st["equity_log"] = (self.st["equity_log"] + [[_now().isoformat(timespec="minutes"), round(eq, 2)]])[-5000:]
         ds = self.st["day_start"] or eq
@@ -313,15 +316,65 @@ class LiveTrader:
         prof = self.profile(s)
         eq = self.broker.equity(s["coins"])
         alloc = min(float(s["max_money"]), eq) / len(s["coins"])
+        plans = {}
         for coin in s["coins"]:
             try:
-                self._trade_coin(coin, s, prof, alloc)
+                df = self.data_fn(coin, s)
+                plans[coin] = (df, self.signal_fn(df, prof))
+            except Exception as exc:
+                self.notify(f"{coin}: trade failed ({exc}). Will try again next candle.")
+        verdicts = self.guard(plans, prof, s, eq)
+        for coin, (df, sig) in plans.items():
+            try:
+                self._trade_coin(coin, s, prof, alloc, df=df, sig=sig, scale=verdicts.get(coin, (1.0, None))[0])
             except Exception as exc:
                 self.notify(f"{coin}: trade failed ({exc}). Will try again next candle.")
         self.save()
 
-    def _trade_coin(self, coin, s, prof, alloc):
+    def guard(self, plans: dict, prof, s, eq) -> dict:
+        """The risk guard, across all coins at once, before any order: coin -> (size multiplier, verdict).
+        It can only SHRINK or BLOCK a trade (multiplier 0..1), never make one bigger than before. If the
+        guard itself fails, trading carries on exactly as it did without it, and you get a message."""
+        from . import riskguard as G, riskport as P
+        frames = {c: df for c, (df, sig) in plans.items() if sig == sig}
+        if not frames:
+            return {}
+        try:
+            lim = G.limits_for(prof.name)
+            sigs = {c: pd.Series(0.0, index=df.index) for c, df in frames.items()}
+            for c in frames:
+                sigs[c].iloc[-1] = float(plans[c][1])
+            book = G.Book(float(eq), float(max(self.st.get("peak", 0.0), eq)),
+                          float(self.st.get("week_start") or eq), kill_switch_dd=prof.kill_switch_dd)
+            v = P.verdicts_now(frames, sigs, prof, lim, len(s["coins"]), book)
+        except Exception as exc:  # noqa: BLE001
+            self.notify(f"Risk guard skipped this candle ({str(exc)[:120]}); trades use the normal sizes.")
+            return {}
+        out = {c: (min(1.0, max(0.0, x.scale)), x) for c, x in v["coins"].items()}
+        last = self.st.setdefault("guard_last", {})
+        rows = []
+        for c, (m, x) in out.items():
+            if x.action != G.ALLOW:
+                rows.append([_now().isoformat(timespec="seconds"), c, x.action, f"{m:.3f}", x.score,
+                             next((t for ok, t in x.reasons if not ok), "")])
+                if last.get(c) != x.action:
+                    self.notify(f"{c}: risk guard {x.summary()}")
+            last[c] = x.action
+        if rows:
+            f = self.dir / "guard.csv"
+            new = not f.exists()
+            with open(f, "a", newline="", encoding="utf-8") as fh:
+                w = csv.writer(fh)
+                if new:
+                    w.writerow(["time_utc", "coin", "action", "size", "score", "reason"])
+                w.writerows(rows)
+        self.st["guard_now"] = {"time": _now().isoformat(timespec="minutes"), "book": v["book"].to_dict(),
+                                "coins": {c: x.to_dict() for c, x in v["coins"].items()}}
+        return out
+
+    def _trade_coin(self, coin, s, prof, alloc, df=None, sig=None, scale=1.0):
         b = self.broker
+        scale = min(1.0, max(0.0, float(scale)))  # the guard may only shrink a trade
         c = self.st["coins"].setdefault(coin, {"dir": 0, "stop": 0.0, "entry": 0.0, "stopped_dir": 0})
         pos = b.position(coin)
         price = b.price(coin)
@@ -329,12 +382,12 @@ class LiveTrader:
             c["stopped_dir"] = c["dir"]
             c["dir"] = 0
             self.notify(f"{coin}: stop loss was hit on the exchange.")
-        df = self.data_fn(coin, s)
+        df = self.data_fn(coin, s) if df is None else df
         last = float(df["close"].iloc[-1])
         if not (price > 0) or abs(price / last - 1) > 0.15:
             raise RuntimeError(f"exchange price {price:,.6g} and the latest candle {last:,.6g} are far apart; "
                                "skipping this coin until they agree")
-        sig = self.signal_fn(df, prof)
+        sig = self.signal_fn(df, prof) if sig is None else sig
         if sig != sig:  # NaN: never trade on an undefined signal
             raise RuntimeError("the strategy gave no answer (not enough data); staying out")
         d = int(np.sign(sig))
@@ -347,7 +400,9 @@ class LiveTrader:
         sd = prof.stop_vol_mult * float(daily_vol(df).iloc[-1])
         if not (sd > 0):
             return
-        frac = min(prof.risk_per_trade / sd, prof.max_leverage) * min(abs(sig), 1.0) if d else 0.0
+        frac = min(prof.risk_per_trade / sd, prof.max_leverage) * min(abs(sig), 1.0) * scale if d else 0.0
+        if d and frac == 0.0:
+            d = 0  # blocked by the risk guard
         target = d * frac * alloc / price
         cur_frac = abs(pos) * price / alloc if alloc > 0 else 0
         flip = pos * target < 0
@@ -387,7 +442,7 @@ class LiveTrader:
         out = {"enabled": s["live_enabled"], "testnet": s["live_testnet"], "exchange": s["live_exchange"],
                "market": self.market, "message": self.status_msg, "killed": self.st["killed"],
                "halted_today": self.st["halt_day"] == _now().strftime("%Y-%m-%d"),
-               "equity_log": self.st["equity_log"][-500:], "positions": []}
+               "equity_log": self.st["equity_log"][-500:], "positions": [], "guard": self.st.get("guard_now")}
         if self.broker and s["live_enabled"]:
             for coin in sorted(set(s["coins"]) | set(self.st["coins"])):
                 try:
@@ -395,7 +450,8 @@ class LiveTrader:
                     if q:
                         c = self.st["coins"].get(coin, {})
                         out["positions"].append({"coin": coin, "qty": q, "price": self.broker.price(coin),
-                                                 "entry": c.get("entry"), "stop": c.get("stop")})
+                                                 "entry": c.get("entry"), "stop": c.get("stop"),
+                                                 "guard": ((self.st.get("guard_now") or {}).get("coins") or {}).get(coin)})
                 except Exception:
                     pass
         return out
