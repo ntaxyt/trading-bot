@@ -700,6 +700,11 @@ def agent_plist(engine: Path) -> str:
 """
 
 
+def _gui_domain() -> str:
+    # launchd's per-user domain. os.getuid only exists on Mac/Linux; tests run the Mac path on Windows too.
+    return f"gui/{os.getuid() if hasattr(os, 'getuid') else 501}"
+
+
 def watchdog_status(home: Path | None = None, platform: str = sys.platform, run=subprocess.run) -> dict:
     if platform == "darwin":
         return {"supported": True, "on": agent_path(home).exists()}
@@ -720,7 +725,7 @@ def watchdog_install(engine: Path = ROOT, home: Path | None = None, platform: st
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(agent_plist(engine))
         _logs(engine)
-        dom = f"gui/{os.getuid()}"
+        dom = _gui_domain()
         run(["launchctl", "bootout", f"{dom}/{LABEL}"], capture_output=True, timeout=20)
         r = run(["launchctl", "bootstrap", dom, str(p)], capture_output=True, text=True, timeout=20)
         if r.returncode != 0:
@@ -748,7 +753,7 @@ def watchdog_remove(engine: Path = ROOT, home: Path | None = None, platform: str
     if platform == "darwin":
         p = agent_path(home)
         # bootout would also stop the supervisor; the bot it started keeps running (it's its own process).
-        run(["launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}"], capture_output=True, timeout=20)
+        run(["launchctl", "bootout", f"{_gui_domain()}/{LABEL}"], capture_output=True, timeout=20)
         p.unlink(missing_ok=True)
     elif platform.startswith("win"):
         run(["schtasks", "/Delete", "/F", "/TN", WIN_TASK], capture_output=True, timeout=30)
