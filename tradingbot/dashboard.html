@@ -1047,6 +1047,38 @@ section.home:has(.hgreet)::before{background:conic-gradient(from var(--orbit),rg
 @media (min-width:701px) and (max-width:1240px){#modeTag,#netChip{display:none!important}}
 #riskChip{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){html::before{animation:none}.pagetitle,.hgreet{animation:none;-webkit-text-fill-color:currentColor;background:none}}
+
+/* ================= V2.7 iPhone polish ================= */
+.chk{display:grid;grid-template-columns:18px 1fr auto;align-items:baseline;gap:2px 10px}
+.chk > .spacer{display:none}
+input::placeholder{text-transform:none;letter-spacing:0}
+@media (max-width:640px){
+  /* top bar in two tidy rows: title + status, then account switch + risk */
+  header{flex-wrap:wrap!important;row-gap:10px;column-gap:8px;align-items:center}
+  header .pagetitle{order:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+  header .spacer,header .phonebadge,#modeTag{display:none!important}
+  header::after{content:"";order:4;flex-basis:100%;height:0}
+  #runChip,#aoChip,#updPill{order:1}
+  #modeSw{order:5;flex:1 1 0;display:flex}
+  #modeSw button{flex:1;justify-content:center}
+  #riskChip{order:6;flex:1 1 0;justify-content:center;max-width:none}
+  /* cards: even 16px rhythm, comfortable padding */
+  main{gap:14px!important}
+  section{padding:18px 16px!important;border-radius:20px}
+  section h2{font-size:17px;margin-bottom:14px}
+  /* rows with a title and buttons: buttons drop to their own line, evenly sized */
+  #hLatest .row{flex-wrap:wrap;row-gap:8px}
+  #hLatest .row > b{flex:1 1 100%}
+  #hLatest .row > .spacer{display:none}
+  #hLatest .row > button{flex:1 1 0;justify-content:center;background:var(--soft);border:1px solid var(--line2)}
+  /* tap targets: at least 40px high */
+  main button,main select,main input:not([type=checkbox]):not([type=radio]){min-height:40px}
+  main a{display:inline-block;padding:8px 0}
+  .tabs{display:flex;width:100%}
+  .tabs button{flex:1 1 auto;justify-content:center}
+  .chk{grid-template-columns:18px 1fr}
+  .chk > .num{grid-column:2;justify-self:start}
+}
 </style>
 </head>
 <body>
@@ -1850,6 +1882,8 @@ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showPage(b.dat
 function stepPage(d){const i=PAGE_ORDER.indexOf(page)+d;if(i>=0&&i<PAGE_ORDER.length)showPage(PAGE_ORDER[i],d>0?"left":"right")}
 // scroll reveal (subtle): panels fade up as they come into view
 const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
+function revealVisible(){document.querySelectorAll("#grid > section.rv:not(.in)").forEach(sec=>{const r=sec.getBoundingClientRect();if(r.top<innerHeight*.97&&r.bottom>0)sec.classList.add("in")})}
+addEventListener("scroll",()=>{clearTimeout(revealVisible._t);revealVisible._t=setTimeout(revealVisible,60)},{passive:true});setInterval(revealVisible,1500);
 function observeReveal(){document.querySelectorAll("#grid > section").forEach((sec,i)=>{if(sec.style.display==="none")return;
   const r=sec.getBoundingClientRect();if(r.top<innerHeight){sec.classList.remove("rv","in");return}if(!io)return;sec.classList.add("rv");sec.classList.remove("in");io.observe(sec)})}
 // swipe between pages: trackpad two-finger swipe or touch swipe
@@ -2451,7 +2485,7 @@ function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W
   g.font="11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";g.textAlign="left";g.textBaseline="middle";
   for(let k=0;k<=4;k++){const p=lo+(hi-lo)*k/4,y=Y(p);g.strokeStyle=line;g.globalAlpha=.5;g.beginPath();g.moveTo(8,y);g.lineTo(W-padR,y);g.stroke();g.globalAlpha=1;g.fillStyle=ink2;g.fillText(fmt(p,p>=1000?0:p>=1?2:6),W-padR+6,y)}
   const fmtT=t=>{const dt=new Date(t);return MK.tf==="1d"?dt.toLocaleDateString([],{month:"short",day:"numeric"}):dt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
-  g.textAlign="center";const step=Math.ceil(n/5);for(let i=step;i<n;i+=step){g.fillStyle=ink2;g.fillText(fmtT(v[i][0]),X(i),H-padB/2)}
+  g.textAlign="center";const step=Math.ceil(n/Math.max(3,Math.min(6,Math.floor((W-padR)/70)+1)));for(let i=step;i<n;i+=step){g.fillStyle=ink2;g.fillText(fmtT(v[i][0]),X(i),H-padB/2)}
   const bw=Math.max(1,Math.min(10,cw*.62));
   v.forEach((c,i)=>{const up=c[4]>=c[1],cl=up?good:bad;g.strokeStyle=cl;g.fillStyle=cl;
     g.globalAlpha=.25;const vh=c[5]/vmax*volH;g.fillRect(X(i)-bw/2,H-padB-vh,bw,vh);g.globalAlpha=1;
@@ -2485,7 +2519,7 @@ function sharpeCell(s){const v=s&&s.sharpe;return v==null?"-":`<span class="${v>
 function renderAI(){const A=S&&S.ai;if(!A||!$("aiVerdict"))return;
   {const cv0=((A.view||{}).coins)||{},n0=Object.keys(cv0);$("aiHome").innerHTML=`<b style="color:var(--ink)">${A.verdict&&A.verdict.passed?"Passed the lab":"Practising on virtual funds"}</b><br>${n0.length?n0.map(c=>`${esc(c)}: ${cv0[c].lean==="long"?"leaning up":cv0[c].lean==="short"?"leaning down":"staying out"}`).join(" · "):"Warming up..."}<br>Practice account ${pct(A.return||0)} · tap to see what it sees`}const V=A.verdict||{},L=A.lab||{};
   $("aiVerdict").innerHTML=`<div class="pcard wide2" style="border-color:${V.passed?"var(--good)":"var(--line)"}"><span>Verdict from the lab</span><b style="font-size:19px">${V.passed?"✓ Passed":"✕ Not ready for real money"}</b><small>${esc(V.text||"")}</small></div>
-   <div style="margin-top:12px;display:grid;gap:6px">${(V.checks||[]).map(c=>`<div class="row" style="flex-wrap:wrap;gap:4px 10px"><span class="${c.ok?"pos":"neg"}">${c.ok?"✓":"✕"}</span><span>${esc(c.coin)}: ${esc(c.name)}</span><div class="spacer"></div><span class="small muted num">${esc(c.value)}</span></div>`).join("")}</div>
+   <div style="margin-top:12px;display:grid;gap:6px">${(V.checks||[]).map(c=>`<div class="chk"><span class="${c.ok?"pos":"neg"}">${c.ok?"✓":"✕"}</span><span>${esc(c.coin)}: ${esc(c.name)}</span><div class="spacer"></div><span class="small muted num">${esc(c.value)}</span></div>`).join("")}</div>
    <div class="small muted" style="margin-top:10px">The AI does find a small real pattern. It just isn't big enough to pay the trading fees yet. That's why it practises on virtual funds until the numbers say otherwise.</div>`;
   const cv=(A.view||{}).coins||{},names=Object.keys(cv);
   $("aiSee").innerHTML=A.state==="error"?`<div class="small neg">${esc(A.error)}</div><div class="small muted">The AI retries by itself every minute.</div>`:
