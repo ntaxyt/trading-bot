@@ -351,3 +351,72 @@ def fast_sim(df: pd.DataFrame, prof: RiskProfile):
         return SimResult(equity, rets, pd.Series(expo, index=df.index), pd.Series(ev, index=df.index), fees, fund, nt,
                          pd.Series(stp, index=df.index), pd.Series(liq, index=df.index), pd.Series(ent, index=df.index))
     return run_
+
+
+# ---------------------------------------------------------------- the latest candle
+def verdicts_now(frames: dict, signals: dict, prof: RiskProfile, lim: G.RiskLimits, n_coins: int | None = None,
+                 book: G.Book | None = None, feats: Features | None = None, ov: Overlay | None = None,
+                 open_risk: dict | None = None) -> dict:
+    """Verdict for every coin the bot wants to hold at the latest candle, plus
+    one for the whole account. The size multiplier is the same one the
+    simulator and the real trader apply (overlay), so the numbers always agree.
+    open_risk: coin -> (share of the account lost if its stop is hit from the
+    current price, leverage) for trades already open: they are scored on that."""
+    f = feats or features(frames, prof)
+    ov = ov or overlay(frames, signals, prof, lim, f)
+    coins, i = f.coins, len(f.index) - 1
+    k = len(coins)
+    w = 1.0 / max(n_coins or k, k)
+    book = book or G.Book(kill_switch_dd=prof.kill_switch_dd)
+    s = np.array([float(signals[c].reindex(f.index).ffill().iloc[i] or 0.0) for c in coins])
+    sd = f.sd[i]
+    C = np.where(np.isnan(f.corr[i]), 1.0, f.corr[i])
+    mult = ov.mult.iloc[i].values
+    g = float(ov.parts["portfolio"].iloc[i].values[0]) if k else 1.0
+    heat = float(ov.heat.iloc[i]) if ov.heat is not None else 0.0
+    per_only = G.with_limits(lim, heat_cap=0.0, beta_cap=0.0)
+    am, _ = G.account_mult(book, lim)
+    out = {}
+    for j, c in enumerate(coins):
+        if s[j] == 0 or not (sd[j] > 0):
+            continue
+        if s[j] < 0 and not prof.allow_short:
+            continue
+        frac0 = min(prof.risk_per_trade / sd[j], prof.max_leverage) * min(abs(s[j]), 1.0)
+        same = [jj for jj in range(k) if jj != j and np.sign(s[jj]) == np.sign(s[j]) and mult[jj] > 0]
+        p = G.Proposal(c, int(np.sign(s[j])), float(sd[j]), frac0, frac0 * sd[j] * w, w, prof.fee, prof.slippage,
+                       float(f.funding_day[i, j]) if prof.market == "futures" else 0.0, prof.maintenance_margin,
+                       float(f.vol_ratio[i, j]), float(f.beta[i, j]),
+                       float(np.mean([C[j, jj] for jj in same])) if same else float("nan"),
+                       prof.market == "futures")
+        v = G.assess_trade(p, book, per_only, prof.risk_per_trade)
+        scale = float(mult[j]) * am
+        if lim.heat_cap > 0 or lim.beta_cap > 0:
+            if g < 0.999:
+                v.reasons.append((False, f"Coins tend to fall together: all stops at once would cost "
+                                  f"{heat / g:.1%} of the account (cap {lim.heat_cap:.0%}), so every trade is cut to {g:.0%}."))
+            else:
+                v.reasons.append((True, f"If every stop hit at once: about {heat:.1%} of the account"
+                                  + (f" (cap {lim.heat_cap:.0%})." if lim.heat_cap else ".")))
+        v.scale = scale
+        v.action = G.BLOCK if scale <= 0.05 else (G.ALLOW if scale >= 0.999 else G.SHRINK)
+        cr = v.numbers.get("cost_r") or 0.0
+        live_r = (open_risk or {}).get(c)
+        if live_r:
+            p.risk_share, p.leverage = float(live_r[0]), float(live_r[1])
+            v.reasons.insert(0, (live_r[0] <= 0.03, f"Open now: if its stop is hit you lose about {live_r[0]:.1%} of the "
+                                 "account from here (profit already made counts)."))
+            scale_for_score = 1.0
+        else:
+            scale_for_score = max(scale, 0.05)
+        v.score = G.trade_score(p, book, v.numbers.get("liq_share") or 0.0, cr, scale_for_score)
+        v.level = G._band(v.score)
+        v.numbers.update(risk_pct=round(p.risk_share * scale_for_score * 100, 3),
+                         leverage=round(p.leverage * scale_for_score, 3))
+        out[c] = v
+    nb = float(ov.net_beta.iloc[i]) if ov.net_beta is not None else 0.0
+    b = G.Book(book.equity, book.peak, book.week_start, book.losing_streak, book.cooldown_left_days,
+               book.kill_switch_dd, heat, nb, book.stats)
+    gross = float(np.sum(np.abs(s) * np.nan_to_num(np.minimum(prof.risk_per_trade / np.where(sd > 0, sd, np.inf),
+                                                                prof.max_leverage)) * mult) * w)
+    return {"coins": out, "book": G.assess_book(b, lim, n_open=len(out), gross=gross)}

@@ -344,18 +344,28 @@ def _room(h0, r, c, cap):
 
 def trade_score(p: Proposal, book: Book, liq_share: float, cost_r: float, scale: float = 1.0) -> int:
     """0-100: money at the stop, leverage, liquidation, volatility, correlation,
-    costs and how deep the account is in a drawdown."""
+    costs and how deep the account is in a drawdown. Floors keep it in step with
+    the simple rating: over 1% of the account at one stop is at least Moderate,
+    over 3% (or over 3x leverage) at least High, over 5% (or 5x) Very high."""
     risk_pct = p.risk_share * scale * 100
+    lev = p.leverage * scale
     parts = [
-        30 * min(1.0, risk_pct / 3.0),                      # 3% of the account at one stop = max
-        15 * min(1.0, max(0.0, p.leverage * scale - 1) / 9),
+        45 * min(1.0, risk_pct / 5.0),
+        10 * min(1.0, max(0.0, lev - 1) / 9),
         15 * min(1.0, liq_share / 0.8),
         10 * (min(1.0, max(0.0, p.vol_ratio - 1) / 2) if p.vol_ratio == p.vol_ratio else 0.3),
-        10 * (min(1.0, max(0.0, p.corr_to_book)) if p.corr_to_book == p.corr_to_book else 0.0),
+        5 * (min(1.0, max(0.0, p.corr_to_book)) if p.corr_to_book == p.corr_to_book else 0.0),
         5 * min(1.0, cost_r / 0.35),
-        15 * min(1.0, book.dd / max(book.kill_switch_dd, 0.05)),
+        10 * min(1.0, book.dd / max(book.kill_switch_dd, 0.05)),
     ]
-    return int(round(min(100.0, sum(parts))))
+    sc = sum(parts)
+    if risk_pct > 5 or lev > 5:
+        sc = max(sc, 75)
+    elif risk_pct > 3 or lev > 3:
+        sc = max(sc, 50)
+    elif risk_pct > 1 or lev > 1:
+        sc = max(sc, 25)
+    return int(round(min(100.0, sc)))
 
 
 def _verdict(action, scale, p, book, liq_share, cost_r, reasons):
