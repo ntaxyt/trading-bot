@@ -79,6 +79,44 @@ PROFILES = {
 }
 
 
+# The four named risk profiles shown in the app. The internal keys stay the same
+# so old settings, journals and test results keep working.
+PROFILE_LABELS = {"safe": "Conservative", "balanced": "Standard",
+                  "aggressive": "Growth", "extreme": "Maximum Growth"}
+PROFILE_ALIASES = {"conservative": "safe", "standard": "balanced", "growth": "aggressive",
+                   "maximum_growth": "extreme", "maximum": "extreme", "max_growth": "extreme"}
+PROFILE_TAGLINES = {
+    "safe": "Capital first. Spot only, no leverage, no short selling.",
+    "balanced": "Steady. Futures with light leverage and short selling.",
+    "aggressive": "Higher return targets with larger swings.",
+    "extreme": "Highest risk. Lost 75-90% in historical tests. Not recommended.",
+}
+
+
+def profile_key(name: str) -> str:
+    """'Maximum Growth', 'maximum_growth' or 'extreme' -> 'extreme'."""
+    k = str(name).strip().lower().replace(" ", "_").replace("-", "_")
+    return PROFILE_ALIASES.get(k, k)
+
+
+def profile_info(key: str) -> dict:
+    """Plain description of one profile, for the dashboard and Telegram."""
+    p = PROFILES[key]
+    return {
+        "key": key, "label": PROFILE_LABELS[key], "tagline": PROFILE_TAGLINES[key],
+        "risk_per_trade": p.risk_per_trade, "max_leverage": p.max_leverage,
+        "stop_vol_mult": p.stop_vol_mult, "daily_loss_limit": p.daily_loss_limit,
+        "kill_switch_dd": p.kill_switch_dd, "market": p.market, "allow_short": p.allow_short,
+        "lines": {
+            "Position size": f"Sized so a stop loss costs about {p.risk_per_trade:.0%} of each coin's share",
+            "Stop loss": f"{p.stop_vol_mult:g}x the coin's normal daily move, set on every trade",
+            "Leverage": ("None (1x, spot)" if p.max_leverage <= 1 else f"Up to {p.max_leverage:g}x (futures)")
+                        + ("" if p.allow_short else ", no short selling"),
+            "Daily loss cap": f"Stops for the day at -{p.daily_loss_limit:.0%}",
+        },
+    }
+
+
 # Event codes recorded per bar
 EV_STOP, EV_LIQ, EV_DAILY, EV_KILL, EV_BUST, EV_TARGET = 1, 2, 4, 8, 16, 32
 

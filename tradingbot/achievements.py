@@ -104,11 +104,11 @@ def _clip(x):
 # (id, category, name, description, secret, progress function -> 0..1)
 ACHIEVEMENTS = [
     ("p_first_day", "paper", "Fake It Till You Make It",
-     "Run paper trading for 1 full day.", False, lambda f: _clip(f.days / 1)),
-    ("p_week", "paper", "Paper Trail",
-     "Keep paper trading running for 7 days.", False, lambda f: _clip(f.days / 7)),
+     "Run simulated trading for 1 full day.", False, lambda f: _clip(f.days / 1)),
+    ("p_week", "paper", "Simulation Streak",
+     "Keep simulated trading running for 7 days.", False, lambda f: _clip(f.days / 7)),
     ("p_month", "paper", "Long-Con Artist",
-     "Keep paper trading running for 30 days.", False, lambda f: _clip(f.days / 30)),
+     "Keep simulated trading running for 30 days.", False, lambda f: _clip(f.days / 30)),
     ("p_streak3", "paper", "Three-Day Getaway",
      "Finish 3 days in a row in profit (paper).", False, lambda f: _clip(green_streak(f) / 3)),
     ("p_clean14", "paper", "Squeaky Clean Record",

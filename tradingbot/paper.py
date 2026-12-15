@@ -39,14 +39,14 @@ class PaperAccount:
         loaded = None if reset else safeio.read_json(self.path, None)
         if loaded is not None:
             self.st = loaded
-            print(f"Continuing paper account '{name}' started {self.st['start'][:16]} UTC.")
+            print(f"Continuing simulated account '{name}' started {self.st['start'][:16]} UTC.")
         else:
             now = pd.Timestamp.now(tz="UTC").floor("4h")
             self.st = {"start": now.isoformat(), "fixed": {k: s[k] for k in FIXED_KEYS},
                        "history": [[now.isoformat(), {k: s[k] for k in LIVE_KEYS}]],
                        "tg_offset": 0, "last_events": {}}
             self.save()
-            print(f"New paper account '{name}': {s['max_money']:,.0f} USDT, mode '{s['mode']}', "
+            print(f"New simulated account '{name}': {s['max_money']:,.0f} USDT, mode '{s['mode']}', "
                   f"coins {', '.join(s['coins'])}.")
         self.tg = Fanout(Telegram(s["telegram_token"], s["telegram_chat_id"]))  # Telegram + phone notifications
         self.last_report = ""
@@ -222,6 +222,8 @@ class PaperAccount:
             if cmd == "set":
                 if len(args) < 2:
                     return "Usage: /set <setting> <value>, e.g. /set daily_max_loss 3"
+                if S.ALIASES.get(args[0].lower(), args[0].lower()) == "mode":
+                    return S.apply_profile("_".join(args[1:]))
                 return S.set_value(args[0], args[1:])
             if cmd == "settings":
                 return S.explain()

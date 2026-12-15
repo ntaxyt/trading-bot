@@ -30,6 +30,7 @@ from . import remote as R
 from . import updater as U
 from . import manual as M
 from . import settings as S
+from .engine import profile_info
 from .indicators import bot_activity, market_regime
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -166,7 +167,7 @@ class App:
             if M.load_paper()["holdings"] or M.load_paper()["trades"]:
                 M.log_paper_value()
         except Exception as exc:  # noqa: BLE001
-            print(f"(your paper wallet: {exc})")
+            print(f"(your simulated wallet: {exc})")
 
     def eur_rate(self) -> float | None:
         """How many euros one USDT is worth (CoinGecko, cached 15 minutes)."""
@@ -307,7 +308,7 @@ class App:
         bits = ([f"added {', '.join(added)}"] if added else []) + ([f"removed {', '.join(removed)}"] if removed else [])
         each = S.load()["max_money"] / len(new)
         return (f"Done: {' and '.join(bits) or 'coins updated'}. Now trading {len(new)} coins "
-                f"(about {each:,.0f} USDT each). Paper trading is restarting with them.")
+                f"(about {each:,.0f} USDT each). Simulated trading is restarting with them.")
 
     def home(self) -> dict:
         s = S.load()
@@ -338,7 +339,7 @@ class App:
         names = ", ".join(coins[:-1]) + (" and " if len(coins) > 1 else "") + coins[-1]
         if s["paused"]:
             return {"state": "stopped", "title": "Stopped",
-                    "lines": ["Press Start to begin paper trading " + names + "."]}
+                    "lines": ["Press Start to begin simulated trading " + names + "."]}
         if self.data["state"] == "loading" and p.get("balance") is None:
             return {"state": "busy", "title": "Starting", "lines": [self.doing]}
         if self.data["state"] == "error" and p.get("balance") is None:
@@ -451,7 +452,7 @@ class App:
                 return ("Add your practice (fake-money) API key first (Settings > Exchange & keys)." if s0["live_testnet"]
                         else "Add your real-money API key first (Settings > Exchange & keys).")
             S.set_value("live_enabled", "true", confirmed=True)
-            where = "PRACTICE (fake money on Bybit)" if S.load()["live_testnet"] else "REAL MONEY"
+            where = "PRACTICE (virtual funds on Bybit)" if S.load()["live_testnet"] else "REAL MONEY"
             self.notify(f"Real-money trading switched ON ({where}).")
             return f"Live trading ON ({where})."
         if close is not None:
@@ -530,7 +531,44 @@ class App:
                 "server_time": time.time(),
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
-                "profiles": list(S.PROFILES) if hasattr(S, "PROFILES") else ["safe", "balanced", "aggressive", "extreme"]}
+                "profiles": {k: profile_info(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live)}
+
+    def risk_now(self, s: dict, acct: dict, live: dict) -> dict:
+        """What is at risk right now, for the top-bar chip and the risk panel.
+        Money is split evenly between coins, so the per-trade risk is a % of
+        each coin's share; if every stop hit at once you'd lose about that %
+        of the whole account (plus fees)."""
+        prof = S.profile_from(s)
+        n = max(1, len(s["coins"]))
+        real = bool(live.get("enabled"))
+        if real:
+            pos = live.get("positions") or []
+            bal = float((live.get("equity_log") or [[0, s["max_money"]]])[-1][1] or 0)
+            in_trades = sum(abs(t.get("qty", 0)) * t.get("price", 0) for t in pos)
+            at_risk = sum(abs(t.get("qty", 0)) * abs(t.get("price", 0) - t["stop"]) if t.get("stop")
+                          else abs(t.get("qty", 0)) * t.get("price", 0) for t in pos)
+            no_stop = sum(1 for t in pos if not t.get("stop"))
+        else:
+            pos = self.paper.status.get("positions") or []
+            bal = float(acct.get("balance") or s["max_money"])
+            in_trades = float(acct.get("in_trades") or 0)
+            at_risk = float(acct.get("at_risk") or 0)
+            no_stop = sum(1 for t in pos if not t.get("stop"))
+        money = min(float(s["max_money"]), bal) if bal > 0 else float(s["max_money"])
+        share = money / n
+        rate = getattr(self, "_eur", None)
+        if time.time() - getattr(self, "_eur_at", 0) >= 900:
+            threading.Thread(target=self.eur_rate, daemon=True).start()
+        full = prof.risk_per_trade * money  # every coin in a trade and every stop hit at once
+        return {"key": prof.name, "label": S.PROFILE_LABELS.get(prof.name, prof.name), "where": ("practice" if live.get("testnet") else "real") if real else "simulated",
+                "coins": n, "share": share, "balance": bal, "money": money,
+                "per_trade_pct": prof.risk_per_trade, "per_trade": prof.risk_per_trade * share,
+                "per_trade_account_pct": prof.risk_per_trade / n,
+                "open": len(pos), "in_trades": in_trades, "exposure": in_trades / bal if bal > 0 else 0.0,
+                "at_risk": at_risk, "at_risk_pct": at_risk / bal if bal > 0 else 0.0, "no_stop": no_stop,
+                "worst_full": full, "worst_full_pct": prof.risk_per_trade,
+                "daily_cap_pct": prof.daily_loss_limit, "daily_cap": prof.daily_loss_limit * money,
+                "max_leverage": prof.max_leverage, "eur": rate}
 
     def health(self) -> dict:
         """Plain-English self-check shown on the Bot status page."""
@@ -823,12 +861,17 @@ def make_handler(app: App, token: str):
                 return self._send(200, {"ok": False, "message": str(exc)})
             except Exception as exc:  # noqa: BLE001  (never leave a button silent)
                 print(f"(error on {p}: {exc!r})")
-                return self._send(200, {"ok": False, "message": f"That didn't work: {str(exc)[:200] or type(exc).__name__}"})
+                return self._send(200, {"ok": False, "message": f"✕ That didn't work: {str(exc)[:200] or type(exc).__name__}"})
 
         def post(self, p, b):
             if p == "/api/settings":
-                msgs = [S.set_value(k, v if isinstance(v, list) else str(v)) for k, v in b.items()
-                        if k != "live_enabled"]
+                skip = {"live_enabled", "mode"}
+                msgs = []
+                if "mode" in b and S.profile_key(str(b["mode"])) != S.load()["mode"]:
+                    msgs.append("✓ " + S.apply_profile(str(b["mode"])))
+                    skip |= {"daily_max_loss", "risk_per_trade", "kill_switch"}  # the new profile's limits win
+                msgs += [S.set_value(k, v if isinstance(v, list) else str(v)) for k, v in b.items()
+                         if k not in skip]
                 app.tick(force=True)
                 return " ".join(m.split(".")[0] for m in msgs)
             if p == "/api/panic":
@@ -940,7 +983,7 @@ def make_handler(app: App, token: str):
                         return f"Sold {coin}: {t['pnl']:+,.2f} USDT ({t['pnl_pct']:+.1%})."
                     if a == "reset":
                         M.save_paper(M.load_paper(Path("/nonexistent/x.json")))
-                        return "Your paper wallet starts again with 1,000 pretend USDT."
+                        return "✓ Your simulated wallet starts again with 1,000 virtual USDT."
                 raise ValueError("Unknown action.")
             if p == "/api/deposit":
                 lt = app.live
@@ -1114,7 +1157,7 @@ def make_handler(app: App, token: str):
                 from .paper import PaperAccount
                 app.paper = PaperAccount("default", offline=app.offline, reset=True)
                 app.tick(force=True)
-                return "New paper account started with your current settings."
+                return "✓ New simulated account started with your current settings."
             if p == "/api/research":
                 if app.research_state == "running":
                     return "Already running."

@@ -47,7 +47,7 @@ Everything is done by clicking:
   plus a **market light** (calm / trending / wild).
 - **Balance and P&L**, a chart, and **trades** with a risk rating on each one.
 - **Today's risk vs your limit**, in money and percent.
-- **Controls:** mode (safe → extreme), coins, max money, daily max loss,
+- **Controls:** risk profile (Conservative → Maximum Growth), coins, max money, daily max loss,
   profit target, pause / resume, and the **real-money switch**.
 - **Calendar** of green and red days.
 - **Top traders** (live from Hyperliquid's public leaderboard): profiles,
@@ -98,7 +98,7 @@ one-line explanation above it. Or change things with `set`:
 
 | Setting | Example command | What it does |
 |---|---|---|
-| `mode` | `set mode safe` | Risk level: safe, balanced, aggressive, extreme |
+| `mode` | `set mode standard` | Risk profile: Conservative, Standard, Growth, Maximum Growth |
 | `coins` | `set coins BTC ETH SOL` | Which coins to trade |
 | `max_money` | `set max_money 500` | The most money the bot may use |
 | `daily_max_loss` | `set daily_max_loss 3` | Lose 3% today, and the bot closes everything until tomorrow |
@@ -143,26 +143,30 @@ up to 3% or up to 3x; HIGH = up to 5% or up to 5x; VERY HIGH = more.
 Now you get a message when the bot opens/closes a trade, hits a stop, reaches
 the daily limit or target, or trips the kill switch. Commands: `/status`,
 `/risk`, `/settings`, `/pause`, `/resume`, `/set daily_max_loss 3`,
-`/set profit_target 2`, `/set mode safe`, `/help`. Only your chat id is
+`/set profit_target 2`, `/set mode standard`, `/help`. Only your chat id is
 obeyed. Keep the token secret. The paper trader has to be running (computer
 on) for Telegram to work.
 
 Other options: `--exchange bybit` (where to read live prices), `--name test2`
 (a second paper account), `--offline` (use downloaded history only).
 
-## 6. Risk levels
+## 6. Risk profiles
 
 | Profile | Market | Shorts? | Max leverage | Risk per trade | Daily loss limit | Kill switch |
 |---|---|---|---|---|---|---|
-| **safe** (default) | spot | no | 1x | 2% | 5% | -25% from peak |
-| **balanced** | futures | yes | 2x | 2% | 6% | -30% |
-| **aggressive** | futures | yes | 5x | 5% | 12% | -50% |
-| **extreme** | futures | yes | 10x | 10% | 20% | -60% |
+| **Conservative** (safe, default) | spot | no | 1x | 2% | 5% | -25% from peak |
+| **Standard** (balanced) | futures | yes | 2x | 2% | 6% | -30% |
+| **Growth** (aggressive) | futures | yes | 5x | 5% | 12% | -50% |
+| **Maximum Growth** (extreme) | futures | yes | 10x | 10% | 20% | -60% |
 
 Every profile always has these **safety controls**:
 
 - **Stop loss on every trade.** Position size is set so that hitting the stop
   costs about the "risk per trade" (more if the price jumps past it).
+  Risk per trade is a % of **each coin's share**: with 20 coins, "2% per trade"
+  is 2% of one twentieth of the money, so if every stop hit at once you would
+  lose about 2% of the whole account. The dashboard's risk chip and "Risk right
+  now" panel show this live, in USDT and €.
 - **Daily loss limit.** Lose more than that in a day, and the bot closes
   everything until tomorrow.
 - **Kill switch.** If the account falls that far below its best level, the

@@ -25,7 +25,7 @@ HELP = """Commands:
 /resume - start trading again
 /set daily_max_loss 3 - daily loss limit in %
 /set profit_target 2 - daily profit target in % (0 = off)
-/set mode safe - safe, balanced, aggressive or extreme
+/set mode standard - conservative, standard, growth or maximum growth
 /help - this list"""
 
 

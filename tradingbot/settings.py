@@ -15,7 +15,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .engine import PROFILES, RiskProfile
+from .engine import PROFILE_LABELS, PROFILES, RiskProfile, profile_info, profile_key
 
 SETTINGS_FILE = Path(__file__).resolve().parent.parent / "settings.toml"
 
@@ -27,8 +27,9 @@ MAX_COINS = 40
 
 # name: (default, explanation, kind)
 SETTINGS = {
-    "mode": ("safe", "Risk level: safe, balanced, aggressive or extreme. "
-             "safe = no leverage, no short selling.", "mode"),
+    "mode": ("safe", "Risk profile: conservative, standard, growth or maximum_growth. "
+             "conservative = no leverage, no short selling. (Old names safe, balanced, aggressive "
+             "and extreme still work.)", "mode"),
     "coins": (list(TOP_COINS), "Which coins to trade. Default: the 20 biggest coins. "
               "Add or remove coins in the dashboard's Coins tab.", "coins"),
     "max_money": (1000.0, "The most money the bot may use, in the account currency (USDT, about 1 dollar each). "
@@ -39,23 +40,24 @@ SETTINGS = {
                       "bot closes its trades to lock in the gain and rests until tomorrow. It will NEVER take "
                       "more risk to reach the target. Warning: in tests, targets cut big winning days short "
                       "and lowered total profit.", "pct"),
-    "risk_per_trade": (0.0, "How much of the account one trade may lose if its stop loss is hit, in %. "
-                       "0 = use the mode's normal value.", "pct"),
+    "risk_per_trade": (0.0, "How much of each coin's share one trade may lose if its stop loss is hit, in %. "
+                       "With 20 coins, 2% per trade means about 2% of the whole account if every stop hits "
+                       "at once. 0 = use the profile's normal value.", "pct"),
     "kill_switch": (0.0, "Stop the bot completely if the account falls this many % below its best level. "
-                    "0 = use the mode's normal value.", "pct"),
+                    "0 = use the profile's normal value.", "pct"),
     "basket": (False, "Also trade the experimental memecoin/small-coin basket (true/false). "
                "Tests showed small, unreliable profits there.", "bool"),
     "basket_share": (10.0, "% of max_money given to the basket when basket = true.", "pct"),
     "paused": (False, "true = the bot closes all trades and does nothing until you resume.", "bool"),
     "live_enabled": (False, "REAL-MONEY trading switch. Off by default. Turning it on needs a confirmation.", "live"),
-    "live_testnet": (True, "true = practice on Bybit's testnet (fake money on a real exchange). "
+    "live_testnet": (True, "true = practice on Bybit's testnet (virtual funds on a real exchange). "
                      "Set false only when you are ready for real money.", "bool"),
     "live_practice": ("demo", "Fake-money practice on the exchange: demo = Bybit Demo Trading (inside your normal "
                       "Bybit account), testnet = the separate testnet.bybit.com site.", "practice"),
     "live_exchange": ("bybit", "bybit (global) or bybit_eu (the European site). Must match where you made your API key.", "exchange"),
     "live_close_on_off": (False, "When you switch real-money trading off: true = also close all open trades, "
                           "false = stop opening new ones but leave current trades (with their stop losses).", "bool"),
-    "ai_paper": (True, "true = the V2 AI day-trader practises on paper (fake money) next to the bot. It never "
+    "ai_paper": (True, "true = the V2 AI day-trader practises in simulation (virtual funds) next to the bot. It never "
                  "trades real money; it has to pass the lab's tests first.", "bool"),
     "keep_screen": (False, "true = also keep the screen switched on while the bot runs (uses more battery).", "bool"),
     "keep_awake": (True, "true = the bot keeps your computer from sleeping while it runs (it can't stop sleep "
@@ -105,6 +107,8 @@ def load(path: Path = SETTINGS_FILE) -> dict:
                 pass
             return s
         s.update({k: v for k, v in found.items() if k in SETTINGS})
+    # Accept the profile names shown in the app ("growth", "Maximum Growth") as well as the old keys.
+    s["mode"] = profile_key(s["mode"]) if profile_key(s["mode"]) in PROFILES else SETTINGS["mode"][0]
     return s
 
 
@@ -191,9 +195,10 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = Fals
         if v not in ("demo", "testnet"):
             raise ValueError("live_practice must be demo or testnet")
     elif kind == "mode":
-        v = vals[0].lower()
+        v = profile_key("_".join(vals))
         if v not in PROFILES:
-            raise ValueError(f"mode must be one of: {', '.join(PROFILES)}")
+            raise ValueError("risk profile must be one of: "
+                             + ", ".join(PROFILE_LABELS[k] for k in PROFILES))
     elif kind == "coins":
         v = [x.upper().replace("USDT", "").strip(",") for x in vals if x.strip(",")]
         if not v:
@@ -222,6 +227,21 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = Fals
     return f"OK: {name} = {_toml_value(v)}. {SETTINGS[name][1]}"
 
 
+def apply_profile(name: str, path: Path = SETTINGS_FILE) -> str:
+    """Switch risk profile and take its daily loss cap, so the profile is
+    exactly what it says. Clears per-trade risk and kill-switch overrides."""
+    key = profile_key(name)
+    if key not in PROFILES:
+        raise ValueError("risk profile must be one of: " + ", ".join(PROFILE_LABELS[k] for k in PROFILES))
+    info = profile_info(key)
+    s = load(path)
+    s.update(mode=key, daily_max_loss=round(info["daily_loss_limit"] * 100, 2),
+             risk_per_trade=0.0, kill_switch=0.0)
+    save(s, path)
+    return (f"Risk profile set to {info['label']}: {info['lines']['Leverage'].lower()}, "
+            f"daily loss cap {info['daily_loss_limit']:.0%}; applies to all coins from the next check")
+
+
 def profile_from(s: dict) -> RiskProfile:
     """The risk profile the bot actually uses, after your settings."""
     p = PROFILES[s["mode"]]
@@ -245,9 +265,9 @@ def explain(s: dict | None = None) -> str:
             shown = _toml_value(s[k])
         out.append(f"  {k} = {shown}")
         out.append(f"      {text}")
-    out += ["", f"In practice, mode '{prof.name}' means: "
+    out += ["", f"In practice, the {PROFILE_LABELS.get(prof.name, prof.name)} profile means: "
             f"{'futures' if prof.market == 'futures' else 'spot'}, "
             f"{'can short' if prof.allow_short else 'no short selling'}, "
-            f"up to {prof.max_leverage:g}x leverage, risking {prof.risk_per_trade:.1%} per trade, "
+            f"up to {prof.max_leverage:g}x leverage, risking {prof.risk_per_trade:.1%} of each coin's share per trade, "
             f"daily loss limit {prof.daily_loss_limit:.1%}, kill switch at -{prof.kill_switch_dd:.0%}."]
     return "\n".join(out)

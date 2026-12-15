@@ -86,7 +86,7 @@ def paper_buy(coin: str, usdt: float, stop_pct: float | None = None, price_fn=No
     if usdt <= 0:
         raise ValueError("Enter an amount above 0.")
     if usdt > w["cash"] + 1e-9:
-        raise ValueError(f"You only have {w['cash']:,.2f} pretend USDT free.")
+        raise ValueError(f"You only have {w['cash']:,.2f} virtual USDT free.")
     px = price_fn(coin)
     qty = usdt * (1 - FEE) / px
     h = w["holdings"].get(coin)
@@ -101,7 +101,7 @@ def paper_buy(coin: str, usdt: float, stop_pct: float | None = None, price_fn=No
         h["stop"] = px * (1 - float(stop_pct) / 100)
     w["cash"] -= usdt
     save_paper(w, path)
-    return f"Bought {qty:.6g} {coin} at {px:,.6g} (pretend money)."
+    return f"Bought {qty:.6g} {coin} at {px:,.6g} (simulated)."
 
 
 def paper_sell(coin: str, fraction: float = 1.0, price_fn=None, reason="You sold",
@@ -111,7 +111,7 @@ def paper_sell(coin: str, fraction: float = 1.0, price_fn=None, reason="You sold
     w = load_paper(path)
     h = w["holdings"].get(coin)
     if not h:
-        raise ValueError(f"You don't hold any {coin} in your paper wallet.")
+        raise ValueError(f"You don't hold any {coin} in your simulated wallet.")
     fraction = min(1.0, max(0.0, float(fraction)))
     px = price_fn(coin)
     qty = h["qty"] * fraction

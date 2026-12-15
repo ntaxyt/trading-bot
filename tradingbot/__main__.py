@@ -51,14 +51,14 @@ def main(argv=None):
     b = sub.add_parser("basket", help="memecoin / small-coin basket signals right now (experimental)")
     b.add_argument("--offline", action="store_true")
 
-    p = sub.add_parser("paper", help="paper trade (pretend money, real prices)")
-    p.add_argument("--name", default="default", help="name of this paper account")
+    p = sub.add_parser("paper", help="simulated trading (virtual funds, live prices)")
+    p.add_argument("--name", default="default", help="name of this simulated account")
     p.add_argument("--exchange", default="binance")
     p.add_argument("--once", action="store_true", help="update once and exit")
     p.add_argument("--offline", action="store_true", help="demo using downloaded history only")
-    p.add_argument("--reset", action="store_true", help="start a fresh paper account with your current settings")
+    p.add_argument("--reset", action="store_true", help="start a fresh simulated account with your current settings")
 
-    k = sub.add_parser("risk", help="risk report for your paper account")
+    k = sub.add_parser("risk", help="risk report for your simulated account")
     k.add_argument("--name", default="default")
     k.add_argument("--offline", action="store_true")
 
@@ -136,7 +136,10 @@ def main(argv=None):
         print(S.explain())
     elif args.cmd == "set":
         try:
-            print(S.set_value(args.name, args.value))
+            if S.ALIASES.get(args.name.lower(), args.name.lower()) == "mode":
+                print(S.apply_profile("_".join(args.value) if isinstance(args.value, list) else args.value))
+            else:
+                print(S.set_value(args.name, args.value))
         except ValueError as exc:
             print(f"Not changed: {exc}")
             return 1
