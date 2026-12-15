@@ -2,7 +2,8 @@
 
 Writing: the new content goes to a temp file first and is swapped in, and the previous good copy
 is kept as `<name>.bak`. So a crash, power cut or full disk can never leave a half-written file.
-Reading: if the file is damaged, the `.bak` copy is used; the damaged file is set aside as
+Reading: if the file is damaged, the `.bak` copy is used (and if that is damaged too, the newest
+of the daily snapshots in `.snapshots/`, kept for a week); the damaged file is set aside as
 `<name>.damaged` so nothing is lost and the bot keeps running.
 """
 from __future__ import annotations
@@ -11,10 +12,35 @@ import json
 import os
 import shutil
 import threading
+import time
 from pathlib import Path
 
 _LOCK = threading.Lock()
 _REPAIRS: list[str] = []  # human-readable notes about files that had to be repaired
+
+
+SNAP_KEEP = 7
+
+
+def note(text: str) -> None:
+    """Record a repair done somewhere else (for example the settings file), to show it to you."""
+    _REPAIRS.append(text)
+
+
+def _snapshot(path: Path) -> None:
+    """Once a day, keep a copy of the last good version (a week of them)."""
+    d = path.parent / ".snapshots"
+    snap = d / f"{path.name}.{time.strftime('%Y%m%d')}"
+    if snap.exists():
+        return
+    d.mkdir(exist_ok=True)
+    shutil.copyfile(path, snap)
+    for old in sorted(d.glob(f"{path.name}.*"))[:-SNAP_KEEP]:
+        old.unlink(missing_ok=True)
+
+
+def _snapshots(path: Path) -> list[Path]:
+    return sorted((path.parent / ".snapshots").glob(f"{path.name}.*"), reverse=True)
 
 
 def repairs(clear: bool = False) -> list[str]:
@@ -40,6 +66,7 @@ def write_json(path: Path, obj, *, indent: int | None = 1, default=None) -> None
             try:  # keep the last good copy (only if it still parses)
                 json.loads(path.read_text(encoding="utf-8"))
                 shutil.copyfile(path, path.with_name(path.name + ".bak"))
+                _snapshot(path)
             except (OSError, ValueError):
                 pass
         os.replace(tmp, path)
@@ -54,14 +81,14 @@ def read_json(path: Path, default=None):
     path = Path(path)
     if not path.exists():
         bak = path.with_name(path.name + ".bak")
-        if not bak.exists():
+        if not bak.exists() and not _snapshots(path):
             return default
     try:
         return _try(path)
     except (OSError, ValueError):
         pass
     bak = path.with_name(path.name + ".bak")
-    note = f"{path.name} was damaged"
+    note = f"{path.name} was {'damaged' if path.exists() else 'missing'}"
     try:
         if path.exists():
             shutil.copyfile(path, path.with_name(path.name + ".damaged"))
@@ -77,5 +104,17 @@ def read_json(path: Path, default=None):
             pass
         return data
     except (OSError, ValueError):
-        _REPAIRS.append(note + " and had no backup, so it was reset (the damaged copy was kept).")
-        return default
+        pass
+    for snap in _snapshots(path):
+        try:
+            data = _try(snap)
+        except (OSError, ValueError):
+            continue
+        _REPAIRS.append(note + f" and was restored from the saved copy of {snap.name.rsplit('.', 1)[1]}.")
+        try:
+            write_json(path, data)
+        except OSError:
+            pass
+        return data
+    _REPAIRS.append(note + " and had no backup, so it was reset (the damaged copy was kept).")
+    return default

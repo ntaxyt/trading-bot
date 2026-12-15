@@ -79,7 +79,10 @@ def main(argv=None):
 
     if args.cmd == "start":
         from .app import serve
-        serve(offline=args.offline, open_browser=not args.no_browser)
+        import os
+        from .app import PORT
+        serve(offline=args.offline, open_browser=not args.no_browser,
+              port=int(os.environ.get("TRADINGBOT_PORT") or PORT))  # the supervisor's port (tests use a spare one)
     elif args.cmd == "research":
         from pathlib import Path
 

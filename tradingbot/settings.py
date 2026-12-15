@@ -98,8 +98,12 @@ def load(path: Path = SETTINGS_FILE) -> dict:
                 shutil.copyfile(path, path.with_name(path.name + ".damaged"))
             except OSError:
                 pass
+            from . import safeio
             if not any(k in SETTINGS for k in found) and restore_latest_backup(path):
+                safeio.note("settings.toml was damaged and was restored from its daily backup.")
                 return load(path)  # nothing readable survived: go back to the last daily backup
+            safeio.note("settings.toml was damaged; every readable setting was kept and the rest went back "
+                        "to defaults (real-money trading stays off unless it was clearly on).")
             s.update({k: v for k, v in found.items() if k in SETTINGS})
             try:
                 save(s, path)
