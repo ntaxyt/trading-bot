@@ -1067,6 +1067,11 @@ def make_handler(app: App, token: str):
                     st = U.check(force=True)
                     return st["error"] or ("Update available: version " + st["latest"] if st["available"]
                                            else "Key saved. You're on the latest version.")
+                if a == "auto":
+                    on = bool(b.get("on"))
+                    U.set_auto(on)
+                    return ("✓ Auto-updates on: new versions install by themselves, never in the 10 minutes after a 4-hour candle closes."
+                            if on else "✓ Auto-updates off: you'll see an \"Update available\" button instead.")
                 if a == "check":
                     st = U.check(force=True)
                     return st["error"] or ("Version " + st["latest"] + " is ready." if st["available"]
@@ -1442,9 +1447,25 @@ def serve(offline=False, open_browser=True, port=PORT):
     supervised = os.environ.get("TRADINGBOT_SUPERVISED") == "1"
     def _update_checks():
         time.sleep(20)
+        last_check = 0.0
         while True:
-            _quiet(U.check, True)
-            time.sleep(3 * 3600)
+            if time.time() - last_check > 3 * 3600:
+                _quiet(U.check, True)
+                last_check = time.time()
+            try:
+                new = U.auto_tick()
+            except Exception as exc:  # noqa: BLE001
+                new = None
+                app.notify(f"✕ Auto-update didn't work: {U.friendly_error(str(exc))[:150]} The bot keeps running on the current version.")
+                last_check = 0.0
+                time.sleep(3 * 3600)
+            if new:
+                lab = U.status().get("latest_label") or f"build {new}"
+                app.notify(f"✓ Auto-update: installed {lab}. Restarting the bot (about 10 seconds). "
+                           "If the new version has a problem, the old one comes back by itself.")
+                time.sleep(3)
+                U.restart()
+            time.sleep(15 * 60)
     threading.Thread(target=_update_checks, daemon=True).start()
     if R.enabled():
         threading.Thread(target=lambda: _quiet(R.start_serve, port), daemon=True).start()
