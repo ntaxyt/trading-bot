@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlparse
 import pandas as pd
 
 from . import safeio
+from . import selfheal as SH
 from . import __label__, __version__
 from . import achievements as A
 from . import copytrade, feeds
@@ -31,6 +32,7 @@ from . import updater as U
 from . import manual as M
 from . import settings as S
 from .engine import profile_info
+from .tune import load_tuned
 from .indicators import bot_activity, market_regime
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,7 +88,10 @@ class App:
         except Exception as exc:  # noqa: BLE001
             print(f"(journal backfill: {exc})")
         self.paper = PaperAccount("default", offline=offline)
-        self.live = LiveTrader(notify=self.notify)
+        self.live = LiveTrader(notify=self.notify, hold=True)  # no new real trades until the health check passes
+        self.hb = SH.Heartbeat()
+        self.phone_state: dict = {}
+        self.gate = {"ok": False, "text": "Starting up..."}
         self.copier = copytrade.Copier(self.live)
         from .aitrader import AIPaper
         self.ai = AIPaper(offline=offline)
@@ -147,7 +152,9 @@ class App:
                     self.data = {"state": "error", "text": str(exc)[:300], "retry_in": wait}
                     self.notify(f"Couldn't update prices: {str(exc)[:200]}")
                     traceback.print_exc()
+            self.check_safety_gate()
             self.refresh_achievements()
+        self.announce()
         self.manual_tick()
         try:
             s = S.load()
@@ -155,6 +162,62 @@ class App:
                 self.ai.step_async(s["coins"])
         except Exception as exc:  # noqa: BLE001
             print(f"(AI paper trader: {exc})")
+
+    def safety_gate(self) -> tuple[bool, str]:
+        """Must pass before real-money trading may open NEW trades after the app starts."""
+        s = S.load()
+        if not s["live_enabled"]:
+            return False, "Real-money trading is off."
+        if self.live.broker is None:
+            return False, "Waiting for the exchange connection."
+        if not self.live.stops_checked:
+            return False, "Confirming open trades' stop losses on the exchange."
+        if (self.data or {}).get("state") != "ok":
+            return False, "Waiting for live prices."
+        free = SH.disk_free(ROOT)
+        if 0 <= free < 200 * 1024 ** 2:
+            return False, "The disk is almost full: no new real trades until there's space."
+        return True, "All checks passed."
+
+    def check_safety_gate(self):
+        ok, why = self.safety_gate()
+        self.gate = {"ok": ok, "text": why}
+        if ok and self.live.hold:
+            self.live.release_hold()
+            try:
+                self.live.on_candle()  # the trade the hold may have skipped
+            except Exception as exc:  # noqa: BLE001
+                self.notify(f"Live trade after the safety check failed: {exc}")
+
+    @staticmethod
+    def drain_repairs():
+        for note in safeio.repairs(clear=True):  # damaged files fixed by safeio / settings
+            SH.log(note, ok="no backup" not in note)
+
+    def announce(self):
+        """Show repairs (also ones done while the app was down) as a toast, in Activity and on Telegram."""
+        self.drain_repairs()
+        try:
+            for ev in SH.unannounced(ROOT):
+                self.notify(("✓ " if ev.get("ok") else "✕ ") + ev["text"])
+        except Exception:  # noqa: BLE001
+            pass
+
+    def maintenance(self, port=PORT):
+        """Every few minutes: logs, disk space and the phone link."""
+        time.sleep(60)
+        while True:
+            for step in (SH.rotate_logs, SH.free_space):
+                try:
+                    step(ROOT)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"(self-repair {step.__name__}: {exc})")
+            try:
+                SH.phone_link_check(self.phone_state, R.enabled, R.tailscale_state,
+                                    lambda: R.serving(port), lambda: R.start_serve(port))
+            except Exception as exc:  # noqa: BLE001
+                print(f"(phone link check: {exc})")
+            time.sleep(300)
 
     def manual_tick(self):
         """Your own paper trades: stop losses and the value history (every 5 minutes)."""
@@ -219,6 +282,7 @@ class App:
         self.refresh_power()
         while True:
             self.tick()
+            self.hb.beat()
             time.sleep(20)
             away = sw.check()
             if away:
@@ -531,7 +595,9 @@ class App:
                 "server_time": time.time(),
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
-                "profiles": {k: profile_info(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live)}
+                "profiles": {k: profile_info(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live),
+                "tune": {**load_tuned(), "running": getattr(self, "_tuning", False),
+                         "progress": getattr(self, "_tune_msg", "")}}
 
     def risk_now(self, s: dict, acct: dict, live: dict) -> dict:
         """What is at risk right now, for the top-bar chip and the risk panel.
@@ -572,19 +638,48 @@ class App:
 
     def health(self) -> dict:
         """Plain-English self-check shown on the Bot status page."""
-        for note in safeio.repairs(clear=True):
-            self.notify("Self-repair: " + note)
-            self._repairs = (getattr(self, "_repairs", []) + [note])[-5:]
+        self.drain_repairs()
         bdir = S.SETTINGS_FILE.with_name("settings_backups")
         up = U.status()
+        now = time.time()
+        if now - getattr(self, "_wd_at", 0) > 60:
+            self._wd, self._wd_at = SH.watchdog_status(), now
+        wd = self._wd
+        free = SH.disk_free(ROOT)
+        logs_mb = sum(f.stat().st_size for f in (ROOT / "logs").glob("*.log*")) / 1024 ** 2 if (ROOT / "logs").exists() else 0
+        live_on = S.load()["live_enabled"]
+        pend = SH.pending_update(ROOT)
         items = [
+            {"name": "Watchdog", "ok": wd["on"], "key": "watchdog", "on": wd["on"], "supported": wd["supported"],
+             "text": "On: restarts the bot after a crash or freeze, and starts it when you log in" if wd["on"]
+             else "Off: turn it on so the bot restarts by itself if anything goes wrong"},
+            {"name": "Real-money safety", "ok": (not self.live.hold) or not live_on,
+             "text": ("Real-money trading is off" if not live_on else
+                      "Checks passed. Open trades have their stop losses on the exchange" if not self.live.hold else
+                      "Holding new real trades: " + self.gate["text"])},
+            {"name": "Disk space", "ok": free < 0 or free > 2 * 1024 ** 3,
+             "text": f"{free / 1024 ** 3:.1f} GB free, logs {logs_mb:.1f} MB (rotated automatically)" if free >= 0 else "Unknown"},
             {"name": "Settings file", "ok": S.SETTINGS_FILE.exists(),
              "text": f"{len(list(bdir.glob('settings-*.toml'))) if bdir.exists() else 0} daily backups kept"},
             {"name": "Update check", "ok": not up.get("error"), "text": up.get("error") or "Working"},
             {"name": "Prices", "ok": (self.data or {}).get("state") == "ok", "text": (self.data or {}).get("text", "")[:120]},
             {"name": "AI practice", "ok": self.ai.state in ("ok", "idle", "working"), "text": self.ai.error or self.ai.state},
         ]
-        return {"items": items, "repairs": getattr(self, "_repairs", [])}
+        if live_on:
+            items.insert(2, {"name": "Exchange link", "ok": self.live.net_fails == 0 and self.live.broker is not None,
+                             "text": self.live.status_msg[:120]})
+        if R.enabled():
+            last = self.phone_state.get("last")
+            items.append({"name": "Phone link", "ok": last != "down",
+                          "text": {"down": "Down: open the Tailscale app; it reconnects by itself",
+                                   "fixed": "Had dropped; reconnected"}.get(last, "Working")})
+        if pend:
+            items.append({"name": "New version", "ok": True, "text": f"Version {pend.get('to')} is being checked"})
+        elif up.get("rolled_back"):
+            items.append({"name": "New version", "ok": True,
+                          "text": f"Version {up['rolled_back']} failed its check and was undone; waiting for a fixed one"})
+        reps = [("✓ " if e.get("ok") else "✕ ") + e.get("t", "")[5:16] + " " + e["text"] for e in SH.recent(8, ROOT)]
+        return {"items": items, "repairs": reps}
 
     def calendar(self):
         out = {}
@@ -874,6 +969,22 @@ def make_handler(app: App, token: str):
                          if k not in skip]
                 app.tick(force=True)
                 return " ".join(m.split(".")[0] for m in msgs)
+            if p == "/api/tune":
+                if getattr(app, "_tuning", False):
+                    return "The auto-tuner is already running. Results in about an hour."
+                def _run():
+                    from .tune import tune
+                    app._tuning = True
+                    try:
+                        out = tune(log=lambda m: setattr(app, "_tune_msg", m))
+                        n = sum(v["accepted"] for v in out["profiles"].values())
+                        app.notify(f"✓ Auto-tune finished: better settings found for {n} of 4 risk profiles.")
+                    except Exception as exc:  # noqa: BLE001
+                        app.notify(f"✕ Auto-tune failed: {str(exc)[:150]}")
+                    finally:
+                        app._tuning = False
+                threading.Thread(target=_run, daemon=True).start()
+                return "✓ Auto-tune started. It tests 54 settings per profile on 8 coins; results in about an hour."
             if p == "/api/panic":
                 # one tap: close real trades, switch real money off, pause the bot
                 S.set_value("live_close_on_off", "true")
@@ -913,7 +1024,11 @@ def make_handler(app: App, token: str):
             if p == "/api/resume":
                 S.set_value("paused", "false"); app.tick(force=True)
                 return "Bot resumed. It checks the market every 4 hours."
+            if p == "/api/watchdog":
+                return SH.watchdog_install(ROOT) if b.get("on") else SH.watchdog_remove(ROOT)
             if p == "/api/quit":
+                SH.request_stop(ROOT)  # the supervisor must not start it again until you open it
+                SH.mark_clean(ROOT)
                 try:
                     app.paper.save()
                 except Exception:  # noqa: BLE001
@@ -1294,10 +1409,37 @@ def serve(offline=False, open_browser=True, port=PORT):
         probe.server_close()
     except OSError:
         if not replace_old_server(port):
-            print(f"The bot is already running (version {__version__}). Opening the dashboard: {url}")
-            if open_browser:
-                webbrowser.open(url)
-            return
+            if SH.hello(port, timeout=8):
+                print(f"The bot is already running (version {__version__}). Opening the dashboard: {url}")
+                if open_browser:
+                    webbrowser.open(url)
+                return
+            pid = SH.port_owner(port)
+            if pid and pid != os.getpid() and SH.is_bot_process(pid) and SH.stop_pid(pid):
+                SH.log("An old copy of the bot was frozen and holding the dashboard. Stopped it and started fresh.")
+            if not _port_free(port):
+                alt = next((p for p in range(port + 1, port + 11) if _port_free(p)), None)
+                if alt is None:
+                    print(f"Port {port} is busy and no spare port was found. Close other programs and start again.")
+                    return
+                SH.log(f"Port {port} is used by another program, so the dashboard opens on port {alt} for now.",
+                       ok=False)
+                port, url = alt, f"http://127.0.0.1:{alt}/"
+    prev = SH.mark_start(ROOT, version=__version__)
+    if prev and not (os.environ.get("TRADINGBOT_SUPERVISED") and os.environ.get("TRADINGBOT_RESTARTED")):
+        SH.log(f"The bot stopped unexpectedly last time (started {prev.get('started', '?')}). It's running again; "
+               "real-money trading waits for its health check before any new trade.")
+    import atexit
+    atexit.register(SH.mark_clean, ROOT)
+
+    def _bye(*_):
+        SH.mark_clean(ROOT)
+        os._exit(0)
+    try:
+        signal.signal(signal.SIGTERM, _bye)
+    except (ValueError, OSError):
+        pass
+    supervised = os.environ.get("TRADINGBOT_SUPERVISED") == "1"
     def _update_checks():
         time.sleep(20)
         while True:
@@ -1314,6 +1456,26 @@ def serve(offline=False, open_browser=True, port=PORT):
         print(f"Keeping this computer awake while the bot runs ({st['method']}).")
     threading.Thread(target=KA.ping_loop, args=(lambda: S.load().get("watchdog_url", ""),), daemon=True).start()
     threading.Thread(target=app.loop, daemon=True).start()
+    threading.Thread(target=app.maintenance, args=(port,), daemon=True).start()
+    exit_fn = os._exit if supervised else (lambda code: SH.log(
+        "The bot's main loop froze. Turn on the Watchdog (Health check) so it restarts by itself.", ok=False))
+    threading.Thread(target=SH.hang_guard, args=(app.hb,), kwargs={"exit_fn": exit_fn, "root": ROOT},
+                     daemon=True).start()
+
+    def _confirm_update(limit=600):
+        if not SH.pending_update(ROOT):
+            return
+        end = time.time() + limit
+        while time.time() < end:
+            time.sleep(5)
+            if app.hb.count >= 1 and SH.hello(port, 10):
+                SH.confirm_update(ROOT)
+                return
+        SH.log("The new version didn't pass its health check within 10 minutes.", ok=False)
+        if supervised:  # the supervisor puts the previous version back after a second try
+            SH.mark_clean(ROOT)
+            os._exit(SH.UNCONFIRMED_CODE)
+    threading.Thread(target=_confirm_update, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app, token))
     print(f"\nDashboard: {url}\nLeave this window open while the bot runs. Close it to stop the bot.\n")
     if open_browser:

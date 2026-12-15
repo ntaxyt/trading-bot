@@ -63,6 +63,7 @@ def main(argv=None):
     k.add_argument("--offline", action="store_true")
 
     sub.add_parser("settings", help="show your settings explained")
+    sub.add_parser("tune", help="auto-tune every risk profile on past prices (takes about an hour)")
     st = sub.add_parser("set", help="change a setting")
     st.add_argument("name")
     st.add_argument("value", nargs="+")
@@ -79,7 +80,10 @@ def main(argv=None):
 
     if args.cmd == "start":
         from .app import serve
-        serve(offline=args.offline, open_browser=not args.no_browser)
+        import os
+        from .app import PORT
+        serve(offline=args.offline, open_browser=not args.no_browser,
+              port=int(os.environ.get("TRADINGBOT_PORT") or PORT))  # the supervisor's port (tests use a spare one)
     elif args.cmd == "research":
         from pathlib import Path
 
@@ -132,6 +136,9 @@ def main(argv=None):
         acct = PaperAccount(args.name, offline=args.offline)
         rep = acct.update()
         print(rep[rep.find("TRADE RISK"):])
+    elif args.cmd == "tune":
+        from .tune import tune
+        tune()
     elif args.cmd == "settings":
         print(S.explain())
     elif args.cmd == "set":

@@ -1,0 +1,156 @@
+{
+ "made": "2026-12-15T14:02+00:00",
+ "coins": [
+  "BTCUSDT",
+  "ETHUSDT",
+  "BNBUSDT",
+  "SOLUSDT",
+  "XRPUSDT",
+  "DOGEUSDT",
+  "ADAUSDT",
+  "LINKUSDT"
+ ],
+ "holdout_days": 365,
+ "profiles": {
+  "safe": {
+   "label": "Conservative",
+   "accepted": false,
+   "current": {
+    "stop_vol_mult": 2.5,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "best": {
+    "stop_vol_mult": 1.5,
+    "rebalance_band": 0.5,
+    "min_signal": 0.0
+   },
+   "use": {
+    "stop_vol_mult": 2.5,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "holdout": {
+    "coins_better": 4,
+    "coins": 8,
+    "before": {
+     "avg_return": 0.0006956782539539741,
+     "median_max_drop": -0.05288504147719608
+    },
+    "after": {
+     "avg_return": -0.0025089268884969512,
+     "median_max_drop": -0.07357136834289357
+    }
+   },
+   "train_score": {
+    "before": 1.311,
+    "after": 1.336
+   }
+  },
+  "balanced": {
+   "label": "Standard",
+   "accepted": true,
+   "current": {
+    "stop_vol_mult": 2.0,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "best": {
+    "stop_vol_mult": 2.0,
+    "rebalance_band": 0.5,
+    "min_signal": 0.0
+   },
+   "use": {
+    "stop_vol_mult": 2.0,
+    "rebalance_band": 0.5,
+    "min_signal": 0.0
+   },
+   "holdout": {
+    "coins_better": 7,
+    "coins": 8,
+    "before": {
+     "avg_return": 0.09219368498526379,
+     "median_max_drop": -0.12441982249317163
+    },
+    "after": {
+     "avg_return": 0.12904458600129143,
+     "median_max_drop": -0.0921931716491931
+    }
+   },
+   "train_score": {
+    "before": 0.715,
+    "after": 0.781
+   }
+  },
+  "aggressive": {
+   "label": "Growth",
+   "accepted": true,
+   "current": {
+    "stop_vol_mult": 1.5,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "best": {
+    "stop_vol_mult": 2.5,
+    "rebalance_band": 0.5,
+    "min_signal": 0.0
+   },
+   "use": {
+    "stop_vol_mult": 2.5,
+    "rebalance_band": 0.5,
+    "min_signal": 0.0
+   },
+   "holdout": {
+    "coins_better": 7,
+    "coins": 8,
+    "before": {
+     "avg_return": 0.22293128614360133,
+     "median_max_drop": -0.34831274713553584
+    },
+    "after": {
+     "avg_return": 0.19521066255227698,
+     "median_max_drop": -0.19579973136591133
+    }
+   },
+   "train_score": {
+    "before": 0.797,
+    "after": 0.863
+   }
+  },
+  "extreme": {
+   "label": "Maximum Growth",
+   "accepted": true,
+   "current": {
+    "stop_vol_mult": 1.5,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "best": {
+    "stop_vol_mult": 3.5,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "use": {
+    "stop_vol_mult": 3.5,
+    "rebalance_band": 0.3,
+    "min_signal": 0.0
+   },
+   "holdout": {
+    "coins_better": 8,
+    "coins": 8,
+    "before": {
+     "avg_return": -0.028643307059819795,
+     "median_max_drop": -0.5689175056812408
+    },
+    "after": {
+     "avg_return": 0.2650575129191965,
+     "median_max_drop": -0.32209124383555515
+    }
+   },
+   "train_score": {
+    "before": 0.292,
+    "after": 0.74
+   }
+  }
+ }
+}

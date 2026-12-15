@@ -45,6 +45,9 @@ SETTINGS = {
                        "at once. 0 = use the profile's normal value.", "pct"),
     "kill_switch": (0.0, "Stop the bot completely if the account falls this many % below its best level. "
                     "0 = use the profile's normal value.", "pct"),
+    "auto_tune": (True, "true = use the auto-tuner's settings (stop width, resizing, weak-signal filter) for "
+                  "your risk profile, but only ones that beat the current settings on a year of data they "
+                  "never saw. Never changes risk per trade, leverage or the daily loss cap.", "bool"),
     "basket": (False, "Also trade the experimental memecoin/small-coin basket (true/false). "
                "Tests showed small, unreliable profits there.", "bool"),
     "basket_share": (10.0, "% of max_money given to the basket when basket = true.", "pct"),
@@ -98,8 +101,12 @@ def load(path: Path = SETTINGS_FILE) -> dict:
                 shutil.copyfile(path, path.with_name(path.name + ".damaged"))
             except OSError:
                 pass
+            from . import safeio
             if not any(k in SETTINGS for k in found) and restore_latest_backup(path):
+                safeio.note("settings.toml was damaged and was restored from its daily backup.")
                 return load(path)  # nothing readable survived: go back to the last daily backup
+            safeio.note("settings.toml was damaged; every readable setting was kept and the rest went back "
+                        "to defaults (real-money trading stays off unless it was clearly on).")
             s.update({k: v for k, v in found.items() if k in SETTINGS})
             try:
                 save(s, path)
@@ -242,9 +249,27 @@ def apply_profile(name: str, path: Path = SETTINGS_FILE) -> str:
             f"daily loss cap {info['daily_loss_limit']:.0%}; applies to all coins from the next check")
 
 
+def tuned_for(s: dict) -> dict | None:
+    """The auto-tuner's accepted settings for this profile, or None."""
+    if not s.get("auto_tune"):
+        return None
+    from .tune import load_tuned
+    t = (load_tuned().get("profiles") or {}).get(profile_key(s["mode"]))
+    return dict(t["use"]) if t and t.get("accepted") else None
+
+
+def signal_filter(s: dict) -> float:
+    t = s["tuned"] if "tuned" in s else tuned_for(s)
+    return float((t or {}).get("min_signal", 0.0))
+
+
 def profile_from(s: dict) -> RiskProfile:
-    """The risk profile the bot actually uses, after your settings."""
-    p = PROFILES[s["mode"]]
+    """The risk profile the bot actually uses, after your settings (and the
+    auto-tuner's accepted settings, passed as s["tuned"] or read now)."""
+    p = PROFILES[profile_key(s["mode"])]
+    t = s["tuned"] if "tuned" in s else tuned_for(s)
+    if t:
+        p = replace(p, stop_vol_mult=t["stop_vol_mult"], rebalance_band=t["rebalance_band"])
     changes = {"daily_loss_limit": s["daily_max_loss"] / 100,
                "daily_profit_target": s["profit_target"] / 100}
     if s["risk_per_trade"] > 0:

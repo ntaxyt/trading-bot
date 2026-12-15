@@ -1178,6 +1178,7 @@ section.rv.in{transition:opacity .8s var(--glide),transform .8s var(--spring),bo
   <div class="row" style="margin-top:12px"><b>Risk profile</b><span class="small muted">applies to every coin from the next check</span></div>
   <div class="profgrid" id="modeSeg"></div>
   <div class="small muted" id="modeHelp" style="margin-top:8px"></div>
+  <div class="rnote" id="tuneBox"></div>
   <div class="row" style="margin-top:12px"><b>Coins</b> <span class="muted small">click to add/remove</span><div class="spacer"></div><button class="small" onclick="openPicker()">Search coins ▾</button></div>
   <div class="coins" id="coinChips"></div>
   <div class="field"><label>Max money</label><input id="f_max_money" type="number" min="10">
@@ -1422,7 +1423,17 @@ function riskHTML(){const k=S.risk;if(!k)return"";const r=k.eur,pc=v=>(v*100).to
    <div><span>Daily loss cap</span><b class="num">${usd(k.daily_cap,r)}</b><p class="rd">-${pc(k.daily_cap_pct)}: the bot closes everything and waits for tomorrow</p></div>
   </div>
   <div class="rnote">With ${k.coins} coins, “${pc(k.per_trade_pct)} risk per trade” means ${pc(k.per_trade_pct)} of <b>each coin's share</b>, not of the whole account. If every stop hit at the same time you would lose about <b>${pc(k.worst_full_pct)} of the whole account</b> (${fmt(k.worst_full)} USDT${r?`, ≈ €${fmt(k.worst_full*r)}`:""}), plus fees.</div></div>`}
-function renderRisk(){const k=S.risk;if(!k)return;const c=$("riskChip");c.className="riskchip r"+(RLVL[k.key]||1);
+function renderTune(){const t=S.tune||{},P=t.profiles||{},on=S.settings.auto_tune,pc=v=>(v>=0?"+":"")+Math.round(v*100)+"%";
+  const rows=Object.keys(RLVL).filter(k=>P[k]).map(k=>{const v=P[k],h=v.holdout,u=v.use;return `<tr><td><b>${esc(v.label)}</b></td><td>${v.accepted?"✓ Tuned":"Kept current"}</td>
+   <td class="num">${pc(h.before.avg_return)} → <b>${pc(h.after.avg_return)}</b></td><td class="num">${pc(h.before.median_max_drop)} → ${pc(h.after.median_max_drop)}</td><td class="num">${h.coins_better}/${h.coins}</td>
+   <td class="small muted">stop ${u.stop_vol_mult}x · resize band ${Math.round(u.rebalance_band*100)}% · ${u.min_signal?"skips signals under "+Math.round(u.min_signal*100)+"%":"no filter"}</td></tr>`}).join("");
+  $("tuneBox").innerHTML=`<div class="row" style="margin:0"><b>Auto-tune</b><span class="small muted">${t.running?"Running… "+esc(t.progress||""):t.made?"Last run "+new Date(t.made).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Not run yet"}</span><div class="spacer"></div>
+   <button class="small" onclick="toggleTune()">${on?"✓ On":"Off"}</button><button class="small" ${t.running?"disabled":""} onclick="runTune()">Re-tune now</button></div>
+   <p class="small muted" style="margin:6px 0">Tests 54 ways of trading each profile on years of prices and keeps only settings that also win on the last 12 months, which the tuner never saw. Risk per trade, leverage and the daily cap are never changed. Past results don't guarantee future ones.</p>
+   ${rows?`<div class="tablewrap"><table><thead><tr><th>Profile</th><th>Result</th><th>Last 12 months</th><th>Worst drop</th><th>Coins better</th><th>Settings in use</th></tr></thead><tbody>${rows}</tbody></table></div>`:""}`}
+async function runTune(){const r=await post("/api/tune",{});toast(r.message,r.ok===false?"bad":"good");refresh()}
+async function toggleTune(){const on=!S.settings.auto_tune;const r=await post("/api/settings",{auto_tune:on?"true":"false"});toast(r.ok===false?r.message:(on?"✓ Auto-tune on: tuned settings apply from the next check.":"✓ Auto-tune off: profiles use their standard settings."),r.ok===false?"bad":"good");refresh()}
+function renderRisk(){renderTune();const k=S.risk;if(!k)return;const c=$("riskChip");c.className="riskchip r"+(RLVL[k.key]||1);
   $("riskChipT").innerHTML=`${esc(k.label)}<span class="rt"> · ${fmt(k.at_risk)} USDT at risk</span>`;
   c.title=`Risk profile: ${k.label}. Worst case now: ${fmt(k.at_risk)} USDT if every open stop hits. Tap for details.`;
   $("riskHint").textContent=`${k.label} profile · ${k.where==="simulated"?"simulated account":k.where==="practice"?"Bybit practice account":"REAL money on Bybit"}`;
@@ -1433,7 +1444,7 @@ function riskSheet(){if(!S||!S.risk)return;modal(`<div class="hdate">Risk</div><
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
 async function post(u,b){let r;try{r=await fetch(u,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){return {ok:false,message:"Couldn't reach the bot. Is it still running?"}}
   try{return await r.json()}catch(e){return {ok:false,message:`The bot answered with an error (${r.status}). Try again, or restart the bot.`}}}
-function toast(t,kind){if(!t)return;kind=kind||(/achievement|unlocked/i.test(t)?"trophy":/fail|error|couldn|can't|not |missing|refus/i.test(t)?"bad":/saved|done|on\b|started|good|updated|loading again/i.test(t)?"good":"info");
+function toast(t,kind){if(!t)return;kind=kind||(/^✕/.test(t)?"bad":/^✓/.test(t)?"good":/achievement|unlocked/i.test(t)?"trophy":/fail|error|couldn|can't|not |missing|refus/i.test(t)?"bad":/saved|done|on\b|started|good|updated|loading again/i.test(t)?"good":"info");
   const d=document.createElement("div");d.className="toast "+kind;
   d.innerHTML=`<span class="ic">${{good:"✓",bad:"✕",trophy:"🏆",info:"i"}[kind]}</span><div>${esc(t)}</div><span class="tbar"></span>`;
   $("toasts").appendChild(d);while($("toasts").children.length>4)$("toasts").firstChild.remove();
@@ -2339,8 +2350,10 @@ function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W
   cv.addEventListener("pointermove",mv);cv.addEventListener("pointerleave",()=>{MK.hover=-1;mkDraw()});addEventListener("resize",()=>{if(page==="market")mkDraw()})})();
 
 function renderHealth(){const H=S&&S.health;if(!H||!$("healthBody"))return;
-  $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span></div>`).join("")+
-   (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:8px">Repaired by itself: ${H.repairs.map(esc).join(" · ")}</div>`:"")}
+  $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span>${i.key==="watchdog"&&i.supported?`<button class="small" onclick="setWatchdog(${!i.on},this)">${i.on?"Turn off":"Turn on"}</button>`:""}</div>`).join("")+
+   (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:10px"><b>Fixed by itself</b>${H.repairs.map(r=>`<div class="${r[0]==="✕"?"neg":"muted"}" style="margin-top:4px">${esc(r)}</div>`).join("")}</div>`:"")}
+async function setWatchdog(on,b){if(!on&&!confirm("Turn the watchdog off? The bot then won't restart by itself after a crash or start when you log in."))return;
+  b.disabled=true;const r=await post("/api/watchdog",{on});toast(r.message||(r.ok===false?"✕ That didn't work.":"✓ Done"),r.ok===false?"bad":"good");await refresh()}
 // ================= V2 AI Lab (desktop + iPhone share this code)
 function panicAsk(){modal(`<h2>Stop everything?</h2><p>This closes any real-money trades, switches real trading OFF and pauses the bot. Practice trades keep their history. You can resume any time.</p><div class="row"><button class="danger" onclick="panicGo(this)">Yes, stop everything</button><button onclick="closeModal()">Cancel</button></div>`)}
 async function panicGo(b){b.disabled=true;b.textContent="Stopping...";const r=await post("/api/panic",{});closeModal();toast(r.message||"Done",r.ok===false?"bad":"good");refresh()}
