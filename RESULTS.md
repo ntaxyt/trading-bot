@@ -1,5 +1,48 @@
 # Results (plain English)
 
+## Risk guard (Dec 2026): what professional risk rules did, tested honestly
+
+Every trade now passes a risk check before any order (simulated or real): stop distance in
+volatility units, distance to liquidation, fees + funding vs. the stop, correlation-adjusted
+"heat" (the loss if every stop hit at once, allowing for coins moving together), market
+(BTC-beta) exposure, drawdown size cuts, a weekly loss cap, a losing-streak cool-down and a
+fractional-Kelly check. Each trade and the whole account get a 0-100 risk score with reasons.
+
+How it was tested: the bot's real trend-team signals, walk-forward (every trade out of sample),
+account split evenly between coins, fees, slippage and funding included. Two coin sets:
+**main** = BTC ETH BNB XRP ADA LTC, Dec 2020 - Nov 2026; **wider** = the same + LINK, DOGE,
+Feb 2022 - Nov 2026. Settings were picked on the years up to Dec 2023 and a rule was kept only
+if it ALSO improved return per unit of drawdown afterwards AND on the other coin set.
+Reproduce: `python scripts/risk_experiment.py final` (writes reports/risk_guard.json).
+
+| Profile | Coins | Before: yearly / worst drop / return per drop | After |
+|---|---|---|---|
+| Conservative | main | +4.8% / -7.6% / 0.63 | same |
+| Standard | main | +5.3% / -13.7% / 0.39 | same |
+| Growth | main | +13.1% / -22.3% / 0.59 | same |
+| **Maximum Growth** | main | +13.1% / -33.8% / 0.39 | **+12.7% / -22.3% / 0.57** |
+| Conservative | wider | +3.4% / -6.3% / 0.54 | same |
+| Standard | wider | +4.9% / -12.5% / 0.39 | same |
+| Growth | wider | +5.0% / -23.8% / 0.21 | same |
+| **Maximum Growth** | wider | +7.8% / -33.3% / 0.23 | **+8.7% / -18.1% / 0.48** |
+
+What survived: a **3% correlation-adjusted heat cap for Maximum Growth**. Crypto coins fall
+together, so 6 longs are close to one big bet; capping the combined loss-at-the-stops cut the
+worst drop by about a third to a half while keeping the yearly return.
+
+What did NOT survive (helped on one coin set, hurt on the other, so it is off): drawdown size
+cuts, weekly loss cap, losing-streak cool-down, beta cap, volatility-burst shrinking, and
+Kelly-based shrinking. Kelly looked great on the main set (Growth worst drop -22% -> -13%) but
+cut Standard's return from +4.9% to +1.2% a year on the wider set. It stays as a warning in
+the reasons, never as something that sizes trades.
+
+Safety backstops that are on everywhere but never triggered at the default numbers: 6% heat
+cap, stop at most half way to liquidation, fees + funding at most 35% of the stop distance.
+They catch edited profiles (up to 20% risk per trade, 10x leverage) and unusual markets.
+
+About "up to 90% a year": no profile came close in these tests. The best yearly result was
+about +13% with a worst drop of 22-34%. Past results don't guarantee future ones.
+
 ## V2 AI day-trader lab (Dec 2026): the honest result
 
 15-minute candles, BTC and ETH, April 2024 to November 2026, machine-learning model retrained every
