@@ -625,16 +625,22 @@ class App:
         rate = getattr(self, "_eur", None)
         if time.time() - getattr(self, "_eur_at", 0) >= 900:
             threading.Thread(target=self.eur_rate, daemon=True).start()
-        full = prof.risk_per_trade * money  # every coin in a trade and every stop hit at once
+        from .riskguard import limits_for
+        cap = limits_for(prof.name).heat_cap
+        # every coin in a trade and every stop hit at once; the risk guard's heat cap (allowing for coins
+        # that move together, roughly 0.9 of the plain sum) keeps it below the profile's own number
+        full_pct = min(prof.risk_per_trade, cap / 0.9) if cap > 0 else prof.risk_per_trade
+        full = full_pct * money
         return {"key": prof.name, "label": S.PROFILE_LABELS.get(prof.name, prof.name), "where": ("practice" if live.get("testnet") else "real") if real else "simulated",
                 "coins": n, "share": share, "balance": bal, "money": money,
                 "per_trade_pct": prof.risk_per_trade, "per_trade": prof.risk_per_trade * share,
                 "per_trade_account_pct": prof.risk_per_trade / n,
                 "open": len(pos), "in_trades": in_trades, "exposure": in_trades / bal if bal > 0 else 0.0,
                 "at_risk": at_risk, "at_risk_pct": at_risk / bal if bal > 0 else 0.0, "no_stop": no_stop,
-                "worst_full": full, "worst_full_pct": prof.risk_per_trade,
+                "worst_full": full, "worst_full_pct": full_pct, "guard_capped": full_pct < prof.risk_per_trade - 1e-9,
                 "daily_cap_pct": prof.daily_loss_limit, "daily_cap": prof.daily_loss_limit * money,
-                "max_leverage": prof.max_leverage, "eur": rate}
+                "max_leverage": prof.max_leverage, "eur": rate,
+                "guard": (live.get("guard") if real else self.paper.status.get("guard")) or {}}
 
     def health(self) -> dict:
         """Plain-English self-check shown on the Bot status page."""

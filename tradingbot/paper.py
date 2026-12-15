@@ -99,6 +99,7 @@ class PaperAccount:
         out, equities, trades, alerts = [], {}, [], []
         self._last_signals, self._frames = {}, {}
         skipped, sources, book = [], {}, []
+        prep = {}
         for coin in coins:
             sym = coin.upper() + "USDT"
             try:
@@ -124,14 +125,18 @@ class PaperAccount:
                 floor = ms.reindex(df.index.union(ms.index)).ffill().reindex(df.index).fillna(0.0)
                 sig = sig.where(sig.abs() >= floor, 0.0)
             sig = _apply_pauses(sig, paused)
-            res = simulate(df, sig, base_prof, schedule=sched)
+            prep[coin] = (sym, df, st_, sig, parts)
+        weight = per_coin / money if money > 0 else 1.0 / len(coins)
+        guarded, ov, feats, lim = self._guard(prep, cur_prof, weight, hist)
+        for coin, (sym, df, st_, sig, parts) in prep.items():
+            res = simulate(df, guarded.get(coin, sig), base_prof, schedule=sched)
             live = res.equity.index >= st_
             eq = res.equity[live] / res.equity[live].iloc[0] * per_coin
             equities[coin] = eq
             out.append(describe_now(sym, df, cur_prof, sig, parts))
             if res.exposure.iloc[-1] == 0 and sig.iloc[-1] != 0:
-                out.append("  (No position right now: a stop loss or safety limit closed the last trade. "
-                           "The bot re-enters when the team signals a fresh trade.)")
+                out.append("  (No position right now: a stop loss, the risk guard or a safety limit closed or "
+                           "blocked the trade. The bot re-enters when the team signals a fresh trade.)")
             trades.append((coin, df, res, eq.iloc[-1]))
             try:
                 from .trades import from_sim
@@ -151,9 +156,13 @@ class PaperAccount:
         if cash:
             out.append(f"No prices yet for: {', '.join(skipped)}. Their {cash:,.0f} USDT stays as cash.")
             equities["cash"] = pd.Series(cash, index=next(iter(equities.values())).index)
+        guard = self._guard_verdicts(prep, trades, equities, cur_prof, len(coins), ov, feats, lim, risks)
         out.append("")
         out.append("TRADE RISK")
-        out += [r.text() for r in risks]
+        out += [r.text() + (f"\n      Risk guard: {guard['coins'][r.coin]['summary']}" if r.coin in guard.get("coins", {}) else "")
+                for r in risks]
+        if guard.get("book"):
+            out.append(f"  Whole account: {guard['book']['summary']}")
         out.append("")
         out.append(account_summary(equities, risks, cur_prof, money))
         if paused[-1][1]:
@@ -165,7 +174,9 @@ class PaperAccount:
         from .risk import account_numbers
         self.status = {"balance": total, "start_money": money, "mode": cur_prof.name,
                        "paused": bool(paused[-1][1]), "limit_days": limit_days,
-                       "positions": [r.__dict__ for r in risks if r.side != "none"],
+                       "positions": [{**r.__dict__, "guard": guard.get("coins", {}).get(r.coin)}
+                                     for r in risks if r.side != "none"],
+                       "guard": guard,
                        "account": account_numbers(equities, risks, cur_prof, money),
                        "updated": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"),
                        "signals": {c: float(v) for c, v in self._last_signals.items()},
@@ -179,6 +190,79 @@ class PaperAccount:
             self.tg.send(a)
         self.last_report = report
         return report
+
+    # ------------------------------------------------------------ risk guard
+    def _guard(self, prep, prof, weight, hist=()):
+        """The risk guard's size multipliers, applied from the day the guard was
+        switched on (older paper history stays exactly as it was traded). Each
+        stretch of time uses the profile that was in force then, so changing the
+        profile never rewrites what the paper account already did."""
+        from . import riskguard as G, riskport as P
+        lim = G.limits_for(prof.name)
+        since = pd.Timestamp(self.st.setdefault("guard_since", pd.Timestamp.now(tz="UTC").floor("4h").isoformat()))
+        if not prep:
+            return {}, None, None, lim
+        try:
+            frames = {c: p[1] for c, p in prep.items()}
+            sigs = {c: p[3] for c, p in prep.items()}
+            feats = P.features(frames, prof)
+            ov = P.overlay(frames, sigs, prof, lim, feats, weight=weight)
+            segs = sorted(hist, key=lambda x: x[0]) or [(since, prof)]
+            mult = ov.mult.copy()
+            cache = {prof: ov.mult}
+            for n, (t, pr) in enumerate(segs):
+                end = segs[n + 1][0] if n + 1 < len(segs) else None
+                if pr not in cache:
+                    cache[pr] = P.overlay(frames, sigs, pr, G.limits_for(pr.name), P.features(frames, pr),
+                                          weight=weight).mult
+                m = (mult.index >= pd.Timestamp(t)) & ((mult.index < pd.Timestamp(end)) if end is not None else True)
+                mult.loc[m] = cache[pr].loc[m].values
+            out = {}
+            for c, (_, df, _, sig, _) in prep.items():
+                m = mult[c].reindex(df.index).fillna(1.0)
+                out[c] = sig * m.where(df.index >= since, 1.0)
+            return out, ov, feats, lim
+        except Exception as exc:  # noqa: BLE001  (the guard can only shrink trades; on a bug, trade as before)
+            print(f"(risk guard skipped this update: {exc})")
+            return {}, None, None, lim
+
+    def _guard_verdicts(self, prep, trades, equities, prof, n_coins, ov, feats, lim, risks=()) -> dict:
+        from . import riskguard as G, riskport as P
+        if ov is None:
+            return {}
+        try:
+            total = pd.concat(equities, axis=1).ffill().sum(axis=1)
+            week = total[total.index < total.index[-1].floor("1D") - pd.Timedelta(days=total.index[-1].weekday())]
+            rs = []
+            for coin, df, res, _ in trades:
+                j = feats.coins.index(coin)
+                rs += list(P.closed_trades(res, pd.Series(feats.sd[:, j], index=feats.index))["r"])
+            book = G.Book(float(total.iloc[-1]), float(total.cummax().iloc[-1]),
+                          float(week.iloc[-1]) if len(week) else float(total.iloc[0]),
+                          kill_switch_dd=prof.kill_switch_dd, stats=G.trade_stats(rs[-lim.kelly_window:]))
+            tot = float(total.iloc[-1])
+            held = {r.coin: (r.at_risk / tot, r.leverage) for r in risks if r.side != "none"} if tot > 0 else {}
+            v = P.verdicts_now({c: p[1] for c, p in prep.items()}, {c: p[3] for c, p in prep.items()}, prof, lim,
+                               n_coins, book, feats, ov, held, weight=(1.0 / n_coins) * (1 - (self.st["fixed"]["basket_share"] / 100 if self.st["fixed"]["basket"] else 0.0)))
+            out = {"coins": {c: x.to_dict() for c, x in v["coins"].items()}, "book": v["book"].to_dict(),
+                   "limits": lim.describe(), "since": self.st.get("guard_since")}
+            self._log_guard(feats.index[-1], v["coins"])
+            return out
+        except Exception as exc:  # noqa: BLE001
+            print(f"(risk guard verdicts skipped: {exc})")
+            return {}
+
+    def _log_guard(self, candle, verdicts):
+        """One line per shrunk or blocked trade per candle: paper/<name>_guard.csv."""
+        if self.st.get("guard_logged") == candle.isoformat():
+            return
+        rows = [{"candle_utc": candle.isoformat(), "coin": c, "action": v.action, "size": round(v.scale, 3),
+                 "score": v.score, "reason": next((t for ok, t in v.reasons if not ok), "")}
+                for c, v in verdicts.items() if v.action != "allow"]
+        if rows:
+            f = PAPER_DIR / f"{self.name}_guard.csv"
+            pd.DataFrame(rows).to_csv(f, mode="a", header=not f.exists(), index=False)
+        self.st["guard_logged"] = candle.isoformat()
 
     def _new_events(self, coin, res, live):
         """Alerts for things that happened since the last update."""
