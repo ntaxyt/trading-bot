@@ -99,9 +99,10 @@ def profile_key(name: str) -> str:
     return PROFILE_ALIASES.get(k, k)
 
 
-def profile_info(key: str) -> dict:
-    """Plain description of one profile, for the dashboard and Telegram."""
-    p = PROFILES[key]
+def profile_info(key: str, p: RiskProfile | None = None) -> dict:
+    """Plain description of one profile, for the dashboard and Telegram.
+    Pass p to describe your edited version of the profile."""
+    p = p or PROFILES[key]
     return {
         "key": key, "label": PROFILE_LABELS[key], "tagline": PROFILE_TAGLINES[key],
         "risk_per_trade": p.risk_per_trade, "max_leverage": p.max_leverage,
