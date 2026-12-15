@@ -19,11 +19,18 @@ from .engine import PROFILES, RiskProfile
 
 SETTINGS_FILE = Path(__file__).resolve().parent.parent / "settings.toml"
 
+# The bot's default coins: the ~20 biggest, most traded coins (all on Bybit). Big liquid coins are where the
+# bot's trend rules worked in tests; small coins were unreliable. Extra coins are added from the Coins tab.
+TOP_COINS = ["BTC", "ETH", "BNB", "SOL", "XRP", "DOGE", "ADA", "AVAX", "LINK", "DOT",
+             "LTC", "TRX", "BCH", "ATOM", "NEAR", "UNI", "AAVE", "APT", "SUI", "ARB"]
+MAX_COINS = 40
+
 # name: (default, explanation, kind)
 SETTINGS = {
     "mode": ("safe", "Risk level: safe, balanced, aggressive or extreme. "
              "safe = no leverage, no short selling.", "mode"),
-    "coins": (["BTC", "ETH"], "Which coins to trade.", "coins"),
+    "coins": (list(TOP_COINS), "Which coins to trade. Default: the 20 biggest coins. "
+              "Add or remove coins in the dashboard's Coins tab.", "coins"),
     "max_money": (1000.0, "The most money the bot may use, in the account currency (USDT, about 1 dollar each). "
                   "It never touches more than this.", "money"),
     "daily_max_loss": (5.0, "Daily loss limit in %. If the account is down this much today, the bot "
@@ -191,6 +198,9 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = Fals
         v = [x.upper().replace("USDT", "").strip(",") for x in vals if x.strip(",")]
         if not v:
             raise ValueError("give at least one coin, e.g. BTC ETH")
+        v = list(dict.fromkeys(v))
+        if len(v) > MAX_COINS:
+            raise ValueError(f"at most {MAX_COINS} coins at once (the money is split between them)")
     elif kind == "bool":
         t = vals[0].lower()
         if t not in ("true", "false", "on", "off", "yes", "no", "1", "0"):

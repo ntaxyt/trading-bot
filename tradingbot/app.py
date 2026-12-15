@@ -271,6 +271,44 @@ class App:
         except Exception as exc:  # noqa: BLE001 - the diary must never stop the bot
             print(f"(journal: {exc})")
 
+    def change_coins(self, b: dict) -> str:
+        """Add / remove coins in one go (or switch to the default top 20). Paper trading restarts with the new
+        list, because the paper account splits its money across a fixed set of coins. Runs in the background."""
+        cur = S.load()["coins"]
+        if b.get("top20"):
+            new = list(S.TOP_COINS)
+        else:
+            clean = lambda xs: [str(x).upper().replace("USDT", "").strip() for x in (xs or []) if str(x).strip()]  # noqa: E731
+            add, rem = clean(b.get("add")), set(clean(b.get("remove")))
+            new = [c for c in cur if c not in rem] + [c for c in add if c not in cur]
+        new = list(dict.fromkeys(new))
+        if not new:
+            raise ValueError("Keep at least one coin. Add another one first, then remove this one.")
+        if len(new) > S.MAX_COINS:
+            raise ValueError(f"That's {len(new)} coins. The most is {S.MAX_COINS}, because your money is split between them.")
+        if new == cur:
+            return "Nothing to change: those are already your coins."
+        unknown = [c for c in new if c not in cur and self.scanner.coins and
+                   (self.scanner.coins.get(c) or {}).get("on_bybit") is False]
+        if unknown:
+            raise ValueError(f"{', '.join(unknown)} isn't on Bybit, so the bot can't trade it.")
+        S.set_value("coins", new)
+
+        def apply():
+            try:
+                from .paper import PaperAccount
+                self.paper = PaperAccount("default", offline=self.offline, reset=True)
+                self.tick(force=True)
+                self.notify(f"Coins changed: now trading {len(new)} ({', '.join(new[:8])}{'...' if len(new) > 8 else ''}).")
+            except Exception as exc:  # noqa: BLE001
+                self.notify(f"Couldn't apply the new coins: {str(exc)[:160]}")
+        threading.Thread(target=apply, daemon=True).start()
+        added, removed = [c for c in new if c not in cur], [c for c in cur if c not in new]
+        bits = ([f"added {', '.join(added)}"] if added else []) + ([f"removed {', '.join(removed)}"] if removed else [])
+        each = S.load()["max_money"] / len(new)
+        return (f"Done: {' and '.join(bits) or 'coins updated'}. Now trading {len(new)} coins "
+                f"(about {each:,.0f} USDT each). Paper trading is restarting with them.")
+
     def home(self) -> dict:
         s = S.load()
         p = self.paper.status or {}
@@ -474,7 +512,7 @@ class App:
         safe = {k: v for k, v in s.items() if not k.startswith("telegram")}
         safe["telegram_set"] = bool(s["telegram_token"])
         safe["telegram_chat_id"] = s["telegram_chat_id"]
-        return {"settings": safe, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
+        return {"settings": safe, "top_coins": S.TOP_COINS, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
                 "ui": load_ui(), "version": __version__, "label": __label__, "update": U.status(),
                 "presets": sorted(_read_json(PRESETS_FILE, {})),
                 "paper": self.paper.status, "live": live, "ai": self.ai.status(), "health": self.health(),
@@ -728,14 +766,19 @@ def make_handler(app: App, token: str):
                     prev = copytrade.preview(prof, float(q.get("alloc", 10)), s, S.profile_from(s))
                     return self._send(200, {"profile": prof, "preview": prev})
                 if u.path == "/api/scan":
+                    syms = [x for x in q.get("symbols", "").split(",") if x.strip()] if "symbols" in q else None
+                    d = q.get("dir")
                     return self._send(200, app.scanner.search(q.get("q", ""), q.get("view", "all"),
-                                                              q.get("sort", "score")))
+                                                              q.get("sort", "score"), symbols=syms,
+                                                              desc=None if d not in ("asc", "desc") else d == "desc"))
                 if u.path == "/api/market":
                     from . import market as MK
                     return self._send(200, MK.view(q.get("coin", "BTC"), q.get("tf", "1h"), q.get("parts", "all")))
                 if u.path == "/api/coin":
                     try:
-                        return self._send(200, {"coin": app.scanner.coin(q["symbol"])})
+                        coin = app.scanner.coin(q["symbol"])
+                        ai = ((app.ai.view or {}).get("coins") or {}).get(coin["symbol"])
+                        return self._send(200, {"coin": coin, "ai": ai, "trading": coin["symbol"] in S.load()["coins"]})
                     except Exception as exc:  # noqa: BLE001
                         return self._send(200, {"error": f"Couldn't get daily prices for {q.get('symbol')}: {str(exc)[:120]}"})
                 if u.path == "/api/journal":
@@ -1065,6 +1108,8 @@ def make_handler(app: App, token: str):
                 A.save_store(st)
                 app.refresh_achievements()
                 return "Goals updated."
+            if p == "/api/coins":
+                return app.change_coins(b)
             if p == "/api/paper_reset":
                 from .paper import PaperAccount
                 app.paper = PaperAccount("default", offline=app.offline, reset=True)

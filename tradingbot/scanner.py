@@ -232,24 +232,45 @@ class Scanner:
             self.state, self.progress = "failed", str(exc)
             raise
 
-    def search(self, q="", view="all", sort="score", limit=150):
+    SORTS = {"score": lambda c: (c.get("score") if c.get("score") is not None else None),
+             "name": lambda c: (c.get("name") or c["symbol"]).lower(),
+             "price": lambda c: c.get("price"),
+             "volume": lambda c: c.get("volume_usd"),
+             "change": lambda c: c.get("change24"),
+             "change7d": lambda c: c.get("change7d"),
+             "cap": lambda c: c.get("market_cap") or None,
+             "risk": lambda c: ["LOW", "MEDIUM", "HIGH", "VERY HIGH"].index(c["risk"]) if c.get("risk") in
+             ("LOW", "MEDIUM", "HIGH", "VERY HIGH") else None}
+    # direction when the caller doesn't say: numbers biggest first, names A to Z, risk safest first
+    ASC = {"name", "risk"}
+
+    def search(self, q="", view="all", sort="score", limit=150, symbols=None, desc=None):
         q = q.strip().upper()
         with self.lock:
             rows = list(self.coins.values())
+            known = dict(self.coins)
+        if symbols is not None:  # an exact list (My coins, favourites): keep unknown ones as plain rows
+            rows = [known.get(s) or {"symbol": s, "name": s, "exchanges": {}, "on_bybit": None, "volume_usd": 0,
+                                     "price": None, "score": None, "verdict": "Not scored", "note": ""}
+                    for s in dict.fromkeys(x.upper() for x in symbols)]
         if q:
             rows = [c for c in rows if q in c["symbol"] or q in (c.get("name") or "").upper()]
         if view == "buy":
             rows = [c for c in rows if (c.get("score") or -9) >= 0.2 and c["on_bybit"] is not False]
         elif view == "bybit":
             rows = [c for c in rows if c["on_bybit"] is not False]
-        keyf = {"score": lambda c: (-(c.get("score") if c.get("score") is not None else -9), -c["volume_usd"]),
-                "volume": lambda c: -c["volume_usd"],
-                "change": lambda c: -(c.get("change24") or 0),
-                "cap": lambda c: -(c.get("market_cap") or 0)}.get(sort)
-        rows.sort(key=keyf)
+        key = self.SORTS.get(sort, self.SORTS["score"])
+        if desc is None:
+            desc = sort not in self.ASC
+        # biggest volume first as the tie-break; coins with no value for this column always go last
+        rows.sort(key=lambda c: -(c.get("volume_usd") or 0))
+        have = [c for c in rows if key(c) is not None]
+        none = [c for c in rows if key(c) is None]
+        have.sort(key=key, reverse=bool(desc))
+        rows = have + none
         slim = [{k: v for k, v in c.items() if k not in ("spark", "votes")} for c in rows[:limit]]
         return {"coins": slim, "total": len(rows), "all": len(self.coins), "updated": self.updated,
-                "state": self.state, "progress": self.progress}
+                "state": self.state, "progress": self.progress, "sort": sort, "desc": bool(desc)}
 
     def coin(self, symbol):
         symbol = symbol.upper()
@@ -257,7 +278,13 @@ class Scanner:
             c = dict(self.coins.get(symbol) or {"symbol": symbol, "exchanges": {}, "on_bybit": False,
                                                 "volume_usd": 0})
         if c.get("score") is None or not c.get("spark"):
-            score_coin(c)
+            try:
+                score_coin(c)
+            except Exception as exc:  # noqa: BLE001  (still show the coin's price and numbers without a trend score)
+                if not c.get("exchanges") and not c.get("price"):
+                    raise
+                c["score_error"] = str(exc)[:160]
+                c.setdefault("verdict", "Not scored")
             with self.lock:
                 if symbol in self.coins:
                     self.coins[symbol].update(c)

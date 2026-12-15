@@ -728,7 +728,20 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
 /* live dots breathe instead of flashing */
 .pill.ok i::after,.pill.load i::after{animation-duration:2.6s}
 @media (prefers-reduced-motion:reduce){.botpop,.toast,.modal>div,.tgl::after{filter:none!important;transition:none!important;animation:none!important}section:hover{transform:none}}
-.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.aibar{position:relative;height:8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:6px 0}.aibar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.8}.aibar u{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink2)}</style>
+.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.aibar{position:relative;height:8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:6px 0}.aibar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.8}.aibar u{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink2)}
+.coinseg{display:flex;width:100%}.coinseg button{flex:1;padding:9px 10px}.coinseg .cnt{opacity:.6;font-size:12px;margin-left:3px}
+.sortbar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.sortbar label{color:var(--ink2);font-size:13px}.sortbar select{min-width:150px}
+.sortbar.tsb{margin:6px 0 8px}
+.coinbtn{min-width:96px;white-space:nowrap}.coinbtn.on{background:var(--soft)}.coinbtn.adding{border-color:var(--good);color:var(--good)}.coinbtn.removing{border-color:var(--bad);color:var(--bad)}
+.cointip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-top:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line2)}
+.cointip .spacer{flex:1}
+.coinbar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:17;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 18px;border-radius:18px;background:var(--card-solid);border:1px solid var(--line2);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);transition:transform .45s var(--spring,ease);max-width:calc(100vw - 20px)}
+.coinbar.show{transform:translate(-50%,0)}.coinbar b{font-weight:600}.coinbar .sm{font-size:13px;color:var(--ink2);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.coinbar{bottom:calc(84px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}.coinbar .sm{flex:1;max-width:none}
+  .coinseg button{font-size:13px;padding:9px 4px}.sortbar select{flex:1;min-width:130px}.sortbar .spacer{display:none}}
+.cdtf{display:flex;gap:6px;margin-top:10px}.cdtf button{font-size:12px;padding:5px 11px}.cdtf button.sel{background:var(--fill);color:var(--on-fill);border-color:transparent}
+.cdrange{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:4px}
+</style>
 </head>
 <body>
 <header>
@@ -759,7 +772,7 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
     <button data-page="copying"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h10v10H8zM5 16V6a1 1 0 0 1 1-1h10"/></svg><span class="tx">Copying</span><span class="k"></span></button>
     <div class="navlabel">Markets</div>
     <button data-page="market"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v3M7 17v3M17 4v6M17 18v2"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="10" width="4" height="8" rx="1"/></svg><span class="tx">Market</span></button>
-    <button data-page="scanner"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.6-4.6"/></svg><span class="tx">Coin scanner</span><span class="k">5</span></button>
+    <button data-page="scanner"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.6-4.6"/></svg><span class="tx">Coins</span><span class="k">5</span></button>
     <button data-page="traders"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20.5a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M21.5 20.5a6.5 6.5 0 0 0-4-6"/></svg><span class="tx">Top traders</span><span class="k">7</span></button>
     <div class="navlabel">You</div>
     <button data-page="account"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5zM3 8h18M16.5 14h.01"/></svg><span class="tx">My profile</span><span class="k">2</span></button>
@@ -1025,17 +1038,18 @@ button:active:not(:disabled),.runchip:active,.netchip:active,.aochip:active{tran
   <div id="aiTrades"></div>
 </section>
 <section data-page="scanner" data-panel="scanner" class="wide">
-  <h2>Coin scanner <span class="hint">thousands of coins from 8 exchanges + CoinGecko. Click a coin for details</span></h2>
-  <div class="search">
+  <h2>Coins <span class="hint">everything about a coin in one place: look it up, review it, then choose to trade it</span></h2>
+  <div class="seg coinseg" id="coinTabs"><button data-t="mine">My coins <span id="cntMine" class="cnt"></span></button><button data-t="explore">Explore</button><button data-t="fav">★ Favourites</button></div>
+  <div id="coinTip"></div>
+  <div class="search" style="margin-top:12px">
     <input type="search" id="q" placeholder="Search any coin: name or symbol (e.g. solana, PEPE, link)" autocomplete="off">
     <div class="seg" id="viewSeg"><button class="sel" data-v="buy">Worth a look</button><button data-v="bybit">On Bybit</button><button data-v="all">All coins</button></div>
-    <select id="sortSel"><option value="score">Best trend first</option><option value="volume">Most traded</option><option value="change">Biggest 24h gain</option><option value="cap">Biggest market cap</option></select>
-    <button onclick="scanNow(this)">↻ Scan now</button>
   </div>
+  <div class="sortbar"><label for="sortSel">Sort by</label><select id="sortSel"></select><button id="sortDir" class="small" title="Flip the order">↓</button><div class="spacer"></div><button class="small" onclick="scanNow(this)">↻ Scan now</button></div>
   <div class="small muted" id="scanInfo" style="margin:10px 0 2px"></div>
-  <div class="tablewrap"><table><thead><tr><th>Coin</th><th>Price</th><th>24h</th><th>7 days</th><th>Traded 24h</th><th>Market cap</th><th>Trend</th><th>Risk</th><th>Where</th></tr></thead>
+  <div class="tablewrap"><table id="coinTable" data-server="1"><thead><tr><th>Coin</th><th>Price</th><th>24h</th><th>7 days</th><th>Traded 24h</th><th>Market cap</th><th>Trend</th><th>Risk</th><th class="nosort">Trade it?</th></tr></thead>
   <tbody id="scanBody"></tbody></table></div>
-  <div class="small muted" style="margin-top:10px">The trend score is 5 simple trend checks on daily prices (the same idea as the bot's trend team). It's a signal, not a promise. In our tests trend rules worked on big coins but were unreliable on small and meme coins after fees. The bot only trades coins listed on Bybit.</div>
+  <div class="small muted" style="margin-top:10px">Tap a coin to see its chart, numbers and what the bot thinks, before you decide. The trend score is 5 simple trend checks on daily prices (the same idea as the bot's trend team). It's a signal, not a promise: in our tests trend rules worked on big coins but were unreliable on small and meme coins after fees. The bot only trades coins listed on Bybit.</div>
   <div class="src" data-src="scan"></div>
 </section>
 
@@ -1154,7 +1168,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coin scanner",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coins",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Today's risk",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const MODES={safe:"No leverage, no short selling. ~2% risk per trade.",balanced:"Futures, can short, up to 2x. ~2% risk per trade.",aggressive:"Futures, up to 5x. ~5% risk per trade. Big drops possible.",extreme:"Up to 10x, ~10% per trade. Fell 75-90% in tests. Not recommended."};
 
 async function get(u){const r=await fetch(u,{headers:{"X-Token":TOKEN}});return r.json()}
@@ -1361,46 +1375,121 @@ function tickClock(){const nc0=nextCandle();if($("runSub"))$("runSub").textConte
 setInterval(tickClock,1000);
 function renderFeeds(){const f=S.feeds||[];
   setHTML($("feedList"),f.length?`<table><thead><tr><th></th><th>Source</th><th>Used for</th><th>Last success</th><th>Status</th></tr></thead><tbody>${f.map(x=>`<tr title="${esc(x.error||x.detail)}"><td><span class="fdot ${x.status==="ok"?"":x.status==="error"?"dead":"old"}"></span></td><td><a href="${x.url}" target="_blank" rel="noopener">${esc(x.name)}</a></td><td class="small">${esc(x.what)}${x.error?`<div class="neg small">Last try failed: ${esc(x.error.slice(0,90))}</div>`:""}</td><td class="small num">${exact(x.last_ok?x.last_ok*1000:null)}<br><span class="muted" data-ago="${x.last_ok?x.last_ok*1000:""}">${ago(x.last_ok?x.last_ok*1000:null)}</span></td><td class="small">${x.status==="ok"?'<span class="chip LOW">Working</span>':x.status==="error"?'<span class="chip HIGH">Not reachable</span>':'<span class="chip MEDIUM">Waiting</span>'}</td></tr>`).join("")}</tbody></table>`:emptyRow(5,"🔌","Sources appear here after the first download."),false)}
-// ----- scanner
-let scanView="buy",scanRows=[],scanTimer=null;
-async function loadScan(){const q=$("q").value;let r;try{r=await get(`/api/scan?q=${encodeURIComponent(q)}&view=${scanView}&sort=${$("sortSel").value}`)}catch(e){return}
-  scanRows=r.coins;
-  $("scanInfo").textContent=r.all?`Showing ${Math.min(r.total,r.coins.length)} of ${r.total.toLocaleString()} matching coins (${r.all.toLocaleString()} scanned).`+(r.state==="running"?" Scanning now: "+r.progress:""):(r.state==="running"?"First scan running: "+r.progress:r.state==="failed"?"Scan failed: "+r.progress+" Try Scan now.":"The first scan starts a few seconds after the bot starts.");
+// ----- Coins tab (My coins / Explore / Favourites), staged add + remove, coin detail sheet
+let cTab=localStorage.getItem("coinTab")||"mine",scanView="buy",scanRows=[],scanTimer=null,coinPlan={add:[],remove:[]};
+let cSort=(()=>{try{return JSON.parse(localStorage.getItem("coinSort")||"{}")}catch(e){return{}}})();
+const COIN_SORTS=[["score","Best trend"],["volume","Most traded"],["change","24h change"],["change7d","7-day change"],["cap","Market cap"],["price","Price"],["name","Name (A to Z)"],["risk","Risk (safest first)"]];
+const HEAD_SORT=["name","price","change","change7d","volume","cap","score","risk",null];
+function curSort(){const d={mine:"cap",fav:"cap",explore:"score"}[cTab];const s=cSort[cTab]||{};return {k:s.k||d,desc:s.desc}}
+function saveSort(){try{localStorage.setItem("coinSort",JSON.stringify(cSort))}catch(e){}}
+function fillSortSel(){const s=curSort(),el=$("sortSel");if(!el._f){el.innerHTML=COIN_SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");el._f=1}
+  el.value=s.k;const desc=s.desc==null?!["name","risk"].includes(s.k):s.desc;$("sortDir").textContent=desc?"↓":"↑";$("sortDir").title=desc?"Biggest first. Tap to flip":"Smallest first. Tap to flip"}
+function setCoinSort(k,flip){const s=curSort();let desc=s.desc==null?!["name","risk"].includes(s.k):s.desc;
+  if(k&&k!==s.k){cSort[cTab]={k,desc:null}}else if(flip){cSort[cTab]={k:s.k,desc:!desc}}saveSort();fillSortSel();
+  const n=curSort();const lbl=(COIN_SORTS.find(x=>x[0]===n.k)||[])[1]||"";const dd=n.desc==null?!["name","risk"].includes(n.k):n.desc;
+  toast(`Sorted by ${n.k==="name"?"name":lbl.toLowerCase().replace(/ \(.*/,"")}: ${n.k==="name"?(dd?"Z to A":"A to Z"):n.k==="risk"?(dd?"riskiest first":"safest first"):(dd?"highest first":"lowest first")}.`,"good");loadScan()}
+$("sortSel").onchange=()=>setCoinSort($("sortSel").value);$("sortDir").onclick=()=>setCoinSort(null,true);
+function coinHeadSort(th){const i=[...th.parentNode.children].indexOf(th),k=HEAD_SORT[i];if(!k)return;const s=curSort();setCoinSort(k===s.k?null:k,k===s.k)}
+function setCoinTab(t){cTab=t;localStorage.setItem("coinTab",t);$("q").value="";loadScan()}
+document.querySelectorAll("#coinTabs button").forEach(b=>b.onclick=()=>setCoinTab(b.dataset.t));
+document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#viewSeg button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");scanView=b.dataset.v;loadScan()});
+function coinList(){const mine=(S.settings&&S.settings.coins)||[];return mine.filter(c=>!coinPlan.remove.includes(c)||true)}
+function coinAct(c){const sy=c.symbol,mine=S.settings.coins.includes(sy),add=coinPlan.add.includes(sy),rem=coinPlan.remove.includes(sy);
+  if(c.on_bybit===false&&!mine&&!add)return `<span class="small muted" title="Only coins listed on Bybit can be traded by the bot">Not on Bybit</span>`;
+  const b=(cls,t,tip)=>`<button class="small coinbtn ${cls}" title="${tip}" onclick="stageCoin('${esc(sy)}',event)">${t}</button>`;
+  if(add)return b("adding","✓ Adding · undo","Tap to undo");if(rem)return b("removing","✕ Removing · undo","Tap to undo");
+  if(mine)return b("on","✓ Trading","Tap to stop trading this coin");return b("primary","＋ Add","Tap to add this coin to the bot")}
+function stageCoin(sy,ev){if(ev)ev.stopPropagation();const mine=S.settings.coins.includes(sy);const rm=(a,x)=>a.splice(a.indexOf(x),1);
+  if(coinPlan.add.includes(sy)){rm(coinPlan.add,sy);toast(`${sy} won't be added.`,"info")}
+  else if(coinPlan.remove.includes(sy)){rm(coinPlan.remove,sy);toast(`${sy} stays in your coins.`,"info")}
+  else if(mine){if(S.settings.coins.length-coinPlan.remove.length<=1){toast("Keep at least one coin. Add another first, then remove this one.","bad");return}coinPlan.remove.push(sy);toast(`${sy} will stop being traded. Tap Apply at the bottom to confirm.`,"info")}
+  else{if(S.settings.coins.length+coinPlan.add.length-coinPlan.remove.length>=MAXCOINS){toast(`The most is ${MAXCOINS} coins, because your money is split between them.`,"bad");return}coinPlan.add.push(sy);toast(`${sy} will be added. Tap Apply at the bottom to confirm.`,"info")}
+  renderCoinBar();if(page==="scanner")loadScan();if($("pickList"))pickSearch();const m=$("cdAct");if(m&&m.dataset.sym===sy)m.innerHTML=coinDetailBtn({symbol:sy,on_bybit:true})}
+const MAXCOINS=40;
+function renderCoinBar(){let el=$("coinBar");if(!el){el=document.createElement("div");el.id="coinBar";el.className="coinbar";document.body.appendChild(el)}
+  const a=coinPlan.add,r=coinPlan.remove,n=a.length+r.length;
+  if(!n){el.classList.remove("show");return}
+  el.innerHTML=`<span class="sm"><b>${n} change${n>1?"s":""}</b>: ${[...a.map(x=>"＋"+x),...r.map(x=>"✕"+x)].join(" ")}</span><button onclick="clearCoinPlan()">Undo</button><button class="primary" onclick="openApplyCoins()">Apply</button>`;el.classList.add("show")}
+function clearCoinPlan(){coinPlan={add:[],remove:[]};renderCoinBar();toast("Changes cleared. Your coins stay as they are.","info");if(page==="scanner")loadScan()}
+function openApplyCoins(top20){const cur=S.settings.coins;let next;
+  if(top20){next=S.top_coins}else next=[...cur.filter(c=>!coinPlan.remove.includes(c)),...coinPlan.add.filter(c=>!cur.includes(c))];
+  const added=next.filter(c=>!cur.includes(c)),removed=cur.filter(c=>!next.includes(c));const each=S.settings.max_money/next.length;
+  window._coinApply=top20?{top20:true}:{add:coinPlan.add.slice(),remove:coinPlan.remove.slice()};
+  modal(`<h2>${top20?"Trade the top 20 coins?":"Apply your coin changes?"}</h2>
+   ${added.length?`<p><b class="pos">Adding ${added.length}:</b> ${added.map(esc).join(", ")}</p>`:""}${removed.length?`<p><b class="neg">Removing ${removed.length}:</b> ${removed.map(esc).join(", ")}</p>`:""}
+   <p>You'll trade <b>${next.length} coins</b>, about <b>${fmt(each,0)} USDT</b> each (your ${fmt(S.settings.max_money,0)} USDT limit is split evenly).</p>
+   <p class="small muted">Paper trading restarts with the new list, so the current paper results are cleared. ${S.settings.live_enabled?"Real-money trading picks up the new coins on its next check. ":""}Nothing is bought just by adding a coin: the bot only trades when its trend team says so.</p>
+   <div class="row"><button class="primary" id="coinApplyBtn" onclick="applyCoins(this)">Yes, apply</button><div class="spacer"></div><button onclick="closeModal()">Cancel</button></div>`)}
+async function applyCoins(btn){const r=await busy(btn,()=>post("/api/coins",window._coinApply||{}));
+  if(r.ok){coinPlan={add:[],remove:[]};renderCoinBar();toast("✓ "+r.message,"good")}else toast(r.message||"That didn't work.","bad");closeModal();await refresh();if(page==="scanner")loadScan()}
+function addCoin(sym){if(!S.settings.coins.includes(sym)&&!coinPlan.add.includes(sym))coinPlan.add.push(sym);renderCoinBar();openApplyCoins();return Promise.resolve()}
+const useTop20=()=>openApplyCoins(true);
+function dismissTip(){localStorage.setItem("tipTop20",String((S.settings.coins||[]).length));loadScan()}
+async function loadScan(){if(!$("q"))return;const q=$("q").value,s=curSort();let url=`/api/scan?q=${encodeURIComponent(q)}&sort=${s.k}`+(s.desc==null?"":`&dir=${s.desc?"desc":"asc"}`);
+  if(cTab==="mine")url+="&view=all&symbols="+[...S.settings.coins,...coinPlan.add].join(",");
+  else if(cTab==="fav")url+="&view=all&symbols="+((S.ui&&S.ui.favorites)||[]).join(",");
+  else url+="&view="+scanView;
+  let r;try{r=await get(url)}catch(e){return}
+  document.querySelectorAll("#coinTabs button").forEach(b=>b.classList.toggle("sel",b.dataset.t===cTab));$("cntMine").textContent=S.settings.coins.length;
+  $("viewSeg").style.display=cTab==="explore"?"":"none";fillSortSel();scanRows=r.coins;
+  const small=S.settings.coins.length;$("coinTip").innerHTML=cTab==="mine"&&S.top_coins&&small<S.top_coins.length&&localStorage.getItem("tipTop20")!==String(small)?`<div class="cointip"><div><b>You're trading ${small} coin${small>1?"s":""}.</b><div class="small muted">By default the bot now trades the ${S.top_coins.length} biggest coins (${S.top_coins.slice(0,6).join(", ")}...). More coins means more chances, and your money is split between them.</div></div><div class="spacer"></div><button class="primary" onclick="useTop20()">Use the top ${S.top_coins.length}</button><button onclick="dismissTip()">Not now</button></div>`:"";
+  const tail=r.state==="running"?" Scanning now: "+r.progress:"";
+  $("scanInfo").textContent=cTab==="explore"?(r.all?`Showing ${Math.min(r.total,r.coins.length)} of ${r.total.toLocaleString()} matching coins (${r.all.toLocaleString()} scanned).`+tail:(r.state==="running"?"First scan running: "+r.progress:r.state==="failed"?"Scan failed: "+r.progress+" Try Scan now.":"The first scan starts a few seconds after the bot starts.")):
+    cTab==="mine"?`The ${S.settings.coins.length} coins the bot trades${coinPlan.add.length||coinPlan.remove.length?" (with your pending changes)":""}. Tap a coin for its chart and details.`+tail:`Coins you starred. Star any coin from its detail page.`+tail;
+  const th=document.querySelectorAll("#coinTable thead th");th.forEach((t,i)=>t.setAttribute("aria-sort",HEAD_SORT[i]===s.k?((s.desc==null?!["name","risk"].includes(s.k):s.desc)?"descending":"ascending"):"none"));
   setHTML($("scanBody"),r.coins.map((c,i)=>{const sc=c.score;const w=sc==null?0:Math.abs(sc)*50;
-    const bar=sc==null?`<span class="muted small">${c.on_bybit?"click to score":"not scored"}</span>`:`<span class="score"><span class="sb"><i style="${sc>=0?"left:50%":"right:50%;left:auto"};width:${w}%;background:${sc>=0.2?"var(--good)":sc<=-0.2?"var(--bad)":"var(--amber)"}"></i></span><span class="small">${esc(c.verdict)}</span></span>`;
-    const ex=Object.keys(c.exchanges||{});
+    const bar=sc==null?`<span class="muted small">${c.on_bybit?"tap to score":"not scored"}</span>`:`<span class="score"><span class="sb"><i style="${sc>=0?"left:50%":"right:50%;left:auto"};width:${w}%;background:${sc>=0.2?"var(--good)":sc<=-0.2?"var(--bad)":"var(--amber)"}"></i></span><span class="small">${esc(c.verdict)}</span></span>`;
     return `<tr class="click" onclick="openCoin('${esc(c.symbol)}')"><td><div class="coinname">${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ph">${esc(c.symbol.slice(0,3))}</span>`}<div><b>${esc(c.symbol)}</b> ${botBadge(c.symbol)} <span class="muted small">${esc(c.name&&c.name!==c.symbol?c.name:"")}</span>${c.rank?`<span class="muted small"> · #${c.rank}</span>`:""}${c.market_cap&&c.market_cap<1e9?' <span class="chip MEDIUM" title="Under $1B market cap: trend signals were unreliable on small coins in our tests">Small</span>':""}</div></div></td>
-    <td class="num">${price(c.price)}</td><td class="num ${c.change24>=0?"pos":"neg"}">${pct(c.change24,1)}</td><td class="num ${(c.change7d||0)>=0?"pos":"neg"}">${c.change7d!=null?pct(c.change7d,1):"<span class='muted'>n/a</span>"}</td>
+    <td class="num">${price(c.price)}</td><td class="num ${c.change24>=0?"pos":"neg"}">${c.price!=null?pct(c.change24,1):"<span class='muted'>n/a</span>"}</td><td class="num ${(c.change7d||0)>=0?"pos":"neg"}">${c.change7d!=null?pct(c.change7d,1):"<span class='muted'>n/a</span>"}</td>
     <td class="num">$${big(c.volume_usd)}</td><td class="num">${c.market_cap?"$"+big(c.market_cap):"<span class='muted'>n/a</span>"}</td><td>${bar}</td>
     <td>${c.risk&&c.risk!=="UNKNOWN"?`<span class="chip ${c.risk.split(" ")[0]}">${c.risk}</span>`:"<span class='muted small'>n/a</span>"}</td>
-    <td class="small">${c.on_bybit?'<span class="chip LOW">Bybit ✓</span> ':c.on_bybit===null?'<span class="chip MEDIUM" title="Bybit did not answer, so we could not check">Bybit ?</span> ':""}<span class="muted">${ex.length} exchange${ex.length===1?"":"s"}</span></td></tr>`}).join("")||emptyRow(9,"🔎",r.all?"No coins match. Try another name, or switch to All coins.":"Scanning the market... results appear here in about a minute."))}
+    <td>${coinAct(c)}</td></tr>`}).join("")||emptyRow(9,"🔎",cTab==="fav"?"No favourites yet. Open any coin and tap ★.":cTab==="mine"?"No coins match your search.":r.all?"No coins match. Try another name, or switch to All coins.":"Scanning the market... results appear here in about a minute."))}
 const big=x=>x==null?"-":x>=1e9?(x/1e9).toFixed(2)+"B":x>=1e6?(x/1e6).toFixed(1)+"M":x>=1e3?(x/1e3).toFixed(0)+"K":Math.round(x);
 $("q").oninput=()=>{clearTimeout(scanTimer);scanTimer=setTimeout(loadScan,220)};
-$("sortSel").onchange=loadScan;
-document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#viewSeg button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");scanView=b.dataset.v;loadScan()});
 async function scanNow(btn){const r=await busy(btn,()=>post("/api/scan",{}));toast(r.message);setTimeout(loadScan,1500)}
 function spark(v){if(!v||v.length<2)return "";const mn=Math.min(...v),mx=Math.max(...v),W=600,H=120;const x=i=>i*W/(v.length-1),y=t=>H-4-(mx===mn?.5:(t-mn)/(mx-mn))*(H-8);
   const d=v.map((t,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(t).toFixed(1)).join("");const up=v.at(-1)>=v[0];
   return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><path d="${d} L${W},${H} L0,${H}Z" fill="${up?"var(--good)":"var(--bad)"}" opacity=".12"/><path class="line draw" d="${d}" style="stroke:${up?"var(--good)":"var(--bad)"};stroke-dasharray:3000;stroke-dashoffset:3000" vector-effect="non-scaling-stroke"/></svg></div>`}
-async function openCoin(sym){modal(`<h2>${esc(sym)}</h2><p class="muted">Getting 220 days of daily prices...</p>`);
+function coinDetailBtn(c){const sy=c.symbol,mine=S.settings.coins.includes(sy),add=coinPlan.add.includes(sy),rem=coinPlan.remove.includes(sy);
+  if(c.on_bybit===false&&!mine&&!add)return `<span class="small muted">Not on Bybit, so the bot can't trade it.</span>`;
+  if(add)return `<button class="coinbtn adding" onclick="stageCoin('${esc(sy)}')">✓ Adding ${esc(sy)} · undo</button><button class="primary" onclick="closeModal();openApplyCoins()">Apply now</button>`;
+  if(rem)return `<button class="coinbtn removing" onclick="stageCoin('${esc(sy)}')">✕ Removing ${esc(sy)} · undo</button><button class="primary" onclick="closeModal();openApplyCoins()">Apply now</button>`;
+  if(mine)return `<span class="chip LOW">✓ The bot trades ${esc(sy)}</span><button onclick="stageCoin('${esc(sy)}')">Stop trading it</button>`;
+  return `<button class="primary" onclick="stageCoin('${esc(sy)}')">＋ Trade ${esc(sy)}</button>`}
+let cdTf="1d";
+async function cdChart(sym,tf,btn){cdTf=tf;document.querySelectorAll(".cdtf button").forEach(b=>b.classList.toggle("sel",b.dataset.tf===tf));const box=$("cdChart");if(!box)return;box.innerHTML='<p class="muted small">Loading chart...</p>';
+  let r;try{r=await get(`/api/market?coin=${encodeURIComponent(sym)}&tf=${tf}&parts=${btn==="first"?"all":"candles"}`)}catch(e){r={error:"Couldn't reach the bot."}}
+  if(!$("cdChart")||$("cdChart").dataset.sym!==sym)return;
+  const cs=r.candles||[];if(!cs.length){box.innerHTML=`<p class="small muted">No live chart for ${esc(sym)}${r.error?": "+esc(r.error.slice(0,100)):""}</p>`;return}
+  const cl=cs.map(x=>x[4]),first=cl[0],last=cl.at(-1);const hi=Math.max(...cs.map(x=>x[2])),lo=Math.min(...cs.map(x=>x[3]));
+  const span={"1h":"Last ~8 days, hourly","4h":"Last ~33 days, 4-hour candles","1d":"Last ~200 days, daily"}[tf];
+  box.innerHTML=spark(cl)+`<div class="cdrange"><span>Low ${price(lo)}</span><span>${span} · <b class="${last>=first?"pos":"neg"}">${pct(last/first-1,1)}</b></span><span>High ${price(hi)}</span></div>`;
+  if(r.ticker&&$("cdLive")){const t=r.ticker;$("cdLive").innerHTML=`<div><span>24h high</span><b>${price(t.high)}</b></div><div><span>24h low</span><b>${price(t.low)}</b></div><div><span>Buy / sell price</span><b>${price(t.bid)} / ${price(t.ask)}</b></div>`}}
+async function openCoin(sym){cdTf=localStorage.getItem("cdTf")||"1d";modal(`<h2>${esc(sym)}</h2><p class="muted">Getting prices and the bot's view...</p>`);
   const r=await get("/api/coin?symbol="+encodeURIComponent(sym));if(r.error){modal(`<h2>${esc(sym)}</h2><p>${esc(r.error)}</p><button onclick="closeModal()">Close</button>`);return}
-  const c=r.coin,mine=S.settings.coins.includes(c.symbol);const ex=Object.entries(c.exchanges||{}).sort((a,b)=>b[1].volume_usd-a[1].volume_usd);
-  modal(`<div class="coinname">${c.image?`<img src="${esc(c.image)}" style="width:32px;height:32px">`:""}<h2 style="margin:0">${esc(c.name||c.symbol)} <span class="muted">${esc(c.symbol)}</span></h2><button class="star ${(S.ui.favorites||[]).includes(c.symbol)?"on":""}" title="Favourite" onclick="toggleFav('${esc(c.symbol)}',this)">★</button><button class="small" onclick="addToList('${esc(c.symbol)}')">＋ List</button></div>
+  const c=r.coin;const ex=Object.entries(c.exchanges||{}).sort((a,b)=>b[1].volume_usd-a[1].volume_usd);const ai=r.ai;const fav=(S.ui.favorites||[]).includes(c.symbol);
+  const lean=ai?({long:"leans UP",short:"leans DOWN",wait:"is waiting"}[ai.lean]||""):"";
+  modal(`<div class="coinname">${c.image?`<img src="${esc(c.image)}" style="width:32px;height:32px">`:""}<h2 style="margin:0">${esc(c.name||c.symbol)} <span class="muted">${esc(c.symbol)}</span></h2><button class="star ${fav?"on":""}" title="Favourite" onclick="toggleFav('${esc(c.symbol)}',this);toast(this.classList.contains('on')?'${esc(c.symbol)} added to your favourites.':'${esc(c.symbol)} removed from your favourites.','good')">★</button><button class="small" onclick="addToList('${esc(c.symbol)}')">＋ List</button></div>
   ${botTrades()[c.symbol]?`<p>${botBadge(c.symbol)} <span class="small">The bot has an open ${botTrades()[c.symbol].where.toLowerCase()} trade in ${esc(c.symbol)}: ${botTrades()[c.symbol].side} from ${price(botTrades()[c.symbol].entry)}. <a href="#" onclick="closeModal();showPage('trades');return false">See it</a></span></p>`:""}
-  <div class="kv"><div><span>Price</span><b>${price(c.price)}</b></div><div><span>24h</span><b class="${(c.change24||0)>=0?"pos":"neg"}">${pct(c.change24,1)}</b></div><div><span>30 days</span><b class="${(c.ret30||0)>=0?"pos":"neg"}">${pct(c.ret30,1)}</b></div><div><span>From 90-day high</span><b>${pct(c.from_high,0)}</b></div><div><span>Yearly swings</span><b>${c.vol_year!=null?Math.round(c.vol_year*100)+"%":"-"}</b></div><div><span>Market cap</span><b>${c.market_cap?"$"+big(c.market_cap):"n/a"}</b></div></div>
-  ${spark(c.spark)}<div class="small muted">Last 90 days, daily closes from ${esc(FEEDNAME(c.score_source||""))}${c.scored_at?" · scored "+exact(Date.parse(c.scored_at)):""}</div>
-  <h3>Trend check: <span class="${c.score>=0.2?"pos":c.score<=-0.2?"neg":""}">${esc(c.verdict)}</span> <span class="chip ${(c.risk||"MEDIUM").split(" ")[0]}">${esc(c.risk||"")} risk</span></h3>
+  <div class="row" style="margin:10px 0" id="cdAct" data-sym="${esc(c.symbol)}">${coinDetailBtn(c)}</div>
+  <div class="kv"><div><span>Price</span><b>${price(c.price)}</b></div><div><span>24h</span><b class="${(c.change24||0)>=0?"pos":"neg"}">${pct(c.change24,1)}</b></div><div><span>7 days</span><b class="${(c.change7d||0)>=0?"pos":"neg"}">${c.change7d!=null?pct(c.change7d,1):"n/a"}</b></div><div><span>30 days</span><b class="${(c.ret30||0)>=0?"pos":"neg"}">${pct(c.ret30,1)}</b></div><div><span>Traded 24h</span><b>$${big(c.volume_usd)}</b></div><div><span>Market cap</span><b>${c.market_cap?"$"+big(c.market_cap)+(c.rank?" · #"+c.rank:""):"n/a"}</b></div><div><span>From 90-day high</span><b>${pct(c.from_high,0)}</b></div><div><span>Yearly swings</span><b>${c.vol_year!=null?Math.round(c.vol_year*100)+"%":"-"}</b></div></div>
+  <div class="kv" id="cdLive"></div>
+  <div class="cdtf">${["1h","4h","1d"].map(t=>`<button data-tf="${t}" class="${t===cdTf?"sel":""}" onclick="localStorage.setItem('cdTf','${t}');cdChart('${esc(c.symbol)}','${t}')">${t==="1d"?"Daily":t==="4h"?"4 hours":"1 hour"}</button>`).join("")}</div>
+  <div id="cdChart" data-sym="${esc(c.symbol)}"></div>
+  <h3>The bot's view</h3>
+  <p style="margin:4px 0">Trend team: <b class="${c.score>=0.2?"pos":c.score<=-0.2?"neg":""}">${esc(c.verdict)}</b> <span class="chip ${(c.risk||"MEDIUM").split(" ")[0]}">${esc(c.risk||"")} risk</span></p>
+  ${ai&&ai.prob_up!=null?`<p style="margin:4px 0">AI day-trader (practice only): <b>${Math.round(ai.prob_up*100)}%</b> sure the price is higher in 4 hours, so it ${lean}.</p>`:""}
   ${Object.entries(c.votes||{}).map(([k,v])=>`<div class="vote"><span>${esc(k)}</span><b class="${v>0?"pos":v<0?"neg":"muted"}">${v>0?"Yes ▲":v<0?"No ▼":"Middle"}</b></div>`).join("")}
   ${c.note?`<p class="small">${esc(c.note)}</p>`:""}
+  ${c.score_error?`<p class="small muted">The trend check isn't available right now (${esc(c.score_error)}).</p>`:""}
   <h3>Where it trades</h3><div class="small">${ex.length?ex.map(([k,e])=>`<div class="vote"><span>${esc(FEEDNAME(k))} <span class="muted">${esc(e.pair)}</span></span><span class="num">${price(e.price)} · $${big(e.volume_usd)} /24h</span></div>`).join(""):"<span class='muted'>No exchange price found.</span>"}</div>
-  <div class="row" style="margin-top:16px">${c.on_bybit!==false?(mine?`<span class="chip LOW">Already in your coins</span>`:`<button class="primary" onclick="addCoin('${esc(c.symbol)}')">＋ Add ${esc(c.symbol)} to my coins</button>`):`<span class="small muted">Not on Bybit, so the bot can't trade it.</span>`}<div class="spacer"></div><button onclick="closeModal()">Close</button></div>
-  <p class="small muted">This is a trend signal, not financial advice or a promise. Prices and volumes come from the exchanges listed; names and market cap from CoinGecko.</p>`)}
-async function addCoin(sym){if(!confirm(`Add ${sym}? Paper trading restarts with your current settings and ${fmt(S.settings.max_money,0)} pretend USDT (current paper results are cleared).`))return;const cs=S.settings.coins.concat(sym);const r=await post("/api/settings",{coins:cs});
-  if(r.ok){await post("/api/paper_reset",{});toast(`${sym} added. Paper trading restarted with ${cs.join(", ")}.`,"good")}else toast(r.message);closeModal();refresh()}
+  <div class="row" style="margin-top:16px"><button onclick="closeModal();MK.coin=mkClean('${esc(c.symbol)}');localStorage.setItem('mkCoin',MK.coin);showPage('market')">Open full market view</button><div class="spacer"></div><button onclick="closeModal()">Close</button></div>
+  <p class="small muted">Trend signals are not financial advice or a promise. Prices and volumes come from the exchanges listed; names and market cap from CoinGecko.${c.scored_at?" Scored "+exact(Date.parse(c.scored_at))+" from "+esc(FEEDNAME(c.score_source||""))+".":""}</p>`);
+  cdChart(c.symbol,cdTf,"first")}
 // ================= pages, swipe, reveal
 const PAGE_ORDER=[...document.querySelectorAll("#nav button[data-page]")].map(b=>b.dataset.page);
 document.querySelectorAll("#nav button[data-page]").forEach((b,i)=>{const k=b.querySelector(".k");if(k)k.textContent=i<9?String(i+1):i===9?"0":""});
-const PAGE_NAMES={market:"Market",home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coin scanner",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings",ai:"AI Lab"};let page=localStorage.getItem("page")||"home";
+const PAGE_NAMES={market:"Market",home:"Home",account:"My profile",wallet:"Wallet",copying:"Copying",status:"Bot status",trades:"Active trades",scanner:"Coins",journal:"Day journal",traders:"Top traders",achievements:"Achievements",settings:"Settings",ai:"AI Lab"};let page=localStorage.getItem("page")||"home";
 function showPage(p,dir){if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);if(typeof sessReady!=="undefined"&&sessReady&&p!==page){SESS.scroll[page]=Math.round(scrollY);SESS.scroll[p]=0;sessSave({})}
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
@@ -2241,15 +2330,25 @@ function cellVal(td){if(!td)return null;if(td.dataset.sort!=null)return isNaN(+t
   if(m){let v=parseFloat(m[1].replace("−","-"));v*={k:1e3,m:1e6,b:1e9,t:1e12}[m[2].toLowerCase()]||1;return v}
   return lw}
 function tblRows(t){const b=t.tBodies[0];if(!b)return null;const rows=[...b.rows].filter(r=>!r.querySelector("th"));rows.forEach((r,i)=>{if(r._oi==null)r._oi=i});if(!rows.length||rows.some(r=>r.cells.length===1&&r.cells[0].colSpan>1))return null;return rows}
-function applySort(t){const st=SORT[tblKey(t)];const ths=t.querySelectorAll("thead th, tr:first-child th");ths.forEach((th,i)=>{th.setAttribute("aria-sort",st&&st.c===i?(st.d>0?"ascending":"descending"):"none")});
+function applySort(t){if(t.dataset.server)return;const st=SORT[tblKey(t)];const ths=t.querySelectorAll("thead th, tr:first-child th");ths.forEach((th,i)=>{th.setAttribute("aria-sort",st&&st.c===i?(st.d>0?"ascending":"descending"):"none")});
+  if(t._sb){t._sb.querySelector("select").value=st?String(st.c):"";t._sb.querySelector("button").style.visibility=st?"":"hidden"}
   const rows=tblRows(t);if(!rows)return;
   const keyed=rows.map((r,i)=>({r,i:r._oi,v:st?cellVal(r.cells[st.c]):null}));if(!st){keyed.sort((a,b)=>a.i-b.i)}else
   keyed.sort((a,b)=>{if(a.v===b.v)return a.i-b.i;if(a.v==null)return 1;if(b.v==null)return -1;
     if(typeof a.v===typeof b.v)return (a.v<b.v?-1:1)*st.d;return (typeof a.v==="number"?-1:1)*st.d});
   if(keyed.every((k,i)=>k.r===rows[i]))return;const b=t.tBodies[0];keyed.forEach(k=>b.appendChild(k.r))}
 function prepTables(root){(root||document).querySelectorAll("table").forEach(t=>{if(!t.tBodies[0]||!t.tBodies[0].rows.length)return;
-  t.querySelectorAll("thead th, tr:first-child th").forEach((th,i)=>{if(th.textContent.trim()&&!th.classList.contains("sortable")){th.classList.add("sortable");th.tabIndex=0;th.title="Tap to sort"}});applySort(t)})}
-function sortClick(th){const t=th.closest("table");const i=[...th.parentNode.children].indexOf(th);const k=tblKey(t);const cur=SORT[k];const name=th.textContent.trim().toLowerCase()||"column";
+  ensureSortBar(t);t.querySelectorAll("thead th, tr:first-child th").forEach((th,i)=>{if(th.textContent.trim()&&!th.classList.contains("nosort")&&!th.classList.contains("sortable")){th.classList.add("sortable");th.tabIndex=0;th.title="Tap to sort"}});applySort(t)})}
+function saveSortState(){try{localStorage.setItem("tblsort",JSON.stringify(SORT))}catch(e){}}
+function ensureSortBar(t){const w=t.closest(".tablewrap");if(!w||t.dataset.server||t._sb||t.tBodies[0].rows.length<3)return;
+  const ths=[...t.querySelectorAll("thead th")];const cols=ths.map((th,i)=>[i,th.dataset.label||th.textContent.trim()]).filter(x=>x[1]&&!ths[x[0]].classList.contains("nosort"));if(cols.length<2)return;
+  const bar=document.createElement("div");bar.className="sortbar tsb";bar.innerHTML=`<label>Sort by</label><select aria-label="Sort this list by"><option value="">Default order</option>${cols.map(([i,l])=>`<option value="${i}">${esc(l)}</option>`).join("")}</select><button class="small" title="Flip the order">↕</button>`;
+  w.parentNode.insertBefore(bar,w);t._sb=bar;const sel=bar.querySelector("select"),btn=bar.querySelector("button");
+  const numeric=i=>typeof (tblRows(t)||[]).map(r=>cellVal(r.cells[i])).find(v=>v!=null)==="number";
+  sel.onchange=()=>{const k=tblKey(t);if(sel.value==="")delete SORT[k];else{const i=+sel.value;SORT[k]={c:i,d:numeric(i)?-1:1,n:1}}
+    const st=SORT[k];const nm=(cols.find(x=>x[0]===+sel.value)||[])[1]||"";toast(st?`Sorted by ${nm.toLowerCase()}: ${numeric(st.c)?(st.d<0?"highest first":"lowest first"):(st.d>0?"A to Z":"Z to A")}.`:"Back to the normal order.","good");saveSortState();applySort(t)};
+  btn.onclick=()=>{const k=tblKey(t),st=SORT[k];if(!st)return;SORT[k]={c:st.c,d:-st.d,n:2};toast("Order flipped.","good");saveSortState();applySort(t)};applySort(t)}
+function sortClick(th){const t=th.closest("table");if(t.dataset.server){coinHeadSort(th);return}const i=[...th.parentNode.children].indexOf(th);const k=tblKey(t);const cur=SORT[k];const name=th.textContent.trim().toLowerCase()||"column";
   if(!cur||cur.c!==i){const sample=(tblRows(t)||[]).map(r=>cellVal(r.cells[i])).find(v=>v!=null);SORT[k]={c:i,d:typeof sample==="number"?-1:1,n:1}}
   else if(cur.n===1)SORT[k]={c:i,d:-cur.d,n:2};else delete SORT[k];
   const st=SORT[k];const num=typeof (tblRows(t)||[]).map(r=>cellVal(r.cells[i])).find(v=>v!=null)==="number";
