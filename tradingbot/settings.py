@@ -183,6 +183,16 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = Fals
     """Change one setting from text (as typed in a command). Returns a
     plain-English confirmation, or raises ValueError with the reason."""
     name = ALIASES.get(name.lower(), name.lower())
+    v = check_value(name, raw, confirmed)
+    s = load(path)
+    s[name] = v
+    save(s, path)
+    return f"OK: {name} = {_toml_value(v)}. {SETTINGS[name][1]}"
+
+
+def check_value(name: str, raw, confirmed: bool = False):
+    """Check and convert one setting's value without saving it."""
+    name = ALIASES.get(name.lower(), name.lower())
     if name not in SETTINGS:
         raise ValueError(f"Unknown setting '{name}'. Try: {', '.join(SETTINGS)}")
     kind = SETTINGS[name][2]
@@ -228,10 +238,93 @@ def set_value(name: str, raw, path: Path = SETTINGS_FILE, confirmed: bool = Fals
             raise ValueError(f"{name} must be between {lo:g} and {hi:g}")
     else:
         v = " ".join(vals)
-    s = load(path)
-    s[name] = v
-    save(s, path)
-    return f"OK: {name} = {_toml_value(v)}. {SETTINGS[name][1]}"
+    return v
+
+
+# ---------------------------------------------------------------- editable profiles
+# Your own numbers for each of the 4 profiles live in profiles.json next to settings.toml.
+# Only these fields can be changed, each within safe limits (engine units: 0.02 = 2%).
+CUSTOM_FILE = SETTINGS_FILE.with_name("profiles.json")
+EDITABLE = {
+    "risk_per_trade": (0.005, 0.20, "Risk per trade", "%"),
+    "stop_vol_mult": (0.5, 6.0, "Stop loss distance", "x daily move"),
+    "max_leverage": (1.0, 10.0, "Max leverage", "x"),
+    "daily_loss_limit": (0.005, 0.50, "Daily loss cap", "%"),
+    "kill_switch_dd": (0.05, 0.90, "Stop the bot after a drop of", "%"),
+}
+
+
+def custom_profiles(path: Path | None = None) -> dict:
+    from . import safeio
+    d = safeio.read_json(path or CUSTOM_FILE, {})
+    return {k: v for k, v in d.items() if k in PROFILES and isinstance(v, dict)} if isinstance(d, dict) else {}
+
+
+def custom_for(mode: str, path: Path | None = None) -> dict | None:
+    return custom_profiles(path).get(profile_key(mode)) or None
+
+
+def _check_custom(key: str, values: dict) -> dict:
+    out = {}
+    for f, v in values.items():
+        if f not in EDITABLE:
+            raise ValueError(f"{f} can't be edited.")
+        lo, hi, label, unit = EDITABLE[f]
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            raise ValueError(f"{label}: type a number.") from None
+        if not lo <= v <= hi:
+            show = (lambda x: f"{x * 100:g}%") if unit == "%" else (lambda x: f"{x:g}x")
+            raise ValueError(f"{label} must be between {show(lo)} and {show(hi)}.")
+        out[f] = round(v, 4)
+    if PROFILES[key].market == "spot" and out.get("max_leverage", 1.0) > 1.0:
+        raise ValueError("Conservative trades spot only, so leverage stays at 1x.")
+    return out
+
+
+def set_custom(name: str, values: dict, path: Path | None = None, settings_path: Path = SETTINGS_FILE) -> str:
+    """Save your own numbers for one profile. Only fields that differ from the default are kept."""
+    from . import safeio
+    key = profile_key(name)
+    if key not in PROFILES:
+        raise ValueError("Unknown risk profile.")
+    vals = _check_custom(key, values)
+    base = PROFILES[key]
+    vals = {f: v for f, v in vals.items() if abs(v - getattr(base, f)) > 1e-9}
+    allp = custom_profiles(path)
+    if vals:
+        allp[key] = vals
+    else:
+        allp.pop(key, None)
+    safeio.write_json(path or CUSTOM_FILE, allp)
+    # the active profile's daily cap is also the daily loss limit setting: keep them in step
+    s = load(settings_path)
+    if profile_key(s["mode"]) == key:
+        s.update(daily_max_loss=round(vals.get("daily_loss_limit", base.daily_loss_limit) * 100, 2),
+                 risk_per_trade=0.0, kill_switch=0.0)
+        save(s, settings_path)
+    return (f"✓ {PROFILE_LABELS[key]} saved with your numbers; applies from the next check."
+            if vals else f"✓ {PROFILE_LABELS[key]} is back to its default numbers.")
+
+
+def base_profile(key: str, custom: dict | None = None, use_file: bool = True) -> RiskProfile:
+    """The named profile with your edits applied (not tuning or other settings)."""
+    p = PROFILES[key]
+    c = custom if custom is not None else (custom_profiles().get(key) if use_file else None)
+    return replace(p, **c) if c else p
+
+
+def profile_card(key: str) -> dict:
+    """profile_info for the dashboard, with your edits and the defaults to compare."""
+    c = custom_profiles().get(key) or {}
+    info = profile_info(key, base_profile(key, c))
+    d = PROFILES[key]
+    info["custom"] = bool(c)
+    info["defaults"] = {f: getattr(d, f) for f in EDITABLE}
+    info["editable"] = {f: {"min": lo, "max": hi if not (f == "max_leverage" and d.market == "spot") else 1.0,
+                            "label": label, "unit": unit} for f, (lo, hi, label, unit) in EDITABLE.items()}
+    return info
 
 
 def apply_profile(name: str, path: Path = SETTINGS_FILE) -> str:
@@ -240,7 +333,7 @@ def apply_profile(name: str, path: Path = SETTINGS_FILE) -> str:
     key = profile_key(name)
     if key not in PROFILES:
         raise ValueError("risk profile must be one of: " + ", ".join(PROFILE_LABELS[k] for k in PROFILES))
-    info = profile_info(key)
+    info = profile_info(key, base_profile(key))
     s = load(path)
     s.update(mode=key, daily_max_loss=round(info["daily_loss_limit"] * 100, 2),
              risk_per_trade=0.0, kill_switch=0.0)
@@ -266,10 +359,14 @@ def signal_filter(s: dict) -> float:
 def profile_from(s: dict) -> RiskProfile:
     """The risk profile the bot actually uses, after your settings (and the
     auto-tuner's accepted settings, passed as s["tuned"] or read now)."""
-    p = PROFILES[profile_key(s["mode"])]
+    key = profile_key(s["mode"])
+    p = PROFILES[key]
     t = s["tuned"] if "tuned" in s else tuned_for(s)
     if t:
         p = replace(p, stop_vol_mult=t["stop_vol_mult"], rebalance_band=t["rebalance_band"])
+    c = s["custom"] if "custom" in s else custom_for(key)
+    if c:  # your own numbers win over the tuner's
+        p = replace(p, **{f: v for f, v in c.items() if f in EDITABLE})
     changes = {"daily_loss_limit": s["daily_max_loss"] / 100,
                "daily_profit_target": s["profit_target"] / 100}
     if s["risk_per_trade"] > 0:

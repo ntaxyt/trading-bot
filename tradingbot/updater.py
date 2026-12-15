@@ -29,7 +29,7 @@ FILE = ROOT / "update.json"
 REPO = "ntaxyt/trading-bot"
 BRANCHES = ["claude/project-thread-1lseuq", "main"]
 RESTART_CODE = 42
-KEEP = {".env", "settings.toml", "ui.json", "presets.json", "achievements.json", "copy_traders.json",
+KEEP = {".env", "settings.toml", "ui.json", "presets.json", "profiles.json", "achievements.json", "copy_traders.json",
         "remote.json", "update.json", "push.json", "settings_backups", ".venv", "paper", "live", "journal", "data", "reports", ".backup", ".git", "logs",
         "update_pending.json", ".venv.broken", ".snapshots"}
 

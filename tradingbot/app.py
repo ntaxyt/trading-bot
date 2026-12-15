@@ -579,7 +579,7 @@ class App:
         safe["telegram_chat_id"] = s["telegram_chat_id"]
         return {"settings": safe, "top_coins": S.TOP_COINS, "explain": {k: v[1] for k, v in S.SETTINGS.items()},
                 "ui": load_ui(), "version": __version__, "label": __label__, "update": U.status(),
-                "presets": sorted(_read_json(PRESETS_FILE, {})),
+                "presets": sorted(_read_json(PRESETS_FILE, {})), "preset_data": _read_json(PRESETS_FILE, {}),
                 "paper": self.paper.status, "live": live, "ai": self.ai.status(), "health": self.health(),
                 "today": {"paper": {"pct": acct.get("today_pct"), "light": light(acct.get("today_pct"))},
                           "live": {"pct": live_today, "light": light(live_today, live.get("halted_today"))}},
@@ -595,7 +595,7 @@ class App:
                 "server_time": time.time(),
                 "scan": {"updated": self.scanner.updated, "state": self.scanner.state,
                          "progress": self.scanner.progress, "count": len(self.scanner.coins)}, "confirm_word": CONFIRM_WORD,
-                "profiles": {k: profile_info(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live),
+                "profiles": {k: S.profile_card(k) for k in S.PROFILES}, "risk": self.risk_now(s, acct, live),
                 "tune": {**load_tuned(), "running": getattr(self, "_tuning", False),
                          "progress": getattr(self, "_tune_msg", "")}}
 
@@ -1222,6 +1222,10 @@ def make_handler(app: App, token: str):
                 cur.update({k: v for k, v in b.items() if k in UI_DEFAULTS})
                 safeio.write_json(UI_FILE, cur)
                 return "Saved."
+            if p == "/api/profile":
+                if b.get("action") == "reset":
+                    return S.set_custom(b.get("key", ""), {})
+                return S.set_custom(b.get("key", ""), b.get("values") or {})
             if p == "/api/presets":
                 pr = _read_json(PRESETS_FILE, {})
                 name = str(b.get("name", "")).strip()[:40]
@@ -1239,8 +1243,33 @@ def make_handler(app: App, token: str):
                     app.tick(force=True)
                 elif b.get("action") == "delete":
                     pr.pop(name, None)
+                elif b.get("action") == "rename":
+                    new = str(b.get("new_name", "")).strip()[:40]
+                    if name not in pr:
+                        raise ValueError("No such preset.")
+                    if not new:
+                        raise ValueError("Give the preset a new name.")
+                    if new != name and new in pr:
+                        raise ValueError(f"There's already a preset called '{new}'.")
+                    pr[new] = pr.pop(name)
+                    safeio.write_json(PRESETS_FILE, pr)
+                    return f"✓ Preset renamed to '{new}'."
+                elif b.get("action") == "edit":
+                    if name not in pr:
+                        raise ValueError("No such preset.")
+                    vals = b.get("values") or {}
+                    cur = dict(pr[name])
+                    for k, v in vals.items():
+                        if k not in keys:
+                            raise ValueError(f"{k} can't be part of a preset.")
+                        cur[k] = S.check_value(k, v)
+                    pr[name] = cur
+                    safeio.write_json(PRESETS_FILE, pr)
+                    return f"✓ Preset '{name}' saved. Tap Load to use it."
+                else:
+                    raise ValueError("Unknown action.")
                 safeio.write_json(PRESETS_FILE, pr)
-                return f"Preset '{name}' {b.get('action')}d."
+                return f"✓ Preset '{name}' {b.get('action')}d."
             if p == "/api/copy":
                 cfg = copytrade.load()
                 addr = str(b["address"])

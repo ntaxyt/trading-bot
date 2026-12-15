@@ -63,6 +63,9 @@ class PaperAccount:
         self.tg = Fanout(Telegram(s["telegram_token"], s["telegram_chat_id"]))  # Telegram + phone notifications
         cur = {k: s[k] for k in LIVE_KEYS}
         cur["tuned"] = S.tuned_for(s)
+        c = S.custom_for(s["mode"])
+        if c:  # only recorded when set, so older history stays identical
+            cur["custom"] = c
         if cur != self.st["history"][-1][1]:
             t = pd.Timestamp.now(tz="UTC").floor("4h") + pd.Timedelta(hours=4)
             self.st["history"].append([t.isoformat(), cur])
@@ -76,7 +79,7 @@ class PaperAccount:
         return False
 
     def schedule(self):
-        hist = [(pd.Timestamp(t), S.profile_from({**S.load(), **v, "tuned": v.get("tuned")}))
+        hist = [(pd.Timestamp(t), S.profile_from({**S.load(), **v, "tuned": v.get("tuned"), "custom": v.get("custom")}))
                 for t, v in self.st["history"]]
         paused = [(pd.Timestamp(t), v["paused"]) for t, v in self.st["history"]]
         return hist, paused

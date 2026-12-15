@@ -26,3 +26,4 @@ settings_backups/
 update_pending.json
 .venv.broken/
 .snapshots/
+profiles.json
