@@ -867,6 +867,10 @@ def make_handler(app: App, token: str):
                                         "glossary": M.GLOSSARY, "wallet": value})
             if u.path == "/api/assistant":
                 return self._send(200, app.assistant.state())
+            if u.path == "/api/reality":
+                from . import reality
+                cur = S.load()
+                return self._send(200, reality.bundle(cur["mode"], cur["coins"]))
             if u.path == "/api/sleeves":
                 return self._send(200, app.sleeves(q.get("mode", "paper")))
             if u.path == "/api/copying":

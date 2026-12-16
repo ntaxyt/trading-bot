@@ -97,7 +97,7 @@ section h2 .hint::first-letter{text-transform:uppercase}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .big{font-size:34px;font-weight:720;letter-spacing:-1.2px;line-height:1.1}
 .mid{font-size:22px;font-weight:680;letter-spacing:-.5px}
-.pos{color:var(--good)} .neg{color:var(--bad)}
+.pos{color:var(--good)} .neg{color:var(--bad)} .warn{color:#d9a441}
 .num{font-variant-numeric:tabular-nums}
 .lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .light{border-radius:16px;padding:18px;background:var(--soft);border:1px solid var(--line);display:flex;gap:16px;align-items:center;transition:transform .3s var(--ease),background .3s}
@@ -1544,6 +1544,10 @@ body.bot-paused .core .arc,body.bot-paused .core .head{stroke:var(--ink3);fill:v
   <h2>Health check <span class="hint">self-repair and problems, in plain words</span></h2>
   <div id="healthBody" class="small muted">Checking...</div>
 </section>
+<section data-page="status" data-panel="reality">
+  <h2>Reality check <span class="hint">is the bot doing what the backtest promised?</span></h2>
+  <div id="realityBody" class="small muted">Checking...</div>
+</section>
 <section data-page="status" data-panel="controls">
   <h2>Controls</h2>
   <div class="row"><b>Money</b><div class="spacer"></div><button id="liveBtn" class="primary">Switch to Real</button></div>
@@ -1774,7 +1778,7 @@ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);cons
 const price=x=>x==null||isNaN(x)?"-":fmt(x,x>=1000?2:x>=1?3:6);
 const pct=(x,d=2)=>x==null||isNaN(x)?"-":(x>=0?"+":"")+(x*100).toFixed(d)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PANELS={health:"Health check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coins",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Risk right now",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
+const PANELS={health:"Health check",reality:"Reality check",ai:"AI day-trader",aisee:"What the AI sees",aipaper:"AI practice account",aicopilot:"News co-pilot",ailab:"AI lab results",aitrades:"AI practice trades",aicard:"AI day-trader (Home)",market:"Market chart",mymarket:"Your trades in this coin",always:"Always on",quick:"Quick trade",wallet:"Wallet",tradebox:"Buy a coin",deposit:"Deposit",vs:"You vs the bot",copying:"Copying",profile:"My profile",whatwhere2:"Where and what (Bot status)",tradebook:"Live trades",whatwhere:"Where and what",home:"Home",journal:"Journal",bot:"Your bot (Start)",scanner:"Coins",sources:"Data sources",welcome:"Getting started",today:"Today lights",balance:"Balance",risk:"Risk right now",trades:"Open trades",controls:"Controls",calendar:"Green and red days",achievements:"Achievements",market:"Market",traders:"Top traders",notes:"Activity",settings:"Settings"};
 const RLVL={safe:1,balanced:2,aggressive:3,extreme:4};
 const PLABEL={safe:"Conservative",balanced:"Standard",aggressive:"Growth",extreme:"Maximum Growth"};
 const plabel=k=>((S&&S.profiles&&S.profiles[k])||{}).label||PLABEL[k]||cap(k);
@@ -2854,7 +2858,14 @@ function mkDraw(){const cv=$("mkCanvas");if(!cv||!cv.offsetParent)return;const W
 (function(){const cv=$("mkCanvas");if(!cv)return;const mv=e=>{const r=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;if(!MK._geo)return;MK.hover=Math.max(0,Math.min(MK._geo.n-1,Math.floor((x-8)/MK._geo.cw)));mkDraw()};
   cv.addEventListener("pointermove",mv);cv.addEventListener("pointerleave",()=>{MK.hover=-1;mkDraw()});addEventListener("resize",()=>{if(page==="market")mkDraw()})})();
 
-function renderHealth(){const H=S&&S.health;if(!H||!$("healthBody"))return;
+let REALITY={t:0};
+async function loadReality(){if(!$("realityBody")||Date.now()-REALITY.t<300000)return;REALITY.t=Date.now();let r;
+  try{r=await get("/api/reality")}catch(e){REALITY.t=0;$("realityBody").textContent="✕ Couldn't load the check. It retries by itself.";return}
+  const col={ontrack:"pos",ahead:"pos",early:"muted",unknown:"muted",behind:"warn",worse:"neg"};
+  $("realityBody").innerHTML=["paper","real"].map(k=>{const c=r[k];if(!c)return"";const e=c.expected;
+   return `<div class="row" style="flex-wrap:wrap;gap:2px 10px"><b>${k==="paper"?"Paper":"Real"}</b><span class="${col[c.verdict]||"muted"}"><b>${esc(c.title)}</b></span><div class="spacer"></div><span class="small muted">${c.days} day${c.days===1?"":"s"}</span></div><div class="small muted" style="margin:2px 0 10px">${esc(c.text)}${e&&c.verdict!=="unknown"?` Backtest for the ${esc(c.profile)} profile: about ${(e.cagr*100).toFixed(0)}% a year, worst drop ${(e.max_dd*100).toFixed(0)}%.`:""}</div>`}).join("")+
+   `<div class="small muted">Past results don't promise future ones. This only flags when reality drifts away from the test.</div>`}
+function renderHealth(){loadReality();const H=S&&S.health;if(!H||!$("healthBody"))return;
   $("healthBody").innerHTML=H.items.map(i=>`<div class="row" style="flex-wrap:wrap;gap:2px 10px"><span class="${i.ok?"pos":"neg"}">${i.ok?"✓":"✕"}</span><b>${esc(i.name)}</b><div class="spacer"></div><span class="small muted">${esc(i.text)}</span>${i.key==="watchdog"&&i.supported?`<button class="small" onclick="setWatchdog(${!i.on},this)">${i.on?"Turn off":"Turn on"}</button>`:""}</div>`).join("")+
    (H.repairs&&H.repairs.length?`<div class="small" style="margin-top:10px"><b>Fixed by itself</b>${H.repairs.map(r=>`<div class="${r[0]==="✕"?"neg":"muted"}" style="margin-top:4px">${esc(r)}</div>`).join("")}</div>`:"")}
 async function setWatchdog(on,b){if(!on&&!confirm("Turn the watchdog off? The bot then won't restart by itself after a crash or start when you log in."))return;
