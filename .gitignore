@@ -27,3 +27,4 @@ update_pending.json
 .venv.broken/
 .snapshots/
 profiles.json
+assistant_chat.json

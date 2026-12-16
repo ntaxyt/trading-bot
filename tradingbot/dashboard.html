@@ -1294,6 +1294,28 @@ body.bot-paused .core .arc,body.bot-paused .core .head{stroke:var(--ink3);fill:v
   .laneset .tcards{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.core .ticks g,.morepop.show,main.go-left,main.go-right{animation:none!important}.core .arc{transition:none}}
+
+/* AI assistant chat */
+.chatsec{display:flex;flex-direction:column;gap:12px;max-width:820px;margin-inline:auto;width:100%}
+.ailog{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.5;font-size:15px;overflow-wrap:anywhere}
+.msg.you{align-self:flex-end;background:var(--accent);color:var(--on-fill,#fff);border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--card-solid);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.typing{display:flex;gap:5px;padding:14px 16px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:aiDot 1s infinite ease-in-out}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+.aicard{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);border-left:3px solid var(--good);background:var(--bg2)}
+.aicard.sell{border-left-color:var(--bad)}.aicard p{margin:6px 0 8px;color:var(--ink2);font-size:14px}
+.aic-top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.aichips{display:flex;flex-wrap:wrap;gap:8px}.aiempty{margin:0}
+.aiform{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:calc(var(--dock-h,72px) + 8px);background:var(--bg);padding:6px 0}
+.aiform[hidden],.aifoot[hidden]{display:none}
+.aiform textarea{flex:1;resize:none;min-height:44px;max-height:160px;padding:11px 14px;border-radius:22px;font:inherit;font-size:16px}
+.aiform button{min-height:44px;border-radius:22px;padding:0 18px}
+.aifoot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink3);font-size:12px}
+.aisteps{margin:6px 0 12px;padding-left:20px;color:var(--ink2);line-height:1.7}
+@media (prefers-reduced-motion:reduce){.msg.typing i{animation:none}}
 </style>
 </head>
 <body>
@@ -1462,6 +1484,21 @@ body.bot-paused .core .arc,body.bot-paused .core .head{stroke:var(--ink3);fill:v
   <div class="src" data-src="prices"></div>
 </section>
 
+<section data-page="assistant" data-panel="assistant" class="wide chatsec">
+  <h2>Assistant <span class="hint">sees what your bot sees · suggests, never trades by itself</span></h2>
+  <div id="aiSetup" hidden>
+    <p>The assistant runs on Claude, Anthropic's AI. It needs a Claude API key. You pay Anthropic per question, usually a few cents.</p>
+    <ol class="aisteps"><li>Open <b>console.anthropic.com</b>, sign in, and add a little credit.</li><li>Go to <b>API keys</b> and create a key.</li><li>Paste it here. It stays on this computer only.</li></ol>
+    <div class="row"><input id="aiKey" type="password" placeholder="sk-ant-..." autocomplete="off" style="flex:1"><button onclick="aiSaveKey(this)">Save key</button></div>
+  </div>
+  <div id="aiLog" class="ailog" aria-live="polite"></div>
+  <div id="aiChips" class="aichips"></div>
+  <form id="aiForm" class="aiform" onsubmit="event.preventDefault();aiAsk()">
+    <textarea id="aiQ" rows="1" placeholder="Ask about your bot, your risk or a coin" maxlength="2000"></textarea>
+    <button id="aiSend" type="submit">Send</button>
+  </form>
+  <div class="aifoot"><span id="aiCost"></span><button class="small ghost" onclick="aiReset()">New chat</button></div>
+</section>
 <section data-page="journal" data-panel="profile" class="wide">
   <div id="profileBox"><p class="muted">Loading your profile…</p></div>
 </section>
@@ -2099,16 +2136,16 @@ async function openCoin(sym){cdTf=localStorage.getItem("cdTf")||"1d";modal(`<h2>
   <p class="small muted">Trend signals are not financial advice or a promise. Prices and volumes come from the exchanges listed; names and market cap from CoinGecko.${c.scored_at?" Scored "+exact(Date.parse(c.scored_at))+" from "+esc(FEEDNAME(c.score_source||""))+".":""}</p>`);
   cdChart(c.symbol,cdTf,"first")}
 // ================= pages, swipe, reveal
-const PAGE_ORDER=["home","trades","status","wallet","copying","ai","market","journal","settings"];
+const PAGE_ORDER=["home","assistant","trades","status","wallet","copying","ai","market","journal","settings"];
 const PAGE_ALIAS={account:"journal",achievements:"journal",scanner:"market",traders:"copying"};
 document.querySelectorAll("#nav button[data-page]").forEach((b,i)=>{const k=b.querySelector(".k");if(k)k.textContent=i<9?String(i+1):i===9?"0":""});
-const PAGE_NAMES={home:"Command",trades:"Trades",status:"Bot",wallet:"You",copying:"Copy",ai:"AI Lab",market:"Markets",journal:"Log",settings:"Settings",account:"Log",achievements:"Log",scanner:"Markets",traders:"Copy"};let page=localStorage.getItem("page")||"home";
+const PAGE_NAMES={home:"Command",assistant:"Assistant",trades:"Trades",status:"Bot",wallet:"You",copying:"Copy",ai:"AI Lab",market:"Markets",journal:"Log",settings:"Settings",account:"Log",achievements:"Log",scanner:"Markets",traders:"Copy"};let page=localStorage.getItem("page")||"home";
 function showPage(p,dir){p=PAGE_ALIAS[p]||p;if(!PAGE_ORDER.includes(p))p="home";const old=PAGE_ORDER.indexOf(page),nw=PAGE_ORDER.indexOf(p);if(typeof sessReady!=="undefined"&&sessReady&&p!==page){SESS.scroll[page]=Math.round(scrollY);SESS.scroll[p]=0;sessSave({})}
   dir=dir||(nw>old?"left":nw<old?"right":"");page=p;localStorage.setItem("page",p);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.page===p));moveInd($("nav"));
   $("pageTitle").textContent=PAGE_NAMES[p];$("bigTitle").textContent=PAGE_NAMES[p];document.body.dataset.page=p;syncDock();renderPlate();if(typeof syncTabbar==="function")syncTabbar();if(p==="trades")loadTrades();if(p==="wallet"){loadWallet();fillTradeBox()}if(p==="copying")loadCopying();if(p==="journal")loadProfile();if(p==="home")loadStations();if(p==="market")mkOpen();document.body.classList.remove("side-open");
   updateVisibility();const m=$("grid");m.classList.remove("go-left","go-right");if(dir){void m.offsetWidth;m.classList.add("go-"+dir)}
-  window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal()}
+  window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});observeReveal();if(p==="journal")loadJournal();if(p==="assistant")loadChat()}
 function updateVisibility(){const hid=(S&&S.ui.hidden)||[];document.querySelectorAll("#grid > section").forEach(sec=>{
   const on=sec.dataset.page===page&&!hid.includes(sec.dataset.panel)&&!(sec.dataset.panel==="welcome"&&localStorage.getItem("hideWelcome"));sec.style.display=on?"":"none"})}
 function moveInd(wrap){const sel=wrap.querySelector("button.sel"),ind=wrap.querySelector(".ind");if(!sel||!ind)return;
@@ -2266,9 +2303,9 @@ function renderWW(){if(!S)return;const s=S.settings,live=S.live||{},real=!!live.
   document.querySelectorAll(".spec").forEach(el=>{if(el._h!==spec){el._h=spec;el.innerHTML=spec}});
   renderCore();renderStations();renderPlate()}
 // ================= the dock (Mac and iPhone)
-const DOCK=[["home","Command"],["trades","Trades"],["status","Bot"],["wallet","You"],["copying","Copy"],["ai","AI Lab"],["market","Markets"],["journal","Log"],["settings","Settings"]];
-const DOCK_PHONE=["home","trades","status","wallet"];
-const DOCK_ICON={home:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/>',trades:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>',
+const DOCK=[["home","Command"],["assistant","Assistant"],["trades","Trades"],["status","Bot"],["wallet","You"],["copying","Copy"],["ai","AI Lab"],["market","Markets"],["journal","Log"],["settings","Settings"]];
+const DOCK_PHONE=["home","assistant","trades","status"];
+const DOCK_ICON={assistant:'<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/>',home:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/>',trades:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>',
   status:'<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15.5h5"/>',wallet:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   copying:'<path d="M8 8h10v10H8zM5 16V6a1 1 0 0 1 1-1h10"/>',ai:'<path d="M9 4h6M10 4v5l-5 9a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-9V4"/><path d="M7.5 15h9"/>',
   market:'<path d="M7 4v3M7 17v3M17 4v6M17 18v2"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="10" width="4" height="8" rx="1"/>',
@@ -3107,6 +3144,42 @@ let _sortQ=0;new MutationObserver(()=>{if(_sortQ)return;_sortQ=requestAnimationF
     m._enterT=setTimeout(()=>m.classList.remove("enter","go-left","go-right"),1900)}
   observeReveal=function(){base.apply(this,arguments);try{enter()}catch(e){}};
   if(document.readyState!=="loading")requestAnimationFrame(enter);else addEventListener("DOMContentLoaded",()=>requestAnimationFrame(enter))})();
+
+/* ---------- AI assistant ---------- */
+let AIC={chat:[],ready:false},aiBusy=false;
+const AI_STARTERS=["How is my bot doing?","What's my biggest risk right now?","Is there a trade worth taking?","Explain my risk profile simply"];
+async function loadChat(){try{AIC=await get("/api/assistant")}catch(e){return}renderChat()}
+function aiFmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function aiCard(c,i,j){const bc=document.body.classList,mk=bc.contains("mode-real")?(bc.contains("testnet")?"demo":"real"):"sim";
+  const what=c.side==="buy"?`Buy ${fmt(c.usdt)} USDT of ${esc(c.coin)}, stop loss ${c.stop_pct}% below`:`Sell ${Math.round(c.fraction*100)}% of your ${esc(c.coin)}`;
+  return `<div class="aicard ${c.side}"><div class="aic-top"><b>${what}</b>${moneyPill(mk)}</div>${c.reason?`<p>${esc(c.reason)}</p>`:""}
+  <div class="row"><button class="small" onclick="aiUse(this,${i},${j})">✓ ${c.side==="buy"?"Buy":"Sell"} now</button><span class="muted small">Only you can place it.</span></div></div>`}
+function renderChat(){const log=$("aiLog"),empty=!(AIC.chat||[]).length;$("aiSetup").hidden=!!AIC.ready;$("aiForm").hidden=!AIC.ready;document.querySelector(".aifoot").hidden=!AIC.ready;
+  log.innerHTML=(AIC.chat||[]).map((m,i)=>m.who==="you"?`<div class="msg you">${aiFmt(m.text)}</div>`
+    :`<div class="msg ai">${aiFmt(m.text)}${(m.cards||[]).map((c,j)=>aiCard(c,i,j)).join("")}</div>`).join("")
+    +(aiBusy?`<div class="msg ai typing"><i></i><i></i><i></i></div>`:"")
+    +(AIC.ready&&empty&&!aiBusy?`<p class="muted aiempty">Ask anything about your bot. Each time you ask, it reads your balance, risk, open trades and the trend votes.</p>`:"");
+  $("aiChips").innerHTML=AIC.ready&&empty&&!aiBusy?AI_STARTERS.map((q,k)=>`<button class="small ghost" onclick="aiAsk(AI_STARTERS[${k}])">${esc(q)}</button>`).join(""):"";
+  $("aiCost").textContent=AIC.cost_usd?`This chat has cost about $${AIC.cost_usd.toFixed(2)} so far.`:"";
+  if(log.lastElementChild)log.lastElementChild.scrollIntoView({block:"nearest"})}
+async function aiAsk(q){q=(q||$("aiQ").value).trim();if(!q||aiBusy)return;$("aiQ").value="";aiGrow();
+  AIC.chat=[...(AIC.chat||[]),{who:"you",text:q}];aiBusy=true;$("aiSend").disabled=true;renderChat();
+  const r=await post("/api/assistant",{action:"ask",q});aiBusy=false;$("aiSend").disabled=false;
+  if(!r.ok){AIC.chat.pop();renderChat();$("aiQ").value=q;return toast(r.message,"bad")}
+  await loadChat()}
+async function aiUse(btn,i,j){const c=(AIC.chat[i].cards||[])[j];if(!c)return;const real=document.body.classList.contains("mode-real");
+  if(c.side==="buy"){$("tCoin").value=c.coin;$("tAmt").value=c.usdt;$("tStop").value=c.stop_pct;return buyNow(btn)}
+  if(real&&!confirm(`Sell ${Math.round(c.fraction*100)}% of your ${c.coin} with REAL money?`))return;
+  const b={action:"sell",mode:real?"real":"paper",coin:c.coin,fraction:c.fraction};if(real&&!await secure(b))return;
+  btn.classList.add("busy");const r=await post("/api/manual",b);btn.classList.remove("busy");toast(r.message,r.ok?"good":"bad")}
+async function aiSaveKey(btn){const k=$("aiKey").value.trim();if(!k)return toast("Paste your Claude API key first.","bad");
+  btn.classList.add("busy");const r=await post("/api/assistant",{action:"key",key:k});btn.classList.remove("busy");$("aiKey").value="";
+  toast(r.message,r.ok?"good":"bad");if(r.ok)loadChat()}
+async function aiReset(){if((AIC.chat||[]).length&&!confirm("Start a new chat? The assistant forgets this one."))return;
+  const r=await post("/api/assistant",{action:"reset"});toast(r.message,r.ok?"good":"bad");loadChat()}
+function aiGrow(){const t=$("aiQ");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,160)+"px"}
+$("aiQ").addEventListener("input",aiGrow);
+$("aiQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiAsk()}});
 </script>
 </body>
 </html>

@@ -95,6 +95,8 @@ class App:
         self.copier = copytrade.Copier(self.live)
         from .aitrader import AIPaper
         self.ai = AIPaper(offline=offline)
+        from .assistant import Assistant
+        self.assistant = Assistant(ROOT / "assistant_chat.json")
         self.market, self.achievements = {}, {}
         self.research_state = "idle"
         self.lock = threading.Lock()
@@ -373,6 +375,21 @@ class App:
         each = S.load()["max_money"] / len(new)
         return (f"Done: {' and '.join(bits) or 'coins updated'}. Now trading {len(new)} coins "
                 f"(about {each:,.0f} USDT each). Simulated trading is restarting with them.")
+
+    def assistant_snapshot(self) -> dict:
+        """The facts the AI assistant gets with each question: small, no keys."""
+        s = S.load()
+        p = self.paper.status or {}
+        live = self.live.status()
+        real = bool(live.get("enabled"))
+        pos = (live.get("positions") if real else p.get("positions")) or []
+        keep = ("coin", "side", "qty", "price", "entry", "stop", "pnl", "pnl_pct", "guard", "leverage")
+        return {"money": "real" if real else "simulated", "profile": S.profile_card(S.profile_key(s["mode"])),
+                "settings": {k: s.get(k) for k in ("mode", "max_money", "risk_per_trade", "daily_max_loss", "coins")},
+                "home": self.home(), "risk": self.risk_now(s, p.get("account", {}), live),
+                "open_trades": [{k: t.get(k) for k in keep if k in t} for t in pos][:30],
+                "trend_votes": dict(sorted((p.get("signals") or {}).items(), key=lambda kv: -abs(kv[1]))[:30]),
+                "risk_guard": (p.get("guard") or {}).get("portfolio"), "next_decision": "every 4-hour candle close (UTC)"}
 
     def home(self) -> dict:
         s = S.load()
@@ -848,6 +865,8 @@ def make_handler(app: App, token: str):
                                                        bot_lean=lean, trades_today=n_today, last_loss_minutes=last_loss,
                                                        loss_used_pct=100 * float(acct.get("limit_used") or 0)),
                                         "glossary": M.GLOSSARY, "wallet": value})
+            if u.path == "/api/assistant":
+                return self._send(200, app.assistant.state())
             if u.path == "/api/sleeves":
                 return self._send(200, app.sleeves(q.get("mode", "paper")))
             if u.path == "/api/copying":
@@ -957,7 +976,7 @@ def make_handler(app: App, token: str):
                     R.register_passkey(body, origin, host, body.get("device", "iPhone"))
                     return self._send(200, {"ok": True, "message": "Face ID is set up. You'll use it to confirm big changes."})
                 msg = self.post(p, body)
-                return self._send(200, {"ok": True, "message": msg})
+                return self._send(200, {"ok": True, **msg} if isinstance(msg, dict) else {"ok": True, "message": msg})
             except ValueError as exc:
                 return self._send(200, {"ok": False, "message": str(exc)})
             except Exception as exc:  # noqa: BLE001  (never leave a button silent)
@@ -1058,6 +1077,16 @@ def make_handler(app: App, token: str):
                 save_keys(key, sec, practice=practice)
                 app.live.broker = None  # reconnect with the new key
                 return ("Practice key" if practice else "Real-money key") + " saved on this computer only. Press Test to check it."
+            if p == "/api/assistant":
+                act = b.get("action")
+                if act == "key":
+                    return app.assistant.save_key(str(b.get("key", "")))
+                if act == "reset":
+                    return app.assistant.reset()
+                if act == "ask":
+                    r = app.assistant.ask(str(b.get("q", "")), app.assistant_snapshot())
+                    return {"message": "✓", **r}
+                raise ValueError("Unknown action.")
             if p == "/api/telegram":
                 if b.get("token"):
                     S.set_value("telegram_token", b["token"])
