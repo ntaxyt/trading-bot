@@ -1,0 +1,11 @@
+numpy>=1.26
+pandas>=2.1
+numba>=0.59
+scikit-learn>=1.4
+matplotlib>=3.8
+ccxt>=4.2
+pytest>=8
+certifi>=2024.2
+cryptography>=41
+segno>=1.6
+anthropic>=2.21
